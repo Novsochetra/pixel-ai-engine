@@ -159,8 +159,9 @@ def test_a_pose_goes_to_the_prompt_and_empty_means_standing(tmp_path):
 
     assert args[args.index("--pose") + 1] == "flying, wings spread"
     assert "--pose" not in plain
-    with pytest.raises(studio.Invalid):
-        studio.generate_job(data, {"prompt": "a dragon", "pose": "flying", "create_lora": "runs/create-v1/final"})
+    _, posed = studio.generate_job(data, {"prompt": "a dragon", "pose": "flying", "create_lora": "runs/create-v1/final"})
+    assert posed[posed.index("--pose") + 1] == "flying"
+    assert "--create-lora" in posed
 
 
 def test_a_side_view_is_drawn_without_turning(tmp_path):

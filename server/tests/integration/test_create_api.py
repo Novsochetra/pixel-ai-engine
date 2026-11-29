@@ -82,6 +82,15 @@ def test_a_side_view_is_drawn_and_not_turned(client, jobs):
     assert started_args(jobs)[-4:] == ["--pose", "flying", "--facing", "side"]
 
 
+def test_a_create_lora_draws_any_pose(client, jobs):
+    body = {"prompt": "a dragon", "pose": "flying", "drawWith": "runs/create-v1/final"}
+
+    assert client.post("/api/generate", json=body, headers=SAME_SITE).status_code == 200
+    args = started_args(jobs)
+    assert args[args.index("--pose") + 1] == "flying"
+    assert args[args.index("--create-lora") + 1].endswith("runs/create-v1/final")
+
+
 def test_a_side_view_draws_with_a_create_lora_that_learnt_sides(client, jobs, studio_data):
     run = studio_data / "runs" / "create-v1" / "run.json"
     run.write_text(json.dumps({"settings": {"task": "create", "views": ["front", "side"]}, "created_at": "2026-11-28"}))
@@ -96,7 +105,6 @@ def test_a_side_view_draws_with_a_create_lora_that_learnt_sides(client, jobs, st
 @pytest.mark.parametrize(("body", "message"), [
     ({"prompt": ""}, "Write what to draw, in at most 1,000 characters."),
     ({"prompt": "a frog", "characters": 9}, "Characters must be a whole number from 1 to 8."),
-    ({"prompt": "a frog", "drawWith": "runs/create-v1/final", "pose": "flying"}, "A create LoRA draws only standing"),
     ({"prompt": "a frog", "drawWith": "runs/create-v1/final", "facing": "side"}, "This create LoRA learnt no side"),
     ({"prompt": "a frog", "turnWith": "runs/nothing/final"}, "Pick a trained model from the list."),
 ])

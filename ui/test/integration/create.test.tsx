@@ -81,7 +81,7 @@ describe('the create screen', () => {
       sprite: '64',
       palette: 'pico-8',
       colours: 8,
-      drawWith: '',
+      drawWith: 'runs/create-v1/final',
       drawingModel: 'flux2-klein-base-4b',
       reference: '',
     });
@@ -136,7 +136,7 @@ describe('the create screen', () => {
     expect(postedBody(server)).toBeUndefined();
   });
 
-  it('turns off a create LoRA for a pose it never learned, and says why', async () => {
+  it('keeps a create LoRA on for any pose, and sends it', async () => {
     const server = createServer(startState());
     renderApp('/create', server);
 
@@ -145,11 +145,11 @@ describe('the create screen', () => {
     await userEvent.selectOptions(drawWith, 'runs/create-v1/final');
     await userEvent.type(within(inspector()).getByLabelText('Pose'), 'flying');
 
-    expect(drawWith.disabled).toBe(true);
-    expect(within(inspector()).getByText(/draws only standing sprites/)).toBeTruthy();
+    expect(drawWith.disabled).toBe(false);
 
     await userEvent.click(generateButton());
-    await vi.waitFor(() => expect(postedBody(server)?.drawWith).toBe(''));
+    await vi.waitFor(() => expect(postedBody(server)?.drawWith).toBe('runs/create-v1/final'));
+    expect(postedBody(server)?.pose).toBe('flying');
   });
 
   it('draws a side view only with a create LoRA that learnt sides', async () => {

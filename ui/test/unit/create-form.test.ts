@@ -52,13 +52,10 @@ describe('the create form', () => {
     expect(modelFor(ROTATE, 'runs/gone/final', 'fast')).toBe('fast');
   });
 
-  it('lets a create LoRA draw only standing, and a side view only once one learnt sides', () => {
-    expect(drawWithNote({ facing: 'front', pose: '' }, CREATE)).toBeNull();
-    expect(drawWithNote({ facing: 'front', pose: ' Standing ' }, CREATE)).toBeNull();
-    expect(drawWithNote({ facing: 'front', pose: 'flying' }, CREATE)).toMatch(/standing/);
-    expect(drawWithNote({ facing: 'side', pose: '' }, CREATE)).toMatch(/learnt side views/);
-    expect(drawWithNote({ facing: 'side', pose: '' }, BOTH)).toBeNull();
-    expect(drawWithNote({ facing: 'side', pose: 'flying' }, BOTH)).toMatch(/standing/);
+  it('lets a create LoRA draw any pose, and a side view only once one learnt sides', () => {
+    expect(drawWithNote({ facing: 'front' }, CREATE)).toBeNull();
+    expect(drawWithNote({ facing: 'side' }, CREATE)).toMatch(/learnt side views/);
+    expect(drawWithNote({ facing: 'side' }, BOTH)).toBeNull();
   });
 
   it('lists every LoRA for a front view and only the side-trained ones for a side view', () => {
@@ -76,7 +73,7 @@ describe('the create form', () => {
       prompt: 'a frog',
       drawWith: 'runs/create-v1/final',
     });
-    expect(createBody({ ...values, pose: 'flying' }, BOTH).drawWith).toBe('');
+    expect(createBody({ ...values, pose: 'flying' }, BOTH).drawWith).toBe('runs/create-v1/final');
     expect(createBody({ ...values, facing: 'side' }, BOTH).drawWith).toBe('');
     expect(createBody({ ...values, drawWith: 'runs/gone/final' }, BOTH).drawWith).toBe('');
   });

@@ -30,12 +30,6 @@ export function defaultValues(
   };
 }
 
-const isStanding = (pose: string) => {
-  const words = pose.trim().toLowerCase();
-
-  return words === '' || words === STANDING;
-};
-
 // A LoRA from before side views names none and learnt the front only.
 const hasLearnt = (lora: LoraChoice, facing: Facing) => (lora.views ?? ['front']).includes(facing);
 
@@ -44,15 +38,11 @@ export const drawChoices = (loras: readonly LoraChoice[], facing: Facing) =>
 
 // The same refusals as the server's, said before Generate rather than after it.
 export function drawWithNote(
-  { facing, pose }: Pick<CreateValues, 'facing' | 'pose'>,
+  { facing }: Pick<CreateValues, 'facing'>,
   loras: readonly LoraChoice[],
 ) {
   if (facing === 'side' && drawChoices(loras, 'side').length === 0) {
     return 'No create LoRA has learnt side views yet, so a side view is drawn with none.';
-  }
-
-  if (!isStanding(pose)) {
-    return 'A create LoRA draws only standing sprites, so this pose is drawn with none.';
   }
 
   return null;
