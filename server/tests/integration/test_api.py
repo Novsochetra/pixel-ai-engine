@@ -7,7 +7,7 @@ from pixel_data.dashboard.jobs import Jobs
 
 from pixel_server.app import create_app
 
-FAKE_JOB = "import time; print(' 50%|█████     | 1/2', flush=True); time.sleep(30)"
+FAKE_JOB = "import time; print('[2/2] next picture', flush=True); time.sleep(30)"
 FAKE_TRAINING = "import time; print('step 3/12: loss 0.2, 1.0% of the data', flush=True); time.sleep(30)"
 
 

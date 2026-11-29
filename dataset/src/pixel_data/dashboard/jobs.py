@@ -65,7 +65,7 @@ class Jobs:
 
         return jobs[0] if jobs else None
 
-    def log(self, job_id: str, tail: int = LOG_TAIL) -> str:
+    def log(self, job_id: str, tail: int | None = LOG_TAIL) -> str:
         path = self.folder / job_id / "log.txt"
         if not path.exists():
             return ""
@@ -76,7 +76,9 @@ class Jobs:
         # (split on "\n" only: splitlines would also split on "\r").
         lines = [line.rstrip("\r").rsplit("\r", 1)[-1] for line in text.split("\n")]
 
-        return "\n".join(lines)[-tail:]
+        text = "\n".join(lines)
+
+        return text[-tail:] if tail else text
 
     def start(self, kind: str, title: str, args: list[str]) -> dict:
         with self._lock:

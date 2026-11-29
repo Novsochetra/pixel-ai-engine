@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePrimaryShortcut } from '@/create/use-primary-shortcut';
 import type { JobView } from '@/jobs/jobs-client';
-import { CURRENT_JOB, useCurrentJob } from '@/jobs/use-current-job';
+import { useCurrentJob, useShowJob } from '@/jobs/use-current-job';
 import { primaryPlan, type Plan, type PlanState } from './primary-plan';
 import { modeOf, PRIMARY_LABELS, type Mode, type RunAction } from './training-actions';
 import { useNewRunForm } from './use-new-run-form';
@@ -11,12 +11,13 @@ import { RUNS, useRuns, useTrainingOptions } from './use-training';
 // One mutation for the three POSTs: the toolbar has one button, so one error and one "Starting…".
 function useSend() {
   const client = useQueryClient();
+  const showJob = useShowJob();
 
   return useMutation({
     mutationFn: (post: () => Promise<JobView>) => post(),
 
-    onSuccess: (view: JobView) => {
-      client.setQueryData(CURRENT_JOB, view);
+    onSuccess: async (view: JobView) => {
+      await showJob(view);
       client.invalidateQueries({ queryKey: RUNS });
     },
   });

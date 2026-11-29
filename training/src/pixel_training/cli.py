@@ -10,6 +10,7 @@ from pixel_training.pixelate import Snap
 from pixel_training.rotate import add_rotate_parser, rotate_command
 from pixel_training.train import FRONT, POSE, SIDE, lora_folder, run_settings
 from pixel_training.tryout import GENERATE_SIZE, Plan, create_jobs, rotate_jobs, run_model, write_results
+from pixel_training.work import Work
 
 ACCESS_HINT = (
     "  Log in once with `uv run hf auth login`, and accept the model's licence on its Hugging Face page "
@@ -242,7 +243,8 @@ def generate_command(args) -> None:
         raise SystemExit(f"No picture at {args.reference}. Give --reference a PNG.")
 
     print(f"== front view: {args.front_model}, {front_size}px, {len(seeds)} seeds" + (f", LoRA {create}" if create else ""))
-    front = generator_for(PRESETS[args.front_model], device, front_size, create)
+    work = Work(len(seeds) * (1 + (len(prompts["rotate"]) if args.lora else 0)))
+    front = work.counted(generator_for(PRESETS[args.front_model], device, front_size, create))
     if args.reference:
         front = with_reference(front, read_reference(args.reference, front_size))
         info |= {"reference": str(args.reference)}
@@ -263,7 +265,7 @@ def generate_command(args) -> None:
         # bigger picture, so its pixels are blocks of the same size.
         size = args.turn_size or trained.get("size", 512) * args.sprite // 64
         print(f"== turning with the LoRA in {lora}: {model}, {size}px")
-        turner = generator_for(PRESETS[model], device, size, lora, args.steps)
+        turner = work.counted(generator_for(PRESETS[model], device, size, lora, args.steps))
         turn(folder, fronts, prompts["rotate"], turner, size, snap)
         info |= {"lora": str(lora), "turn_model": model, "size": size}
 

@@ -32,6 +32,25 @@ describe('the job status', () => {
     expect(within(card).getByRole('progressbar').getAttribute('aria-valuenow')).toBe('42');
   });
 
+  it("starts a new job's bar fresh, not slid back from the last job's", async () => {
+    let current = RUNNING;
+    const server = fakeServer(RUNNING);
+    server.mockImplementation(async (url: string) =>
+      url.startsWith('/api/jobs/')
+        ? new Response(JSON.stringify(current), { headers: { 'Content-Type': 'application/json' } })
+        : new Response('{}', { status: 404 }),
+    );
+    renderApp('/create', server);
+
+    const first = within(await sidebarJob()).getByRole('progressbar');
+    current = { ...RUNNING, job: { ...RUNNING.job!, id: '20261129-101500' }, progress: 0.1 };
+
+    await vi.waitFor(() => expect(screen.getAllByText('10%').length).toBeGreaterThan(0), {
+      timeout: 5000,
+    });
+    expect(within(await sidebarJob()).getByRole('progressbar')).not.toBe(first);
+  });
+
   it('opens the log and stops the job only after asking', async () => {
     const server = fakeServer(RUNNING);
     renderApp('/create', server);

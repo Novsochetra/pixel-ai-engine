@@ -9,7 +9,8 @@ def latest_view(request: Request) -> dict:
     jobs = request.app.state.jobs
     job = jobs.latest()
 
-    return job_view(job, jobs.log(job["id"]) if job else "")
+    # The whole log: the line that says how far the job has got may be far from its end.
+    return job_view(job, jobs.log(job["id"], tail=None) if job else "")
 
 
 @router.get("/api/jobs/current")

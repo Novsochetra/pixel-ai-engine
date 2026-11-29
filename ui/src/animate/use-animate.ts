@@ -1,6 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { JobView } from '@/jobs/jobs-client';
-import { CURRENT_JOB, useCurrentJob } from '@/jobs/use-current-job';
+import { useCurrentJob, useShowJob } from '@/jobs/use-current-job';
 import {
   fetchAnimated,
   fetchAnimateOptions,
@@ -45,12 +44,9 @@ export function useAnimated() {
 
 // The job status shows the new job at once, without waiting for its next poll.
 export function useAnimate() {
-  const client = useQueryClient();
+  const showJob = useShowJob();
 
-  return useMutation({
-    mutationFn: postAnimate,
-    onSuccess: (view: JobView) => client.setQueryData(CURRENT_JOB, view),
-  });
+  return useMutation({ mutationFn: postAnimate, onSuccess: showJob });
 }
 
 const withUpload = (upload: UploadSource) => (sources?: AnimateSources) =>

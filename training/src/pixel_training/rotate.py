@@ -11,6 +11,7 @@ from pixel_training.animate import square
 from pixel_training.generate import sheets, turn, write_info
 from pixel_training.models import PRESETS, Generate
 from pixel_training.pixelate import Snap, blow_up, pixelate
+from pixel_training.work import Work
 
 TURNED = ("left", "back", "right")
 FRONT = re.compile(r"^s(\d+)-front\.png$")
@@ -108,7 +109,8 @@ def rotate_command(args, lora: Path, trained: dict) -> None:
     turning = Turning({view: prompts["rotate"][view] for view in args.views}, size, args.sprite)
     print(f"== turning {len(fronts)} front views with the LoRA in {lora}: {model}, {size}px")
 
-    turner = generator_for(PRESETS[model], pick_device(), size, lora, args.steps)
+    work = Work(len(fronts) * len(turning.instructions))
+    turner = work.counted(generator_for(PRESETS[model], pick_device(), size, lora, args.steps))
     made = turn_fronts(folder, fronts, turner, turning)
     write_info(folder, {**origin, "seeds": [int(FRONT.match(front.name)[1]) for front in fronts],
                         "sprite": args.sprite, "lora": str(lora), "turn_model": model, "size": size,

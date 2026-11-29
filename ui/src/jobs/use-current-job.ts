@@ -17,11 +17,19 @@ export function useCurrentJob() {
   });
 }
 
-export function useStopJob() {
+// A poll sent just before a job started can answer after it, with the job before; it is cancelled,
+// so the job a POST answered with stays on screen until the next poll.
+export function useShowJob() {
   const client = useQueryClient();
 
-  return useMutation({
-    mutationFn: stopJob,
-    onSuccess: (view: JobView) => client.setQueryData(CURRENT_JOB, view),
-  });
+  return async (view: JobView) => {
+    await client.cancelQueries({ queryKey: CURRENT_JOB });
+    client.setQueryData(CURRENT_JOB, view);
+  };
+}
+
+export function useStopJob() {
+  const showJob = useShowJob();
+
+  return useMutation({ mutationFn: stopJob, onSuccess: showJob });
 }

@@ -116,3 +116,12 @@ def test_a_bad_source_stops_before_any_model_loads(data, monkeypatch, words, mes
 def test_rotate_needs_a_lora():
     with pytest.raises(SystemExit):
         cli.parser().parse_args(["rotate", "knight"])
+
+
+def test_rotate_counts_each_picture_it_turns(data, monkeypatch, capsys):
+    folder, _, _ = data
+
+    rotate(monkeypatch, folder, "knight", "--lora", "rotate-v2", "--views", "back", "--sprite", "64", "--name", "back")
+
+    assert [line for line in capsys.readouterr().out.splitlines() if line.startswith("[")] == \
+        ["[1/2] next picture", "[2/2] next picture"]

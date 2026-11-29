@@ -27,7 +27,7 @@ export function JobStatus({ placement }: { placement: 'sidebar' | 'floating' }) 
       >
         <span className="job-status__title">{job.title}</span>
         <span className="job-status__state">
-          {isRunning ? <Progress value={view.progress} label="Job progress" /> : null}
+          {isRunning ? <Progress key={job.id} value={view.progress} label="Job progress" /> : null}
           <span className="job-status__label">
             {isRunning && view.progress !== null ? percentText(view.progress) : statusLabel(job)}
           </span>

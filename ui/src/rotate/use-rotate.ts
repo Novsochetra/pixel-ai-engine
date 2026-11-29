@@ -1,7 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useFinishedJob } from '@/animate/use-animate';
-import type { JobView } from '@/jobs/jobs-client';
-import { CURRENT_JOB } from '@/jobs/use-current-job';
+import { useShowJob } from '@/jobs/use-current-job';
 import { fetchTryouts } from '@/library/library-client';
 import { fetchRotated, fetchRotateOptions, postRotate } from './rotate-client';
 import { rotateTryoutsView } from './rotate-tryouts';
@@ -29,10 +28,7 @@ export function useRotateTryouts(run: string) {
 
 // The job status shows the new job at once, without waiting for its next poll.
 export function useRotate() {
-  const client = useQueryClient();
+  const showJob = useShowJob();
 
-  return useMutation({
-    mutationFn: postRotate,
-    onSuccess: (view: JobView) => client.setQueryData(CURRENT_JOB, view),
-  });
+  return useMutation({ mutationFn: postRotate, onSuccess: showJob });
 }

@@ -38,7 +38,7 @@ export function JobSheet({ view, isOpen, onClosed }: JobSheetProps) {
       <p className="job-sheet__meta" data-status={job.status}>
         {statusLabel(job)} · {elapsedText(job.startedAt, job.endedAt, new Date())}
       </p>
-      {isRunning ? <Progress value={view.progress} label="Job progress" /> : null}
+      {isRunning ? <Progress key={job.id} value={view.progress} label="Job progress" /> : null}
       {view.step ? <p className="job-sheet__step">{view.step}</p> : null}
       <JobLog log={view.log} />
       {isRunning ? <StopJob /> : null}

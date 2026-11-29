@@ -1,7 +1,13 @@
 import re
 
-PERCENT = re.compile(r"(\d{1,3})%\|")
-# pixel-train writes no bar, only a line a step: "step 125/500: loss ...".
+from pixel_data.dashboard.jobs import LOG_TAIL
+
+__all__ = ["LOG_TAIL", "job_view", "last_line", "progress_of"]
+
+# pixel-train starts each piece of work with "[n/total]". A sampling bar can't say how far a job
+# has got: on a Mac it fills long before the GPU is done, and loading draws bars of its own.
+WORK = re.compile(r"^\[(\d+)/(\d+)\]")
+# Training writes a line a step: "step 125/500: loss ...".
 TRAINING_STEP = re.compile(r"^step (\d+)/(\d+):")
 
 
@@ -11,22 +17,28 @@ def last_line(log: str) -> str:
     return lines[-1] if lines else ""
 
 
-def step_share(line: str) -> float | None:
-    found = TRAINING_STEP.match(line)
-    if not found or int(found[2]) == 0:
-        return None
-
-    return min(int(found[1]) / int(found[2]), 1.0)
+def share(done: int, total: int) -> float | None:
+    return min(done / total, 1.0) if total else None
 
 
+def line_progress(line: str) -> float | None:
+    work = WORK.match(line)
+    if work:
+        return share(int(work[1]) - 1, int(work[2]))
+
+    step = TRAINING_STEP.match(line)
+
+    return share(int(step[1]), int(step[2])) if step else None
+
+
+# The last line that says how far the job has got, however many lines came after it.
 def progress_of(log: str) -> float | None:
-    line = last_line(log)
+    for line in reversed(log.splitlines()):
+        progress = line_progress(line.strip())
+        if progress is not None:
+            return progress
 
-    found = PERCENT.findall(line)
-    if found:
-        return min(int(found[-1]), 100) / 100
-
-    return step_share(line)
+    return None
 
 
 def job_view(job: dict | None, log: str) -> dict:
@@ -34,6 +46,7 @@ def job_view(job: dict | None, log: str) -> dict:
         return {"job": None, "progress": None, "step": "", "log": ""}
 
     running = job["status"] == "running"
+    tail = log[-LOG_TAIL:]
 
     return {
         "job": {
@@ -46,6 +59,6 @@ def job_view(job: dict | None, log: str) -> dict:
             "endedAt": job["ended_at"],
         },
         "progress": progress_of(log) if running else None,
-        "step": last_line(log) if running else "",
-        "log": log,
+        "step": last_line(tail) if running else "",
+        "log": tail,
     }

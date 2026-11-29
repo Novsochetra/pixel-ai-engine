@@ -26,6 +26,7 @@ from typing import Callable, Iterator
 from PIL import Image, ImageChops, ImageStat
 
 from pixel_training.pixelate import block_mode, blow_up, clear_background, palette_of
+from pixel_training.work import work_line
 
 BASE_REPO = "Wan-AI/Wan2.2-I2V-A14B-Diffusers"
 GGUF_REPO = "QuantStack/Wan2.2-I2V-A14B-GGUF"
@@ -334,6 +335,7 @@ def wan_animator(prompts: list[str], device: str, size: int, frames: int, steps:
             halfway = []
             for index, (prompt, latents, condition) in enumerate(started):
                 clock = time.monotonic()
+                log(work_line(index + 1, 2 * len(started), f"high-noise clip {index + 1} of {len(started)}"))
                 halfway.append((prompt, denoise(model, latents, condition, prompt, high=True), condition))
                 log(f"  high-noise {index + 1}/{len(started)}: {time.monotonic() - clock:.0f}s")
             pipe.register_modules(transformer=None)
@@ -346,6 +348,8 @@ def wan_animator(prompts: list[str], device: str, size: int, frames: int, steps:
             log(f"  loaded in {time.monotonic() - clock:.0f}s")
             for index, (prompt, latents, condition) in enumerate(halfway):
                 clock = time.monotonic()
+                number = len(started) + index + 1
+                log(work_line(number, 2 * len(started), f"low-noise clip {index + 1} of {len(halfway)}"))
                 video = decode(denoise(model, latents, condition, prompt, high=False))
                 log(f"  low-noise and decode {index + 1}/{len(halfway)}: {time.monotonic() - clock:.0f}s")
                 free_memory()
