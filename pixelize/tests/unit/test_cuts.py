@@ -1,7 +1,7 @@
 from PIL import Image
 
-from pixel_training.cuts import even_cuts, flexible_cuts, read_cells
-from pixel_training.grid import edge_profile
+from pixelize.cuts import even_cuts, flexible_cuts, read_cells
+from pixelize.grid import edge_profile
 
 WIDTHS = [5, 4, 6, 5, 4, 6, 5, 5, 4, 6]
 

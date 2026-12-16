@@ -4,8 +4,9 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+from pixelize.palettes import FEWEST_COLOURS, MAX_COLOURS, MOST_COLOURS, NO_PALETTE, PALETTES, Colours
+
 from pixel_training.models import PRESETS
-from pixel_training.palettes import FEWEST_COLOURS, MAX_COLOURS, MOST_COLOURS, NO_PALETTE, PALETTES, Colours
 from pixel_training.pixelate import Snap
 from pixel_training.pixelize_command import add_pixelize_parser, pixelize_command
 from pixel_training.rotate import add_rotate_parser, rotate_command

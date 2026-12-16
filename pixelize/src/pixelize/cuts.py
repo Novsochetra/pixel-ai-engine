@@ -3,7 +3,7 @@ from statistics import fmean
 
 from PIL import Image, ImageStat
 
-from pixel_training.grid import Axis, edge_profile
+from pixelize.grid import Axis, edge_profile
 
 # An image model's pixels are not all one size: a cell may be this share smaller or larger than the
 # typical pixel, and costs this much for straying from it, so cuts follow real edges, not noise.

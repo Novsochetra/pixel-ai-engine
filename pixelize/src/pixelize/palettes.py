@@ -55,7 +55,7 @@ def palette_image(name: str) -> Image.Image | None:
 
 
 def distance(one: tuple, other: tuple) -> int:
-    return sum((a - b) ** 2 for a, b in zip(one[:3], other[:3]))
+    return sum((a - b) ** 2 for a, b in zip(one[:3], other[:3], strict=True))
 
 
 def kept_colours(counts: Counter, most: int, has_palette: bool) -> list[tuple]:

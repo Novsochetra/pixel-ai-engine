@@ -24,8 +24,9 @@ from pathlib import Path
 from typing import Callable, Iterator
 
 from PIL import Image, ImageChops, ImageStat
+from pixelize.background import clear_background
 
-from pixel_training.pixelate import block_mode, blow_up, clear_background, palette_of
+from pixel_training.pixelate import block_mode, blow_up, palette_of
 from pixel_training.work import work_line
 
 BASE_REPO = "Wan-AI/Wan2.2-I2V-A14B-Diffusers"

@@ -1,13 +1,12 @@
-from collections import deque
 from dataclasses import dataclass, field
 
 from PIL import Image
+from pixelize.background import clear_background
+from pixelize.grid import find_grid
+from pixelize.palettes import NO_PALETTE, SHADES, Colours, limit_colours, palette_image
 
-from pixel_training.grid import find_grid
-from pixel_training.palettes import NO_PALETTE, SHADES, Colours, limit_colours, palette_image
-from pixel_training.regrid import BACKGROUND_DISTANCE, PALETTE_SIZE, border_color, regrid
+from pixel_training.regrid import PALETTE_SIZE, regrid
 
-CLEAR = (0, 0, 0, 0)
 # Outlines are one pixel wide, so a block often holds only part of one and the most common colour
 # is what is next to it: the outline breaks. A clearly darker colour that covers this share of a
 # block wins instead.
@@ -59,37 +58,6 @@ def pick(counts: list[tuple[int, int]], colors: list[tuple]) -> int:
     darkest = min(shares, key=lambda index: lightness(colors[index]))
 
     return darkest if lightness(colors[darkest]) <= lightness(colors[main]) - OUTLINE_GAP else main
-
-
-def near(color: tuple, background: tuple) -> bool:
-    return sum((a - b) ** 2 for a, b in zip(color[:3], background[:3])) <= BACKGROUND_DISTANCE**2
-
-
-def clear_background(image: Image.Image) -> Image.Image:
-    # Only background that reaches the border goes: the same colour inside the character
-    # (a white shirt on a white background) stays.
-    image = image.copy()
-    background = border_color(image)
-    width, height = image.size
-
-    queue = deque((x, y) for x in range(width) for y in (0, height - 1))
-    queue.extend((x, y) for x in (0, width - 1) for y in range(height))
-    seen = set()
-
-    while queue:
-        point = queue.popleft()
-        if point in seen or not (0 <= point[0] < width and 0 <= point[1] < height):
-            continue
-
-        seen.add(point)
-        if not near(image.getpixel(point), background):
-            continue
-
-        image.putpixel(point, CLEAR)
-        x, y = point
-        queue.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
-
-    return image
 
 
 def snap_palette(image: Image.Image, colours: Colours) -> Image.Image | None:

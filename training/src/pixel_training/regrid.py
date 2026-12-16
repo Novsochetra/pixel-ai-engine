@@ -1,25 +1,12 @@
-from collections import Counter
-
 from PIL import Image, ImageChops
+from pixelize.background import BACKGROUND_DISTANCE, border_color
+from pixelize.cuts import axis_cuts, read_cells
+from pixelize.grid import Grid
+from pixelize.merge import merge_colours
+from pixelize.palettes import NO_PALETTE, Colours, palette_image
 
-from pixel_training.cuts import axis_cuts, read_cells
-from pixel_training.grid import Grid
-from pixel_training.merge import merge_colours
-from pixel_training.palettes import NO_PALETTE, Colours, palette_image
-
-# How far, in RGB, a colour may be from the border colour and still count as background:
-# generated backgrounds are never one flat colour, they drift and carry noise.
-BACKGROUND_DISTANCE = 48
 # Colours kept before the background is cleared and the sprite's own limit applies.
 PALETTE_SIZE = 32
-
-
-def border_color(image: Image.Image) -> tuple:
-    width, height = image.size
-    edge = [(x, 0) for x in range(width)] + [(x, height - 1) for x in range(width)]
-    edge += [(0, y) for y in range(height)] + [(width - 1, y) for y in range(height)]
-
-    return Counter(image.getpixel(point) for point in edge).most_common(1)[0][0]
 
 
 def cell_colours(image: Image.Image, grid: Grid) -> Image.Image:

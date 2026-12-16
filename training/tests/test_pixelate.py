@@ -1,6 +1,7 @@
 from PIL import Image
+from pixelize.background import clear_background
 
-from pixel_training.pixelate import blow_up, block_mode, clear_background, pixelate
+from pixel_training.pixelate import block_mode, blow_up, pixelate
 
 WHITE = (255, 255, 255, 255)
 RED = (200, 30, 30, 255)

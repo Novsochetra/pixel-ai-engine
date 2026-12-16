@@ -1,6 +1,6 @@
 from PIL import Image
 
-from pixel_training.merge import merge_colours, oklab
+from pixelize.merge import merge_colours, oklab
 
 
 def colours_of(image: Image.Image) -> set[tuple]:

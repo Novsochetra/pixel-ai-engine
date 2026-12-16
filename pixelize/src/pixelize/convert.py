@@ -2,11 +2,11 @@ from dataclasses import dataclass, field
 
 from PIL import Image
 
-from pixel_training.cuts import even_cuts, flexible_grid, read_cells
-from pixel_training.merge import merged_palette
-from pixel_training.palettes import NO_PALETTE, SHADES, Colours, limit_colours, palette_image
-from pixel_training.pixelate import CLEAR, clear_background
-from pixel_training.repeat import pixel_size
+from pixelize.background import CLEAR, clear_background
+from pixelize.cuts import even_cuts, flexible_grid, read_cells
+from pixelize.merge import merged_palette
+from pixelize.palettes import NO_PALETTE, SHADES, Colours, limit_colours, palette_image
+from pixelize.repeat import pixel_size
 
 # A picture with no pixels of its own (a photo, a painting) is made this many pixels wide unless asked.
 DEFAULT_WIDTH = 128

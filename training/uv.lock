@@ -1140,6 +1140,7 @@ version = "0.6.1"
 source = { editable = "." }
 dependencies = [
     { name = "pillow" },
+    { name = "pixelize" },
 ]
 
 [package.optional-dependencies]
@@ -1171,6 +1172,7 @@ requires-dist = [
     { name = "huggingface-hub", marker = "extra == 'models'", specifier = ">=0.26" },
     { name = "peft", marker = "extra == 'models'", specifier = ">=0.17" },
     { name = "pillow", specifier = ">=10" },
+    { name = "pixelize", editable = "../pixelize" },
     { name = "protobuf", marker = "extra == 'models'", specifier = ">=5" },
     { name = "safetensors", marker = "extra == 'models'", specifier = ">=0.4" },
     { name = "sentencepiece", marker = "extra == 'models'", specifier = ">=0.2" },
@@ -1178,6 +1180,20 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'models'", specifier = ">=5.20" },
 ]
 provides-extras = ["models"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
+
+[[package]]
+name = "pixelize"
+version = "0.1.0"
+source = { editable = "../pixelize" }
+dependencies = [
+    { name = "pillow" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pillow", specifier = ">=13" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8" }]

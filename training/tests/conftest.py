@@ -1,4 +1,3 @@
-import random
 from collections.abc import Callable
 
 import pytest
@@ -52,45 +51,3 @@ def paint() -> Callable[[Image.Image, float, tuple[int, int]], Image.Image]:
 
     return painted
 
-
-def drifting_widths(count: int, seed: int) -> list[int]:
-    chooser = random.Random(seed)
-
-    return [chooser.randint(13, 18) for _ in range(count)]
-
-
-@pytest.fixture
-def drift() -> Callable[[Image.Image], Image.Image]:
-    # Draws a sprite the way Krea does: each column and row of pixels a little wider or narrower
-    # than the next, so no straight grid runs through the picture, with soft edges and grain.
-    def drifted(sprite: Image.Image) -> Image.Image:
-        widths, heights = drifting_widths(sprite.width, 1), drifting_widths(sprite.height, 2)
-        canvas = Image.new("RGB", (sum(widths), sum(heights)))
-        top = 0
-        for row, height in enumerate(heights):
-            left = 0
-            for column, width in enumerate(widths):
-                canvas.paste(sprite.getpixel((column, row)), (left, top, left + width, top + height))
-                left += width
-
-            top += height
-
-        canvas = canvas.filter(ImageFilter.GaussianBlur(1.2))
-
-        return ImageChops.add(canvas, Image.effect_noise(canvas.size, 6).convert("RGB"), offset=-128)
-
-    return drifted
-
-
-@pytest.fixture
-def photo() -> Image.Image:
-    # Soft shapes with fine texture over them and no pixel grid, as in a photo. Blurred grain, not
-    # enlarged coarse grain: enlarging leaves a grid of its own; and without texture a picture is so
-    # smooth that rounding its colours makes a faint repeat of its own.
-    channels = []
-    for _ in range(3):
-        shapes = Image.effect_noise((480, 320), 90).filter(ImageFilter.GaussianBlur(6))
-        texture = Image.effect_noise((480, 320), 20).filter(ImageFilter.GaussianBlur(0.7))
-        channels.append(ImageChops.add(shapes, texture, offset=-128))
-
-    return Image.merge("RGB", channels)

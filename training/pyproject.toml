@@ -5,7 +5,11 @@ description = "Tries, trains and evaluates the models of the pixel art engine"
 requires-python = ">=3.11"
 dependencies = [
   "pillow>=10",
+  "pixelize",
 ]
+
+[tool.uv.sources]
+pixelize = { path = "../pixelize", editable = true }
 
 [project.optional-dependencies]
 models = [

@@ -1,6 +1,6 @@
 from PIL import Image
 
-from pixel_training.grid import edge_profile, find_axis, find_grid
+from pixelize.grid import edge_profile, find_axis, find_grid
 
 
 def test_a_sprite_scaled_up_by_a_whole_number_has_a_grid_from_the_corner(character):

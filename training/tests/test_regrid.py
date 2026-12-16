@@ -1,6 +1,6 @@
 from PIL import Image, ImageFilter
+from pixelize.grid import Axis, Grid
 
-from pixel_training.grid import Axis, Grid
 from pixel_training.regrid import cell_colours, fit
 
 WHITE = (255, 255, 255)

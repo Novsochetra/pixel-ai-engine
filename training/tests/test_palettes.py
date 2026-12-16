@@ -1,8 +1,8 @@
 import pytest
 from PIL import Image
+from pixelize.palettes import PALETTES, Colours, rgb
 
 from pixel_training.cli import parser
-from pixel_training.palettes import PALETTES, Colours, rgb
 from pixel_training.pixelate import pixelate
 
 WHITE = (255, 255, 255)
