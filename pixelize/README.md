@@ -48,6 +48,36 @@ A picture drawn mostly in blocks of 2x2 of its own pixels (ChatGPT's slime) come
 of those blocks, losing its few single-pixel details. Give it `--width` (twice the width it chose)
 to keep them.
 
+## The editor
+
+```bash
+uv run pixelize-app
+```
+
+It opens Pixelize in your browser at http://127.0.0.1:8791 (`--port` for another, `--no-browser`
+to only start it). Only this computer can reach it, and the pictures never leave it. It needs no
+internet: its font, Inter, is kept with it (Open Font License, `app/static/fonts/LICENSE-Inter.txt`).
+
+Drop pictures on it, or File > Open. Each one opens in a tab and is pixelized with the settings in
+the Pixelize panel; change them and press Pixelize (⌘↩) to do it again, or All pictures.
+
+| Part | What it does |
+|---|---|
+| Menu bar | File, Edit, View and Image hold every command with its keys; the sun or moon switches between the dark and light theme |
+| Options bar | the tool, the view (Pixel art, Original, Split to compare both), the pixel grid, zoom, and export scale |
+| Tools | Pencil (B), Eraser (E), Fill (G), Pick a colour (I), Move the view (H or hold Space), Undo (⌘Z), Redo (⇧⌘Z), the drawing colour |
+| Navigator | the whole picture small, with the part on the canvas framed; click to go there |
+| Pixelize | palette, max colours, width, background |
+| Palette | the picture's colours, most used first: click one to draw with it, replace it everywhere, or move every other open picture onto these colours |
+| Status bar | size, colours, the picture's own pixel size, and the pixel and colour under the pointer |
+
+The wheel zooms around the pointer, keeps whole-number zooms, and shows the grid from 6×. File >
+Export PNG (⌘E) saves the picture at the export scale; Export all as ZIP (⇧⌘E) saves every open
+picture in one zip.
+
+The editor is plain JavaScript modules and a canvas served by Python's own web server, so it
+needs nothing to install and nothing to build.
+
 ## In Python
 
 ```python
@@ -65,7 +95,8 @@ The training part uses the same package for the sprite snap of Create and Rotate
 ## Tests
 
 ```bash
-uv run pytest
+uv run pytest      # the pixelizer and the editor's server
+npm test           # the editor's own code, on Node's test runner, with nothing to install
 ```
 
 `tests/unit/` for the plain functions, `tests/integration/` for whole pictures and the command,

@@ -38,6 +38,7 @@ export function menuGroups(actions) {
       ['Fit to window', '0', actions.fit, hasPicture],
       null,
       ['Pixel grid', `${command}'`, actions.toggleGrid],
+      ['Light or dark theme', '', actions.switchTheme],
     ]],
     ['Image', [
       ['Pixelize again', `${command}↩`, actions.pixelize, () => Boolean(activeDoc()) && !state.busy],

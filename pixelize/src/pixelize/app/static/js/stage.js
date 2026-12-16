@@ -8,6 +8,7 @@ const context = canvas.getContext('2d');
 const GRID_FROM_ZOOM = 6;
 
 let checker = null;
+let checkerTheme = '';
 
 function checkerPattern() {
   const tile = document.createElement('canvas');
@@ -102,7 +103,11 @@ export function draw() {
 
   const { zoom, x, y } = doc.view;
   const rect = { x, y, width: doc.pixels.width * zoom, height: doc.pixels.height * zoom };
-  checker ??= checkerPattern();
+  if (checkerTheme !== document.documentElement.dataset.theme) {
+    checker = checkerPattern();
+    checkerTheme = document.documentElement.dataset.theme;
+  }
+
   context.fillStyle = checker;
   context.fillRect(rect.x, rect.y, rect.width, rect.height);
   drawPicture(doc, rect);

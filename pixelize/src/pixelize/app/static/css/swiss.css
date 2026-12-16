@@ -1,26 +1,4 @@
-/* Swiss Minimal: black and white, strict alignment, carried by type, almost no decoration. The
-   pixel art is the only colour on the screen. */
-:root {
-  --app: #000;
-  --chrome: #0b0b0b;
-  --chrome-high: #0b0b0b;
-  --field: #000;
-  --hover: #1c1c1c;
-  --border: #2a2a2a;
-  --border-dark: #222;
-  --text: #e8e8e8;
-  --text-strong: #fff;
-  --text-dim: #7a7a7a;
-  --accent: #fff;
-  --accent-weak: #fff;
-  --ink: #000;
-  --checker-light: #262626;
-  --checker-dark: #1a1a1a;
-  --radius: 0;
-  --control: 26px;
-  --font: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-
+/* Swiss Minimal: black and white, strict alignment, carried by type, almost no decoration. */
 body {
   letter-spacing: -0.005em;
 }
@@ -42,10 +20,13 @@ body {
   border-color: var(--text-strong);
 }
 
-.secondary-button,
-select {
+.secondary-button {
   background: none;
   border-color: var(--border);
+}
+
+select {
+  background-color: transparent;
 }
 
 .segmented {

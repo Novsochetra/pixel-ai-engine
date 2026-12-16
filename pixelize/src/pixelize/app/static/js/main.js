@@ -13,6 +13,7 @@ import { listenToPointer } from './pointer.js';
 import { listenToKeys } from './shortcuts.js';
 import { box, draw, fitView } from './stage.js';
 import { activeDoc, changed, onChange, state, update } from './store.js';
+import { listenToTheme, switchTheme } from './theme.js';
 import { showToast } from './toast.js';
 import { zoomAround, zoomIn, zoomOut } from './view.js';
 
@@ -42,6 +43,7 @@ const actions = {
   close: () => activeDoc() && closeDoc(activeDoc().id),
   replaceColour: replaceColourEverywhere,
   sharePalette,
+  switchTheme,
   zoomIn: () => zoomBy(zoomIn),
   zoomOut: () => zoomBy(zoomOut),
   fit: () => activeDoc()?.pixels && (fitView(activeDoc()), changed()),
@@ -112,14 +114,9 @@ function render() {
   });
 }
 
-// While the look is being chosen, ?look=swiss (or swiss-light) tries it.
-const look = new URLSearchParams(location.search).get('look');
-if (look) {
-  byId('look').href = `css/looks/${look}.css`;
-}
-
 onChange(render);
 buildMenus(actions);
+listenToTheme();
 listenToButtons();
 listenToDrops();
 listenToPointer();

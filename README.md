@@ -13,7 +13,7 @@ Each step of building the engine gets its own folder:
 |---|---|---|
 | [`dataset/`](dataset/) | gather the image data, import it as records, analyze, annotate and export it | gather, import, analyze and export done; annotate later |
 | [`training/`](training/) | try existing models (FLUX 3 Klein, FLUX.2 Klein 4B), then train on an export | try-out, LoRA training, generate, rotate and animate ready to run on the Mac |
-| [`pixelize/`](pixelize/) | turn any picture into real pixel art, AI pixel art onto its own pixels | ready: `uv run pixelize picture.png` |
+| [`pixelize/`](pixelize/) | turn any picture into real pixel art, AI pixel art onto its own pixels | ready: `uv run pixelize picture.png`, or the editor with `uv run pixelize-app` |
 | `engine/` | run the trained models: create, rotate, animate, landscape | later |
 | [`server/`](server/) | the dashboard's API (FastAPI): jobs, records, images, exports, try-outs, Generate, Rotate, Animate and Training | steps 1 to 7 of [the dashboard plan](docs/dashboard-plan.md) done (Landscape waits for a model) |
 | [`ui/`](ui/) | the dashboard (React): sidebar, inspector, job status, Library, Create, Rotate, Animate, Training | steps 1 to 7 of [the dashboard plan](docs/dashboard-plan.md) done (Landscape waits for a model) |

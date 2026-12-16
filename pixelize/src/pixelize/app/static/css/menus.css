@@ -1,5 +1,6 @@
 .menubar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   block-size: 28px;
   padding-inline: 6px;
@@ -32,10 +33,17 @@
   background: var(--hover);
 }
 
+.menubar__start {
+  display: flex;
+  align-items: center;
+}
+
 .menubar__title {
-  margin-inline: auto;
   color: var(--text-dim);
-  transform: translateX(-60px);
+}
+
+.menubar #theme {
+  justify-self: end;
 }
 
 .menu {

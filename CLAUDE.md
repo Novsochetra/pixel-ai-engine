@@ -13,6 +13,7 @@ You and every subagent follow the four rule files below with care. Hand each sub
 | `npm run check` | `ui/` | ESLint, Stylelint, Prettier, types, every test and the build; run it before done |
 | `uv run ruff check` | `server/` | the Python lint |
 | `uv run pytest` | `server/`, `dataset/`, `training/`, `pixelize/` | the Python tests |
+| `npm test` | `pixelize/` | the Pixelize editor's JavaScript tests (Node's own runner, nothing to install) |
 
 ## Coding
 
