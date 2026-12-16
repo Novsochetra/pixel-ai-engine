@@ -319,6 +319,44 @@ Results go to `../dataset/data/animated/<name>/`, per clip: `<id>-raw.gif` (the 
 `<id>.gif` (every frame snapped to a 64x64 sprite in the input sprite's colours) and
 `<id>-sheet.png` (`--keep` evenly spaced frames side by side).
 
+## Pixelize any picture
+
+`pixel-train pixelize` turns any picture into real pixel art: one colour per pixel, a colour limit,
+nothing blurred. It needs no model and no download.
+
+```bash
+uv run pixel-train pixelize temple.png                         # its own pixels, at most 64 colours
+uv run pixel-train pixelize temple.png --colours 24 --scale 4  # fewer colours, and a 4x copy to look at
+uv run pixel-train pixelize temple.png --palette pico-8        # only PICO-8's colours
+uv run pixel-train pixelize photo.jpg --width 96 --colours 16  # a photo, 96 pixels across
+uv run pixel-train pixelize hero.png --clear-background        # a sprite, its background made transparent
+uv run pixel-train pixelize *.png --out pixelized              # many at once, into one folder
+```
+
+It writes `<name>-pixel.png` next to each picture (or into `--out`), and `<name>-pixel-x4.png` with
+`--scale 4`, and says what it did: `temple.png: 225x230 pixels, 64 colours, onto its own pixels of
+about 4.5`.
+
+A picture comes in one of two kinds, and the command tells them apart itself:
+
+- **AI pixel art** (Krea, FLUX, any "pixel art" prompt). The model meant a pixel grid but drew it
+  with pixels of different sizes (Krea's are 3 to 7 picture pixels, about 4.5), soft edges, and no
+  straight line through the whole picture. `repeat.py` finds how often the colour steps along each
+  row and column (pixel art steps again one pixel further on; a photo steps anywhere), and
+  `cuts.py` lays a cut on each real step, letting every pixel be a little wider or narrower than the
+  next. Each pixel takes the colour of its middle. The result is the picture the model meant, at
+  its own size: no `--width` needed.
+- **Any other picture** (a photo, a painting). It has no pixels of its own, so it is cut into
+  `--width` even pixels (128 if not given), keeping its shape.
+
+Then the colours: at most `--colours` (2 to 256, 64 by default), found by merging the two that look
+most alike again and again, so a small colour unlike anything near it (an eye, a lantern) stays.
+`--palette` uses a classic palette's colours instead. A transparent picture stays transparent, and
+`--clear-background` makes the background that touches the border transparent.
+
+An area of one flat colour gives no sign of how many pixels it holds, so the result can have a row
+or column more or less there than the model drew. It changes nothing you can see.
+
 ## Tests
 
 ```bash

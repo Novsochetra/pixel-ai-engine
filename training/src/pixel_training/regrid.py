@@ -1,7 +1,8 @@
 from collections import Counter
 
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops
 
+from pixel_training.cuts import axis_cuts, read_cells
 from pixel_training.grid import Grid
 from pixel_training.merge import merge_colours
 from pixel_training.palettes import NO_PALETTE, Colours, palette_image
@@ -21,26 +22,10 @@ def border_color(image: Image.Image) -> tuple:
     return Counter(image.getpixel(point) for point in edge).most_common(1)[0][0]
 
 
-def middle_colour(rgb: Image.Image, grid: Grid, column: int, row: int) -> tuple:
-    # Only the middle half of a cell: its edges carry the blur between it and its neighbours.
-    left = round(grid.x.start + (column + 0.25) * grid.x.size)
-    top = round(grid.y.start + (row + 0.25) * grid.y.size)
-    right = max(left + 1, round(grid.x.start + (column + 0.75) * grid.x.size))
-    bottom = max(top + 1, round(grid.y.start + (row + 0.75) * grid.y.size))
-
-    return tuple(int(channel) for channel in ImageStat.Stat(rgb.crop((left, top, right, bottom))).median)
-
-
 def cell_colours(image: Image.Image, grid: Grid) -> Image.Image:
-    rgb = image.convert("RGB")
-    columns, rows = grid.x.cells(rgb.width), grid.y.cells(rgb.height)
+    columns, rows = axis_cuts(grid.x, image.width), axis_cuts(grid.y, image.height)
 
-    small = Image.new("RGB", (columns, rows))
-    for row in range(rows):
-        for column in range(columns):
-            small.putpixel((column, row), middle_colour(rgb, grid, column, row))
-
-    return small
+    return read_cells(image, columns, rows).convert("RGB")
 
 
 def content_box(small: Image.Image, background: tuple) -> tuple[int, int, int, int]:

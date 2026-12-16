@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+from PIL import Image
 
 from pixel_training.cli import needs_login, parser, trained_lora
 
@@ -43,3 +45,30 @@ def test_a_lora_of_the_other_task_is_refused(tmp_path):
 
     with pytest.raises(SystemExit, match="is a rotate one"):
         trained_lora(tmp_path / "runs" / "rotate-v2", "create", "--create-lora", tmp_path)
+
+
+def test_pixelize_writes_the_pixel_art_and_a_bigger_copy_next_to_each_picture(tmp_path, character, capsys):
+    from pixel_training.cli import main
+
+    picture = tmp_path / "hero.png"
+    character.resize((512, 512), Image.NEAREST).save(picture)
+
+    with patch("sys.argv", ["pixel-train", "pixelize", str(picture), "--colours", "12", "--scale", "4"]):
+        main()
+
+    assert Image.open(tmp_path / "hero-pixel.png").size == (32, 32)
+    assert Image.open(tmp_path / "hero-pixel-x4.png").size == (128, 128)
+    assert "hero.png: 32x32 pixels" in capsys.readouterr().out
+
+
+def test_pixelize_turns_down_a_colour_count_it_cannot_keep():
+    with pytest.raises(SystemExit):
+        parser().parse_args(["pixelize", "hero.png", "--colours", "300"])
+
+
+def test_pixelize_says_when_a_picture_is_missing(tmp_path):
+    from pixel_training.cli import main
+
+    with patch("sys.argv", ["pixel-train", "pixelize", str(tmp_path / "gone.png")]):
+        with pytest.raises(SystemExit, match="not found"):
+            main()

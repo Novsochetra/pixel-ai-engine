@@ -7,6 +7,7 @@ from pathlib import Path
 from pixel_training.models import PRESETS
 from pixel_training.palettes import FEWEST_COLOURS, MAX_COLOURS, MOST_COLOURS, NO_PALETTE, PALETTES, Colours
 from pixel_training.pixelate import Snap
+from pixel_training.pixelize_command import add_pixelize_parser, pixelize_command
 from pixel_training.rotate import add_rotate_parser, rotate_command
 from pixel_training.train import FRONT, POSE, SIDE, lora_folder, run_settings
 from pixel_training.tryout import GENERATE_SIZE, Plan, create_jobs, rotate_jobs, run_model, write_results
@@ -417,6 +418,7 @@ def parser() -> argparse.ArgumentParser:
     animate.add_argument("--open-end", dest="same_end", action="store_false",
                          help="do not give the sprite as the last frame of idle and walk too")
     animate.add_argument("--name", help="folder name under data/animated (default: <date>-<source>)")
+    add_pixelize_parser(commands)
 
     return root
 
@@ -440,3 +442,5 @@ def main() -> None:
         if args.size % 16 or (args.frames - 1) % 4:
             raise SystemExit("--size must be a multiple of 16, and --frames 4n+1 (17, 33, 45...).")
         animate_command(args)
+    elif args.command == "pixelize":
+        pixelize_command(args)

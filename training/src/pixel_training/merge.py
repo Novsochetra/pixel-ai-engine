@@ -6,6 +6,7 @@ from PIL import Image
 # Median cut first brings the sprite down to this many colours, so the merge has few pairs to compare.
 # Many more than are kept, or median cut has already folded the small colours away.
 ROUGH_COLOURS = 96
+MOST_ROUGH = 256
 
 
 @dataclass
@@ -56,10 +57,11 @@ def merged(groups: list[Group], most: int) -> list[Group]:
     return groups
 
 
-def merge_colours(sprite: Image.Image, most: int) -> Image.Image:
+def merged_palette(image: Image.Image, most: int) -> Image.Image:
     # The most alike colours merge first, so a 2-pixel eye unlike anything near it is kept, where
     # median cut alone folds it into a big area of the same lightness.
-    rough = sprite.convert("RGB").quantize(colors=max(ROUGH_COLOURS, most), method=Image.Quantize.MEDIANCUT,
+    rough_count = min(MOST_ROUGH, max(ROUGH_COLOURS, 2 * most))
+    rough = image.convert("RGB").quantize(colors=rough_count, method=Image.Quantize.MEDIANCUT,
                                           dither=Image.Dither.NONE)
     flat = rough.getpalette()
     groups = [Group(tuple(flat[index * 3:index * 3 + 3]), count) for count, index in rough.getcolors()]
@@ -69,5 +71,11 @@ def merge_colours(sprite: Image.Image, most: int) -> Image.Image:
     channels = [channel for colour in colours for channel in colour]
     # Pillow fills a short palette with black, which would join in as a colour nobody chose.
     palette.putpalette(channels + channels[:3] * (256 - len(colours)))
+
+    return palette
+
+
+def merge_colours(sprite: Image.Image, most: int) -> Image.Image:
+    palette = merged_palette(sprite, most)
 
     return sprite.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
