@@ -2,17 +2,29 @@ import { useRef } from 'react';
 import { Icon } from '@/components/icons';
 import { FormError } from '@/create/FormError';
 import type { UploadLimits } from './animate-client';
-import type { SourcePicker } from './use-source-picker';
 
 const megabytes = (bytes: number) => Math.round(bytes / 1_000_000);
 
-interface UploadButtonProps {
-  upload: SourcePicker['upload'];
-  limits: UploadLimits;
+// Any upload the button can send: Animate's PNG of a sprite, or a picture to pixelize.
+interface Uploading {
+  mutate: (file: File) => void;
+  isPending: boolean;
+  error: Error | null;
+  reset: () => void;
 }
 
+interface UploadButtonProps {
+  upload: Uploading;
+  limits: UploadLimits;
+  accept?: string;
+  label?: string;
+  fileLabel?: string;
+}
+
+type PickerProps = Required<Omit<UploadButtonProps, 'limits'>>;
+
 // The file picker hides behind a real button, so it looks and focuses like the others.
-export function UploadButton({ upload, limits }: UploadButtonProps) {
+function FileButton({ upload, accept, label, fileLabel }: PickerProps) {
   const input = useRef<HTMLInputElement>(null);
 
   function send(files: FileList | null) {
@@ -26,14 +38,14 @@ export function UploadButton({ upload, limits }: UploadButtonProps) {
   }
 
   return (
-    <div className="upload-field">
+    <>
       <input
         className="visually-hidden"
         ref={input}
         type="file"
-        accept="image/png"
+        accept={accept}
         tabIndex={-1}
-        aria-label="PNG to upload"
+        aria-label={fileLabel}
         onChange={(event) => send(event.target.files)}
       />
       <button
@@ -43,8 +55,22 @@ export function UploadButton({ upload, limits }: UploadButtonProps) {
         onClick={() => input.current!.click()}
       >
         <Icon name="upload" />
-        {upload.isPending ? 'Uploading…' : 'Upload a PNG'}
+        {upload.isPending ? 'Uploading…' : label}
       </button>
+    </>
+  );
+}
+
+export function UploadButton({
+  upload,
+  limits,
+  accept = 'image/png',
+  label = 'Upload a PNG',
+  fileLabel = 'PNG to upload',
+}: UploadButtonProps) {
+  return (
+    <div className="upload-field">
+      <FileButton upload={upload} accept={accept} label={label} fileLabel={fileLabel} />
       <p className="form-note">
         At most {limits.largestUpload} pixels a side and {megabytes(limits.uploadLimit)} MB.
       </p>

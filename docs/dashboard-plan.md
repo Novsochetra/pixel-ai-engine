@@ -46,6 +46,7 @@ A creative tool, like Pixelmator or Final Cut: the art in the middle, settings o
 | Create | `/generate` | gallery of made characters | prompt, pose, facing, characters, sprite size, LoRAs and models |
 | Rotate | part of `/training` try-outs | turned characters, each with its views side by side; segmented Turned, Try-outs | source, rotate LoRA, model, sprite size, views |
 | Animate | `/animate` | sprite player: play, pause, fps, zoom, direction | character, actions |
+| Pixelize | (new) | gallery of pictures made into real pixel art, each flipping to its original under the pointer | picture (add PNG, JPEG or WebP), palette, max colours, width, background |
 | Landscape | (new) | gallery of backgrounds | prompt, size |
 | Library | `/characters`, `/character`, `/flagged`, `/exports`, `/tryouts` | dataset grid; segmented filter All, Flagged, Exports, Try-outs; search | record details, labels |
 | Training | `/training` | runs with loss charts | run details; new run, resume, try-out |
@@ -75,6 +76,10 @@ GET  /api/runs                              GET  /api/training/options
 POST /api/training/start      POST /api/training/resume     POST /api/training/tryout
 GET  /api/rotated                           GET  /api/rotate/options
 POST /api/rotate
+GET  /api/pixelize/options                  GET  /api/pixelize/pictures
+POST /api/pixelize/pictures?name=           GET  /api/pixelized
+POST /api/pixelize                          GET  /api/files/{pictures|pixelized}/{path}
+POST /api/pixelized/trash                   POST /api/pixelized/restore
 ```
 
 Character and image ids hold slashes (`pac/train/0/front`), so they are the rest of the path.

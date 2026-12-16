@@ -15,6 +15,8 @@ FILE_FOLDERS = {
     "generated": (".png",),
     "animated": (".png", ".gif"),
     "uploads": (".png",),
+    "pictures": (".png",),
+    "pixelized": (".png",),
 }
 
 

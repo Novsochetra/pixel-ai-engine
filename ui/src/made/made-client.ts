@@ -1,7 +1,8 @@
 import { postJson } from '@/api/read-json';
 
-// The folders of data/ that hold what the dashboard made: Create and Rotate's, and Animate's.
-export type MadeKind = 'generated' | 'animated';
+// The folders of data/ that hold what the dashboard made: Create and Rotate's, Animate's and
+// Pixelize's.
+export type MadeKind = 'generated' | 'animated' | 'pixelized';
 
 // One set that is deleted whole: a folder, its name for people, and how many things are in it.
 export interface MadeTarget {

@@ -62,14 +62,19 @@
 }
 
 /* The views share one cell; only the one whose turn it is shows. */
+/* The one cell is the tile's size, not its biggest picture's: Pixelize's original can be 2,000
+   pixels wide, and a cell that grew to it let every picture measure the wrong box. */
 .made-views {
   display: grid;
   flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
 .made-views__view {
   display: flex;
   grid-area: 1 / 1;
+  min-inline-size: 0;
+  min-block-size: 0;
 }
 
 .made-views__view[aria-hidden='true'] {

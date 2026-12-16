@@ -21,6 +21,7 @@ describe('the layout shell', () => {
       'Create',
       'Rotate',
       'Animate',
+      'Pixelize',
       'Landscape',
       'Library',
       'Training',

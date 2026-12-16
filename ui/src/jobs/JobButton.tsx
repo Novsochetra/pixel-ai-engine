@@ -3,19 +3,30 @@ interface JobButtonProps {
   notReady: string | null;
   isBusy: boolean;
   isStarting: boolean;
+  // What it says while the server works: a job is only starting, Pixelize is already working.
+  workingLabel?: string;
   onRun: () => void;
 }
 
-function buttonText({ label, isBusy, isStarting }: Omit<JobButtonProps, 'notReady' | 'onRun'>) {
+type TextProps = Pick<JobButtonProps, 'label' | 'isBusy' | 'isStarting' | 'workingLabel'>;
+
+function buttonText({ label, isBusy, isStarting, workingLabel = 'Starting…' }: TextProps) {
   if (isStarting) {
-    return 'Starting…';
+    return workingLabel;
   }
 
   return isBusy ? 'Job running' : label;
 }
 
 // A screen's one primary action, which starts a job; while a job runs it waits, and says so.
-export function JobButton({ label, notReady, isBusy, isStarting, onRun }: JobButtonProps) {
+export function JobButton({
+  label,
+  notReady,
+  isBusy,
+  isStarting,
+  workingLabel,
+  onRun,
+}: JobButtonProps) {
   const tip = isBusy ? 'Wait for the running job, or stop it first.' : `${label} (⌘↩)`;
 
   return (
@@ -27,7 +38,7 @@ export function JobButton({ label, notReady, isBusy, isStarting, onRun }: JobBut
       disabled={notReady !== null || isBusy || isStarting}
       onClick={onRun}
     >
-      {buttonText({ label, isBusy, isStarting })}
+      {buttonText({ label, isBusy, isStarting, workingLabel })}
     </button>
   );
 }

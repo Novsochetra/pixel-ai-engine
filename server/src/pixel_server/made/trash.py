@@ -5,7 +5,7 @@ from pathlib import Path
 from pixel_data.dashboard.studio import Invalid
 
 # The folders of data/ that hold what the dashboard made, each a set that is deleted whole.
-KINDS = ("generated", "animated")
+KINDS = ("generated", "animated", "pixelized")
 
 # The names pixel-train gives its folders: never a path, so nothing outside those folders can move.
 FOLDER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
