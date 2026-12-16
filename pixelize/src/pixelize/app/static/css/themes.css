@@ -18,6 +18,7 @@
   --ink: #000;
   --checker-light: #262626;
   --checker-dark: #1a1a1a;
+  --scrim: rgb(0 0 0 / 55%);
 
   color-scheme: dark;
 }
@@ -38,6 +39,7 @@
   --ink: #fff;
   --checker-light: #fff;
   --checker-dark: #e6e6e6;
+  --scrim: rgb(0 0 0 / 20%);
 
   color-scheme: light;
 }

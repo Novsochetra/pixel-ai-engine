@@ -30,8 +30,10 @@ function menu(name, entries) {
       list.querySelectorAll('.menu__item')[index].disabled = enabled ? !enabled() : false;
     });
     const bounds = button.getBoundingClientRect();
-    list.style.inset = `${bounds.bottom + 2}px auto auto ${bounds.left}px`;
     list.togglePopover();
+    // A menu near the right edge of a phone would run off it, so it moves left to fit.
+    const left = Math.max(4, Math.min(bounds.left, innerWidth - list.offsetWidth - 4));
+    list.style.inset = `${bounds.bottom + 2}px auto auto ${left}px`;
   });
 
   return [button, list];

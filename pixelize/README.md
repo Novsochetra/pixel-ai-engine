@@ -71,6 +71,11 @@ the Pixelize panel; change them and press Pixelize (⌘↩) to do it again, or A
 | Palette | the picture's colours, most used first: click one to draw with it, replace it everywhere, or move every other open picture onto these colours |
 | Status bar | size, colours, the picture's own pixel size, and the pixel and colour under the pointer |
 
+On a phone, or any window under 768 px wide, the tools move to a bar at the bottom, and the
+Pixelize and Palette panels slide up in a sheet: press Panels in the menu bar, and close it with
+Done, Esc, a tap above it or a drag down. One finger draws; two fingers pinch to zoom (onto whole
+zooms only) and drag to move the view. A touch screen of any size gets controls of 44 px.
+
 The wheel zooms around the pointer, keeps whole-number zooms, and shows the grid from 6×. File >
 Export PNG (⌘E) saves the picture at the export scale; Export all as ZIP (⇧⌘E) saves every open
 picture in one zip.

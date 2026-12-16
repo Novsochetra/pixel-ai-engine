@@ -1,9 +1,11 @@
 import { hexOf } from './colour.js';
 import { touched } from './documents.js';
 import { byId } from './dom.js';
+import { nearSplit, onPixelArt } from './split.js';
 import { activeDoc, changed, state, update } from './store.js';
 import { beginStroke, continueStroke } from './tools.js';
-import { toPixel, zoomAround, zoomIn, zoomOut } from './view.js';
+import { toPixel } from './view.js';
+import { listenToWheel, touchDown, touchMove, touchUp } from './zoom-gestures.js';
 
 const canvas = byId('canvas');
 const stage = byId('stage');
@@ -16,27 +18,13 @@ const local = (event) => {
   return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
 };
 
-function nearSplit(doc, point) {
-  const lineX = doc.view.x + doc.pixels.width * doc.view.zoom * state.split;
-
-  return state.mode === 'split' && Math.abs(point.x - lineX) < 8;
-}
-
-// Drawing on the original would change pixels nobody can see, so the tools paint only on pixel art.
-function onPixelArt(doc, point) {
-  if (state.mode === 'original') {
-    return false;
-  }
-
-  return state.mode === 'pixel' || point.x > doc.view.x + doc.pixels.width * doc.view.zoom * state.split;
-}
-
 function startGesture(event, doc, point) {
   if (event.button === 1 || state.tool === 'hand' || spaceHeld) {
     return { kind: 'pan', last: point };
   }
 
-  if (nearSplit(doc, point)) {
+  // A finger is wider than the line, so it grabs the line from further away.
+  if (nearSplit(doc, point, event.pointerType === 'touch' ? 22 : 8)) {
     return { kind: 'split' };
   }
 
@@ -55,7 +43,7 @@ function startGesture(event, doc, point) {
     touched(doc);
   }
 
-  return { kind: 'paint', last: pixel };
+  return { kind: 'paint', last: pixel, recorded: done.recorded };
 }
 
 function moveGesture(doc, point) {
@@ -75,6 +63,16 @@ function moveGesture(doc, point) {
   }
 }
 
+// The first finger of a pinch may already have drawn: that dot is taken back.
+function startPinch(doc) {
+  if (gesture?.recorded) {
+    doc.pixels = doc.history.cancel();
+    touched(doc);
+  }
+
+  gesture = { kind: 'pinch' };
+}
+
 function onDown(event) {
   const doc = activeDoc();
   if (!doc?.pixels || !doc.view) {
@@ -82,7 +80,14 @@ function onDown(event) {
   }
 
   canvas.setPointerCapture(event.pointerId);
-  gesture = startGesture(event, doc, local(event));
+  const point = local(event);
+  if (touchDown(event, point, doc.view)) {
+    startPinch(doc);
+
+    return;
+  }
+
+  gesture ??= startGesture(event, doc, point);
   stage.dataset.panning = String(gesture?.kind === 'pan');
 }
 
@@ -93,7 +98,16 @@ function onMove(event) {
   }
 
   const point = local(event);
-  state.hover = toPixel(doc.view, point.x, point.y);
+  const pinched = touchMove(event, point);
+  if (pinched || gesture?.kind === 'pinch') {
+    doc.view = pinched ?? doc.view;
+    changed();
+
+    return;
+  }
+
+  // A finger has no hover: a mark left where it lifted would look like a stray pixel.
+  state.hover = event.pointerType === 'touch' ? null : toPixel(doc.view, point.x, point.y);
   if (gesture) {
     moveGesture(doc, point);
   }
@@ -101,7 +115,8 @@ function onMove(event) {
   changed();
 }
 
-function onUp() {
+function onUp(event) {
+  touchUp(event);
   const doc = activeDoc();
   if (gesture?.kind === 'paint' && doc) {
     touched(doc);
@@ -109,19 +124,6 @@ function onUp() {
 
   gesture = null;
   stage.dataset.panning = 'false';
-}
-
-function onWheel(event) {
-  const doc = activeDoc();
-  if (!doc?.view) {
-    return;
-  }
-
-  event.preventDefault();
-  const point = local(event);
-  const zoom = event.deltaY < 0 ? zoomIn(doc.view.zoom) : zoomOut(doc.view.zoom);
-  doc.view = zoomAround(doc.view, zoom, point.x, point.y);
-  changed();
 }
 
 export function setSpace(held) {
@@ -133,6 +135,7 @@ export function listenToPointer() {
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
   canvas.addEventListener('pointerleave', () => update({ hover: null }));
-  canvas.addEventListener('wheel', onWheel, { passive: false });
+  listenToWheel(canvas, local);
 }

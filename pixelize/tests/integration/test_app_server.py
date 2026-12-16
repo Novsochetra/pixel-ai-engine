@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
@@ -41,6 +42,16 @@ def test_it_serves_the_editor_and_its_options(address):
 
     status, body = fetch(address + "/api/options")
     assert status == 200 and json.loads(body)["colours"]["max"] == 256
+
+
+def test_every_file_the_page_links_is_served(address):
+    _, page = fetch(address + "/")
+    links = re.findall(rb'(?:href|src)="((?:css|js)/[^"]+)"', page)
+
+    assert b"css/narrow.css" in links and b"css/touch.css" in links
+    for link in links:
+        status, body = fetch(f"{address}/{link.decode()}")
+        assert status == 200 and body, link
 
 
 def test_a_posted_picture_comes_back_pixelized(address):

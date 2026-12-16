@@ -1,0 +1,84 @@
+/* A phone: the tools sit at the bottom under the thumb, and the panels slide up in a sheet. */
+@media (width < 768px) {
+  body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    block-size: 100dvh;
+  }
+
+  .workspace {
+    display: contents;
+  }
+
+  .menubar {
+    grid-template-columns: 1fr auto;
+    block-size: calc(44px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left));
+  }
+
+  /* Two fingers pan and zoom on a phone, so the navigator would only take room from the settings. */
+  .menubar__logo,
+  .menubar__title,
+  .menu__keys,
+  .optionsbar__tool,
+  .optionsbar__divider,
+  .inline-field__label,
+  .zoom,
+  .dock-panel--navigator {
+    display: none;
+  }
+
+  .sheet-toggle {
+    display: inline-block;
+  }
+
+  .optionsbar {
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+
+  .stage {
+    grid-row: 4;
+  }
+
+  .statusbar {
+    grid-row: 5;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .toolbar {
+    grid-row: 6;
+    flex-direction: row;
+    gap: 0;
+    justify-content: space-between;
+    padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    border-block-start: 1px solid var(--border-dark);
+    border-inline-end: 0;
+  }
+
+  .toolbar .tool {
+    flex: 1 1 0;
+    max-inline-size: 56px;
+  }
+
+  .toolbar__divider {
+    inline-size: 1px;
+    block-size: 24px;
+    margin: 0;
+  }
+
+  .toolbar__gap {
+    display: none;
+  }
+
+  .colour-chip {
+    flex: none;
+    margin: 0 0 0 4px;
+  }
+
+  .toast {
+    z-index: 20;
+    inset-block-end: calc(84px + env(safe-area-inset-bottom));
+  }
+}

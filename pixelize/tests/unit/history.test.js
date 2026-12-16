@@ -38,4 +38,14 @@ describe('history', () => {
 
     assert.equal(undone, 60);
   });
+
+  it('takes back a step that turned out to be a pinch, leaving nothing to redo', () => {
+    const history = createHistory();
+    history.record(picture(1));
+
+    assert.equal(history.cancel().data[0], 1);
+    assert.equal(history.canUndo(), false);
+    assert.equal(history.canRedo(), false);
+    assert.equal(history.cancel(), null);
+  });
 });

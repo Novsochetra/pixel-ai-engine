@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Pixelize</title>
     <script>
       document.documentElement.dataset.theme =
@@ -18,6 +18,9 @@
     <link rel="stylesheet" href="css/dock.css" />
     <link rel="stylesheet" href="css/status.css" />
     <link rel="stylesheet" href="css/swiss.css" />
+    <link rel="stylesheet" href="css/sheet.css" />
+    <link rel="stylesheet" href="css/touch.css" />
+    <link rel="stylesheet" href="css/narrow.css" />
   </head>
   <body>
     <svg class="icons" aria-hidden="true">
@@ -43,7 +46,10 @@
         <nav class="menus" id="menus" aria-label="Menu"></nav>
       </div>
       <span class="menubar__title" id="title">Pixelize</span>
-      <button class="icon-button" id="theme" type="button" title="Light or dark theme"></button>
+      <div class="menubar__end">
+        <button class="menu-button sheet-toggle" id="sheet-toggle" type="button" aria-controls="dock" aria-expanded="false">Panels</button>
+        <button class="icon-button" id="theme" type="button" title="Light or dark theme"></button>
+      </div>
     </header>
 
     <div class="optionsbar" role="toolbar" aria-label="Tool options">
@@ -65,7 +71,7 @@
         <button class="text-button" id="zoom-fit" type="button" title="Fit to window (0)">Fit</button>
       </div>
       <span class="optionsbar__divider"></span>
-      <label class="inline-field">Export
+      <label class="inline-field"><span class="inline-field__label">Export</span>
         <select id="export-scale" aria-label="Export scale"></select>
       </label>
       <button class="icon-button" id="export" type="button" aria-label="Export PNG" title="Export this picture as PNG (⌘E)">
@@ -95,14 +101,19 @@
         <canvas id="canvas"></canvas>
         <div class="welcome" id="drop">
           <svg class="welcome__mark"><use href="#i-logo" /></svg>
-          <p class="welcome__title">Drop pictures to pixelize</p>
+          <p class="welcome__title"><span class="for-mouse">Drop</span><span class="for-touch">Open</span> pictures to pixelize</p>
           <p class="welcome__text">PNG, JPEG or WebP. AI pixel art goes back onto its own pixels; any other picture is cut to a width.</p>
           <button class="primary-button" id="open-big" type="button">Open pictures… <kbd>⌘O</kbd></button>
         </div>
       </section>
 
-      <aside class="dock" aria-label="Panels">
-        <details class="dock-panel" open>
+      <aside class="dock" id="dock" aria-label="Panels">
+        <div class="sheet-head" id="sheet-head">
+          <span class="sheet-head__grabber" aria-hidden="true"></span>
+          <span class="sheet-head__title">Panels</span>
+          <button class="text-button" id="sheet-done" type="button">Done</button>
+        </div>
+        <details class="dock-panel dock-panel--navigator" open>
           <summary>Navigator</summary>
           <div class="navigator"><canvas id="navigator"></canvas></div>
         </details>
@@ -117,6 +128,7 @@
       </aside>
     </main>
 
+    <div class="sheet-scrim" id="sheet-scrim" hidden></div>
     <footer class="statusbar" id="status"></footer>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <input id="file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />

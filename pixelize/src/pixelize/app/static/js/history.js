@@ -38,6 +38,9 @@ export function createHistory() {
       return future.pop();
     },
 
+    // A stroke that turns out to be a pinch takes back its step, leaving nothing to redo.
+    cancel: () => past.pop() ?? null,
+
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,
   };

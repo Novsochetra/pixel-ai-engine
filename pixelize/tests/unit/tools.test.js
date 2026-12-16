@@ -22,7 +22,7 @@ describe('tools', () => {
   it('paint a stroke with the pencil as one step of undo', () => {
     const picture = doc();
 
-    beginStroke(picture, 'pencil', { x: 0, y: 0 }, RED);
+    assert.equal(beginStroke(picture, 'pencil', { x: 0, y: 0 }, RED).recorded, true);
     continueStroke(picture, 'pencil', { x: 0, y: 0 }, { x: 3, y: 0 }, RED);
 
     assert.deepEqual(colourAt(picture.pixels, 2, 0), RED);
@@ -46,12 +46,13 @@ describe('tools', () => {
 
     assert.deepEqual(picked.picked, RED);
     assert.equal(picked.changed, false);
+    assert.equal(picked.recorded, undefined);
   });
 
   it('do nothing outside the picture', () => {
     const picture = doc();
 
-    assert.equal(beginStroke(picture, 'pencil', { x: 9, y: 0 }, RED).changed, false);
+    assert.deepEqual(beginStroke(picture, 'pencil', { x: 9, y: 0 }, RED), { changed: false });
     assert.equal(picture.history.canUndo(), false);
   });
 });

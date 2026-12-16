@@ -41,3 +41,29 @@ export const toPixel = (view, screenX, screenY) => ({
   x: Math.floor((screenX - view.x) / view.zoom),
   y: Math.floor((screenY - view.y) / view.zoom),
 });
+
+const SHRINKS = [1 / 16, 1 / 8, 1 / 4, 1 / 2];
+
+// A pinch lands on the nearest whole zoom (or whole shrink), so the art stays sharp while it moves.
+export function snapZoom(zoom) {
+  const distance = (step) => Math.abs(Math.log(step / zoom));
+
+  return [...SHRINKS, ...ZOOMS].reduce((best, step) => (distance(step) < distance(best) ? step : best));
+}
+
+const middle = ([a, b]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const spread = ([a, b]) => Math.hypot(a.x - b.x, a.y - b.y) || 1;
+
+// Two fingers zoom by how far apart they move, and the spot between them stays under them.
+export function pinchView(start, from, to) {
+  const zoom = snapZoom(start.zoom * (spread(to) / spread(from)));
+  const ratio = zoom / start.zoom;
+  const before = middle(from);
+  const after = middle(to);
+
+  return {
+    zoom,
+    x: Math.round(after.x - (before.x - start.x) * ratio),
+    y: Math.round(after.y - (before.y - start.y) * ratio),
+  };
+}

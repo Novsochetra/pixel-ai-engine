@@ -13,11 +13,11 @@ export function beginStroke(doc, tool, point, colour) {
   }
 
   doc.history.record(doc.pixels);
-  if (tool === 'fill') {
-    return { changed: floodFill(doc.pixels, point.x, point.y, colour) > 0 };
-  }
+  const changed = tool === 'fill'
+    ? floodFill(doc.pixels, point.x, point.y, colour) > 0
+    : continueStroke(doc, tool, point, point, colour).changed;
 
-  return continueStroke(doc, tool, point, point, colour);
+  return { changed, recorded: true };
 }
 
 export function continueStroke(doc, tool, from, to, colour) {

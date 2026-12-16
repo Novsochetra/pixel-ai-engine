@@ -42,7 +42,10 @@
   color: var(--text-dim);
 }
 
-.menubar #theme {
+.menubar__end {
+  display: flex;
+  gap: 2px;
+  align-items: center;
   justify-self: end;
 }
 

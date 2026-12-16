@@ -1,0 +1,114 @@
+/* A finger needs about 44 px to hit a control; a mouse keeps the compact bars. */
+@media (pointer: coarse) {
+  :root {
+    --control: 44px;
+  }
+
+  body {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .for-mouse,
+  .welcome kbd {
+    display: none;
+  }
+
+  .for-touch {
+    display: inline;
+  }
+
+  .menubar {
+    block-size: 44px;
+  }
+
+  .menu-button {
+    block-size: 44px;
+    padding: 0 10px;
+  }
+
+  .menu__item {
+    align-items: center;
+    block-size: 44px;
+    padding: 0 12px;
+  }
+
+  .optionsbar {
+    block-size: 52px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .optionsbar > * {
+    flex-shrink: 0;
+  }
+
+  .segmented button {
+    block-size: 42px;
+    padding: 0 10px;
+  }
+
+  .text-button {
+    min-inline-size: 44px;
+  }
+
+  .tabs {
+    block-size: 44px;
+  }
+
+  .tab__name {
+    block-size: 100%;
+  }
+
+  .tab__close {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .workspace {
+    grid-template-columns: 56px minmax(0, 1fr) 300px;
+  }
+
+  .tool,
+  .colour-chip {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .dock-panel summary {
+    block-size: 44px;
+  }
+
+  .row {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .swatches {
+    grid-template-columns: repeat(auto-fill, 44px);
+  }
+
+  .swatch {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+/* A touch screen keeps :hover on the last thing tapped, which would grey out a chosen tool. */
+@media (hover: none) {
+  .icon-button:hover:not(:disabled),
+  .text-button:hover:not(:disabled),
+  .tool:hover:not(:disabled),
+  .menu-button:hover,
+  .tab__close:hover {
+    background: none;
+  }
+
+  .tool[aria-pressed="true"]:hover,
+  .icon-button[aria-pressed="true"]:hover {
+    background: var(--text-strong);
+  }
+
+  .menu-button[aria-expanded="true"] {
+    background: var(--hover);
+  }
+}
