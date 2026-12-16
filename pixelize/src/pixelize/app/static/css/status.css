@@ -1,0 +1,40 @@
+.statusbar {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  block-size: 22px;
+  padding-inline: 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--chrome);
+  border-block-start: 1px solid var(--border-dark);
+}
+
+.statusbar__busy {
+  margin-inline-start: auto;
+  color: var(--accent);
+}
+
+.toast {
+  position: fixed;
+  inset-block-end: 34px;
+  inset-inline-start: 50%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-inline-size: min(520px, 90vw);
+  padding: 6px 6px 6px 12px;
+  background: var(--chrome-high);
+  border: 1px solid var(--border-dark);
+  border-radius: 5px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  transform: translateX(-50%);
+}
+
+.toast:empty {
+  display: none;
+}
+
+.toast[data-kind="error"] {
+  border-color: var(--danger);
+}

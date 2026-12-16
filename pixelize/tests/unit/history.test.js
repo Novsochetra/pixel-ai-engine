@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { createHistory } from '../../src/pixelize/app/static/js/history.js';
+
+const picture = (value, width = 1) => ({ width, height: 1, data: new Uint8ClampedArray(width * 4).fill(value) });
+
+describe('history', () => {
+  it('undoes and redoes, and a new change ends what could be redone', () => {
+    const history = createHistory();
+    history.record(picture(1));
+
+    assert.equal(history.undo(picture(2)).data[0], 1);
+    assert.equal(history.redo(picture(1)).data[0], 2);
+    history.undo(picture(2));
+    history.record(picture(1));
+    assert.equal(history.canRedo(), false);
+    assert.notEqual(history.undo(picture(3)), null);
+    assert.equal(history.undo(picture(1)), null);
+  });
+
+  it('brings back the size too, as pixelizing again can change it', () => {
+    const history = createHistory();
+    history.record(picture(5, 3));
+
+    assert.equal(history.undo(picture(6, 1)).width, 3);
+  });
+
+  it('keeps 60 steps at most', () => {
+    const history = createHistory();
+    for (let step = 0; step < 70; step += 1) {
+      history.record(picture(step));
+    }
+
+    let undone = 0;
+    while (history.undo(picture(0))) {
+      undone += 1;
+    }
+
+    assert.equal(undone, 60);
+  });
+});

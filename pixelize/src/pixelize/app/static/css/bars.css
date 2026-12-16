@@ -1,0 +1,132 @@
+.optionsbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  block-size: 34px;
+  padding-inline: 10px;
+  background: var(--chrome);
+  border-block-end: 1px solid var(--border-dark);
+}
+
+.optionsbar__tool {
+  min-inline-size: 64px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.optionsbar__divider {
+  inline-size: 1px;
+  block-size: 18px;
+  margin-inline: 4px;
+  background: var(--border);
+}
+
+.optionsbar__spacer {
+  flex: 1;
+}
+
+.zoom {
+  display: inline-flex;
+  align-items: center;
+}
+
+.zoom output {
+  min-inline-size: 40px;
+  text-align: center;
+}
+
+.tabs {
+  display: flex;
+  block-size: 28px;
+  overflow-x: auto;
+  background: var(--chrome-high);
+  border-block-end: 1px solid var(--border-dark);
+}
+
+.tabs[hidden] {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 220px;
+  padding-inline: 10px 4px;
+  color: var(--text-dim);
+  border-inline-end: 1px solid var(--border-dark);
+}
+
+.tab[aria-current="true"] {
+  color: var(--text-strong);
+  background: var(--app);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.tab__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tab__close {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-inline-start: 4px;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.tab__close:hover {
+  background: var(--hover);
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  padding-block: 6px;
+  background: var(--chrome);
+  border-inline-end: 1px solid var(--border-dark);
+}
+
+.tool {
+  inline-size: 30px;
+  block-size: 30px;
+}
+
+.toolbar__divider {
+  inline-size: 20px;
+  block-size: 1px;
+  margin-block: 4px;
+  background: var(--border);
+}
+
+.toolbar__gap {
+  flex: 1;
+}
+
+.colour-chip {
+  display: block;
+  inline-size: 26px;
+  block-size: 26px;
+  margin-block-start: 6px;
+  overflow: hidden;
+  border: 1px solid var(--text-dim);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--border-dark);
+}
+
+.colour-chip input {
+  inline-size: 200%;
+  block-size: 200%;
+  margin: -50%;
+  border: 0;
+  cursor: pointer;
+}

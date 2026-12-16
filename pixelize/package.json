@@ -1,0 +1,9 @@
+{
+  "name": "pixelize-editor",
+  "private": true,
+  "type": "module",
+  "description": "The Pixelize editor's browser code; its tests run on Node's own test runner, with nothing to install",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}

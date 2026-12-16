@@ -1,0 +1,126 @@
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.icon-button,
+.text-button,
+.tool {
+  display: inline-grid;
+  place-items: center;
+  block-size: var(--control);
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.icon-button {
+  inline-size: var(--control);
+}
+
+.text-button {
+  padding: 0 8px;
+}
+
+.icon-button:hover:not(:disabled),
+.text-button:hover:not(:disabled),
+.tool:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.icon-button[aria-pressed="true"],
+.tool[aria-pressed="true"] {
+  color: var(--text-strong);
+  background: var(--accent-weak);
+  border-color: var(--accent);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--control);
+  padding: 0 12px;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.primary-button {
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.secondary-button {
+  color: var(--text);
+  background: var(--chrome-high);
+  border: 1px solid var(--border);
+}
+
+.primary-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+select {
+  block-size: var(--control);
+  min-inline-size: 0;
+  padding: 0 4px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 1px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.segmented button {
+  block-size: 20px;
+  padding: 0 8px;
+  color: var(--text-dim);
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button[aria-pressed="true"] {
+  color: var(--text-strong);
+  background: var(--hover);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.inline-field {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--text-dim);
+}

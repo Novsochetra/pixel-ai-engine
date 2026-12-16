@@ -1,0 +1,84 @@
+.menubar {
+  display: flex;
+  align-items: center;
+  block-size: 28px;
+  padding-inline: 6px;
+  background: var(--chrome);
+  border-block-end: 1px solid var(--border-dark);
+}
+
+.menubar__logo {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  color: var(--accent);
+}
+
+.menus {
+  display: flex;
+}
+
+.menu-button {
+  block-size: 22px;
+  padding: 0 8px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.menu-button:hover,
+.menu-button[aria-expanded="true"] {
+  background: var(--hover);
+}
+
+.menubar__title {
+  margin-inline: auto;
+  color: var(--text-dim);
+  transform: translateX(-60px);
+}
+
+.menu {
+  min-inline-size: 220px;
+  padding: 4px;
+  margin: 0;
+  color: var(--text);
+  background: var(--chrome-high);
+  border: 1px solid var(--border-dark);
+  border-radius: 5px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.menu__item {
+  display: flex;
+  justify-content: space-between;
+  inline-size: 100%;
+  block-size: 24px;
+  padding: 0 8px;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.menu__item:hover:not(:disabled),
+.menu__item:focus-visible {
+  color: #fff;
+  background: var(--accent);
+  outline: 0;
+}
+
+.menu__keys {
+  color: var(--text-dim);
+}
+
+.menu__item:hover .menu__keys {
+  color: inherit;
+}
+
+.menu__line {
+  block-size: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}

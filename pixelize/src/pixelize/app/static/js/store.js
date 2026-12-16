@@ -1,0 +1,36 @@
+// The editor's one state: what is open, what is chosen, and how it is shown. Panels read it and
+// call `changed()` after they change it, so every part draws again.
+
+const listeners = new Set();
+
+export const state = {
+  options: null,
+  docs: [],
+  activeId: null,
+  tool: 'pencil',
+  colour: [0, 0, 0, 255],
+  mode: 'pixel',
+  grid: true,
+  split: 0.5,
+  settings: { palette: 'none', colours: 64, width: 'auto', background: 'keep' },
+  exportScale: 4,
+  busy: '',
+  hover: null,
+};
+
+export const activeDoc = () => state.docs.find((doc) => doc.id === state.activeId) ?? null;
+
+export function changed() {
+  for (const listener of listeners) {
+    listener(state);
+  }
+}
+
+export function update(patch) {
+  Object.assign(state, patch);
+  changed();
+}
+
+export function onChange(listener) {
+  listeners.add(listener);
+}

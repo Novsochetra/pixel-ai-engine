@@ -1,0 +1,35 @@
+import { colourAt, floodFill, inside, line, paint } from './pixels.js';
+
+const CLEAR = [0, 0, 0, 0];
+
+// Each stroke is one step of undo: the pixels are kept when it starts, not at every point.
+export function beginStroke(doc, tool, point, colour) {
+  if (!inside(doc.pixels, point.x, point.y)) {
+    return { changed: false };
+  }
+
+  if (tool === 'picker') {
+    return { changed: false, picked: colourAt(doc.pixels, point.x, point.y) };
+  }
+
+  doc.history.record(doc.pixels);
+  if (tool === 'fill') {
+    return { changed: floodFill(doc.pixels, point.x, point.y, colour) > 0 };
+  }
+
+  return continueStroke(doc, tool, point, point, colour);
+}
+
+export function continueStroke(doc, tool, from, to, colour) {
+  if (tool !== 'pencil' && tool !== 'eraser') {
+    return { changed: false };
+  }
+
+  for (const [x, y] of line(from.x, from.y, to.x, to.y)) {
+    if (inside(doc.pixels, x, y)) {
+      paint(doc.pixels, x, y, tool === 'eraser' ? CLEAR : colour);
+    }
+  }
+
+  return { changed: true };
+}

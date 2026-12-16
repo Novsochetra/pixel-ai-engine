@@ -1,0 +1,53 @@
+import { setSpace } from './pointer.js';
+
+const TOOLS = { b: 'pencil', e: 'eraser', i: 'picker', g: 'fill', h: 'hand' };
+const MODES = { 1: 'pixel', 2: 'original', 3: 'split' };
+
+const typing = (target) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName);
+
+function withCommand(event, actions) {
+  const key = event.key.toLowerCase();
+  const commands = {
+    z: event.shiftKey ? actions.redo : actions.undo,
+    y: actions.redo,
+    o: actions.open,
+    e: event.shiftKey ? actions.exportAll : actions.export,
+    enter: actions.pixelize,
+    "'": actions.toggleGrid,
+  };
+
+  return commands[key];
+}
+
+function plain(event, actions) {
+  const key = event.key.toLowerCase();
+  if (TOOLS[key]) {
+    return () => actions.tool(TOOLS[key]);
+  }
+
+  if (MODES[key]) {
+    return () => actions.mode(MODES[key]);
+  }
+
+  return { '+': actions.zoomIn, '=': actions.zoomIn, '-': actions.zoomOut, 0: actions.fit }[key];
+}
+
+// Single letters choose tools as in other pixel editors; ⌘ or Ctrl with a letter runs a command.
+export function listenToKeys(actions) {
+  window.addEventListener('keydown', (event) => {
+    if (event.key === ' ' && !typing(event.target)) {
+      event.preventDefault();
+      setSpace(true);
+
+      return;
+    }
+
+    const command = event.metaKey || event.ctrlKey ? withCommand(event, actions) : plain(event, actions);
+    if (command && (event.metaKey || event.ctrlKey || !typing(event.target))) {
+      event.preventDefault();
+      command();
+    }
+  });
+
+  window.addEventListener('keyup', (event) => event.key === ' ' && setSpace(false));
+}
