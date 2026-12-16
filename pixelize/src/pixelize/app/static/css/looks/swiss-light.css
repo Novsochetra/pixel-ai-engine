@@ -1,0 +1,22 @@
+@import url("swiss.css");
+
+/* Swiss Minimal in its classic form: black on white. */
+:root {
+  --app: #f2f2f2;
+  --chrome: #fff;
+  --chrome-high: #fff;
+  --field: #fff;
+  --hover: #ececec;
+  --border: #d9d9d9;
+  --border-dark: #e2e2e2;
+  --text: #1a1a1a;
+  --text-strong: #000;
+  --text-dim: #8a8a8a;
+  --accent: #000;
+  --accent-weak: #000;
+  --ink: #fff;
+  --checker-light: #fff;
+  --checker-dark: #e6e6e6;
+
+  color-scheme: light;
+}

@@ -112,6 +112,12 @@ function render() {
   });
 }
 
+// While the look is being chosen, ?look=swiss (or swiss-light) tries it.
+const look = new URLSearchParams(location.search).get('look');
+if (look) {
+  byId('look').href = `css/looks/${look}.css`;
+}
+
 onChange(render);
 buildMenus(actions);
 listenToButtons();
