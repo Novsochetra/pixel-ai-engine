@@ -7,8 +7,26 @@ Tries, trains and evaluates the models of the engine. It reads the dataset's dat
 
 `pixel-train tryout` runs existing models on test prompts (create: text to character) and on test
 characters from an export (rotate: front view to left, back and right, by asking the model to edit
-the front view). Every picture is also snapped to a 64x64 sprite: the most common colour in each
-block, at most 32 colours, and the background that touches the border made transparent.
+the front view). Every picture is also snapped to a 64x64 sprite (see "How a picture becomes a
+sprite" below).
+
+### How a picture becomes a sprite
+
+An image model paints something that looks like pixel art, but its pixels are of no whole size
+(15.4 picture pixels, say), its grid does not start at the corner, and their edges are soft. Cutting
+the picture into exactly 64 or 128 blocks lands the blocks across two of its pixels, which smears
+faces and loses eyes. So the snap (`pixelate.py`):
+
+1. finds the picture's own grid: the size and start of its pixels, from where colour jumps between
+   columns and rows repeat (`grid.py`);
+2. reads each cell from its middle half, where the blur between pixels does not reach (`regrid.py`);
+3. puts the character in the middle of the sprite, doubled back if the model drew pixels twice the
+   size asked, and scaled down only if it does not fit;
+4. keeps at most 32 colours by merging the two that look most alike, again and again (`merge.py`),
+   so a 2-pixel eye unlike anything near it stays, where median cut folded it into the skin;
+5. makes the background that touches the border transparent.
+
+A picture with no grid to find (a smooth painting) is cut into blocks of the size asked, as before.
 
 | Model | Repo | Licence |
 |---|---|---|

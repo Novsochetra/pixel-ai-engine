@@ -1,15 +1,13 @@
-from collections import Counter, deque
+from collections import deque
 from dataclasses import dataclass, field
 
 from PIL import Image
 
+from pixel_training.grid import find_grid
 from pixel_training.palettes import NO_PALETTE, SHADES, Colours, limit_colours, palette_image
+from pixel_training.regrid import BACKGROUND_DISTANCE, PALETTE_SIZE, border_color, regrid
 
-PALETTE_SIZE = 32
 CLEAR = (0, 0, 0, 0)
-# How far, in RGB, a colour may be from the border colour and still count as background:
-# generated backgrounds are never one flat colour, they drift and carry noise.
-BACKGROUND_DISTANCE = 48
 # Outlines are one pixel wide, so a block often holds only part of one and the most common colour
 # is what is next to it: the outline breaks. A clearly darker colour that covers this share of a
 # block wins instead.
@@ -63,14 +61,6 @@ def pick(counts: list[tuple[int, int]], colors: list[tuple]) -> int:
     return darkest if lightness(colors[darkest]) <= lightness(colors[main]) - OUTLINE_GAP else main
 
 
-def border_color(image: Image.Image) -> tuple:
-    width, height = image.size
-    edge = [(x, 0) for x in range(width)] + [(x, height - 1) for x in range(width)]
-    edge += [(0, y) for y in range(height)] + [(width - 1, y) for y in range(height)]
-
-    return Counter(image.getpixel(point) for point in edge).most_common(1)[0][0]
-
-
 def near(color: tuple, background: tuple) -> bool:
     return sum((a - b) ** 2 for a, b in zip(color[:3], background[:3])) <= BACKGROUND_DISTANCE**2
 
@@ -117,9 +107,15 @@ def pixelate(image: Image.Image, size: int, colours: Colours = Colours()) -> Ima
     if colours.palette in SHADES:
         image = image.convert("L").convert("RGB")
 
-    sprite = clear_background(block_mode(image, size, snap_palette(image, colours)))
+    # A picture with a pixel grid is read cell by cell on that grid; one without falls back to
+    # blocks of the size asked, which smear when the model's pixels are not that size.
+    grid = find_grid(image, size)
+    if grid is None:
+        sprite = block_mode(image, size, snap_palette(image, colours))
+    else:
+        sprite = regrid(image, grid, size, colours)
 
-    return limit_colours(sprite, colours)
+    return limit_colours(clear_background(sprite), colours)
 
 
 @dataclass(frozen=True)

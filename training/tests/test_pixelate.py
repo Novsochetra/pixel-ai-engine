@@ -99,3 +99,37 @@ def test_a_block_of_many_colours_keeps_the_most_common_one():
     image = image.resize((5, 5), Image.NEAREST).crop((0, 0, 5, 5))
 
     assert block_mode(image, 1).getpixel((0, 0))[:3] == (200, 30, 30)
+
+
+def cut_out(sprite: Image.Image) -> Image.Image:
+    return sprite.crop(sprite.getchannel("A").getbbox())
+
+
+def test_a_picture_painted_like_a_model_comes_back_as_the_sprite(character, paint):
+    original = cut_out(clear_background(character.convert("RGBA")))
+
+    small = cut_out(pixelate(paint(character), 32))
+
+    assert small.size == original.size
+    pairs = zip(small.get_flattened_data(), original.get_flattened_data(), strict=True)
+    same = sum(1 for got, want in pairs if max(abs(a - b) for a, b in zip(got, want, strict=True)) < 40)
+    assert same / (original.width * original.height) >= 0.97
+
+
+def test_two_pixel_eyes_keep_their_colour(character, paint):
+    # Regression: the whole picture was cut to 32 colours before snapping, and the eyes, a few
+    # hundred of a quarter million pixels, were folded into the skin and clothes around them.
+    small = pixelate(paint(character), 32)
+
+    pixels = small.get_flattened_data()
+    greens = [pixel for pixel in pixels if pixel[3] and pixel[1] > pixel[0] + 80 and pixel[1] > pixel[2] + 80]
+    assert len(greens) == 4
+
+
+def test_pixels_drawn_twice_the_size_asked_keep_the_character_as_big(character):
+    picture = character.resize((64, 64), Image.NEAREST).resize((512, 512), Image.NEAREST)
+
+    small = pixelate(picture, 64)
+
+    original = cut_out(clear_background(character.convert("RGBA")))
+    assert cut_out(small).size == (original.width * 2, original.height * 2)
