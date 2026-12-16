@@ -55,8 +55,7 @@ export const facingNote = (facing: Facing) =>
     ? 'Drawn from the side, facing right. The left is its mirror.'
     : 'Drawn from the front. Turn it on Rotate once you like it.';
 
-// Create allows up to 64 and Pixelize up to 256; each form keeps the steps within its own range.
-const COLOUR_STEPS = [2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256];
+const COLOUR_STEPS = [2, 4, 8, 12, 16, 24, 32, 48, 64];
 
 // A few common counts, as a menu: stepping one by one up to 64 would take too many taps.
 export const colourChoices = ({ min, max }: FormOptions['colours']) =>

@@ -6,7 +6,6 @@ const PATHS = {
   animate: 'M4 5.5h16v13H4zM8 5.5v13M16 5.5v13M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4',
   landscape: 'M3 19l5.5-8 4 5.5 3-4L21 19zM16.5 8.5a2 2 0 1 0 0-.1',
   library: 'M4 4.5h7v7H4zM13 4.5h7v7h-7zM4 13.5h7v7H4zM13 13.5h7v7h-7z',
-  pixelize: 'M4 4h5v5H4zM9.5 9.5h5v5h-5zM15 4h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z',
   training: 'M4 4v16h16M7.5 15l3.5-4.5 3 2.5 5-6.5',
   more: 'M6 12h.01M12 12h.01M18 12h.01',
   close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',

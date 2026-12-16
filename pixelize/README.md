@@ -60,8 +60,7 @@ result.image.save("temple-pixel.png")
 print(result.image.size, result.pixel)  # (225, 230) 4.5: the size of the picture's own pixels, or None
 ```
 
-The training part uses the same package for the sprite snap of Create and Rotate, and the
-dashboard's Pixelize screen runs it through the server: add a picture, pick colours, Pixelize.
+The training part uses the same package for the sprite snap of Create and Rotate.
 
 ## Tests
 

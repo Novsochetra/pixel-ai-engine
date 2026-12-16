@@ -19,10 +19,6 @@ export function deleteQuestion({ kind, title, count }: MadeTarget): string {
     return `Delete the animation of “${title}”${clipsText(count)}? ${UNDO_NOTE}`;
   }
 
-  if (kind === 'pixelized') {
-    return `Delete the pixel art of “${title}” and its copy of the picture? ${UNDO_NOTE}`;
-  }
-
   return `Delete “${title}”${charactersText(count)}? ${UNDO_NOTE}`;
 }
 

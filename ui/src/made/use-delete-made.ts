@@ -13,14 +13,8 @@ export interface Deleted extends Trashed {
   title: string;
 }
 
-// Every list that shows made things: Create's gallery, Rotate's, Animate's runs and sources, and
-// Pixelize's.
-const MADE_LISTS = [
-  ['create', 'generated'],
-  ['rotate', 'turned'],
-  ['animate'],
-  ['pixelize', 'made'],
-];
+// Every list that shows made things: Create's gallery, Rotate's, and Animate's runs and sources.
+const MADE_LISTS = [['create', 'generated'], ['rotate', 'turned'], ['animate']];
 
 export function useDeleteMade() {
   const client = useQueryClient();

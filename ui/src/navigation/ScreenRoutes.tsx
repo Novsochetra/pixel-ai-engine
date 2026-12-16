@@ -3,7 +3,6 @@ import type { ComponentType } from 'react';
 import { AnimateScreen } from '@/animate/AnimateScreen';
 import { CreateScreen } from '@/create/CreateScreen';
 import { LibraryScreen } from '@/library/LibraryScreen';
-import { PixelizeScreen } from '@/pixelize/PixelizeScreen';
 import { RotateScreen } from '@/rotate/RotateScreen';
 import { SectionScreen } from '@/screens/SectionScreen';
 import { TrainingRunScreen } from '@/training/TrainingRunScreen';
@@ -17,7 +16,6 @@ const SCREENS: Partial<Record<string, ComponentType>> = {
   animate: AnimateScreen,
   create: CreateScreen,
   library: LibraryScreen,
-  pixelize: PixelizeScreen,
   rotate: RotateScreen,
   training: TrainingScreen,
 };

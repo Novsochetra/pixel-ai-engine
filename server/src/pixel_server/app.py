@@ -15,7 +15,6 @@ from pixel_server.routes import (
     jobs,
     made,
     pictures,
-    pixelize,
     rotate,
     training,
 )
@@ -35,9 +34,7 @@ def create_app(job_runner: Jobs, ui_dist: Path | None = None) -> FastAPI:
 
         return await call_next(request)
 
-    routes_in_order = (health, jobs, characters, flagged, collections, create, made, rotate, animate, training,
-                       pixelize, pictures)
-    for routes in routes_in_order:
+    for routes in (health, jobs, characters, flagged, collections, create, made, rotate, animate, training, pictures):
         app.include_router(routes.router)
 
     if ui_dist and (ui_dist / "index.html").exists():

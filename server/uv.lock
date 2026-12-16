@@ -371,12 +371,11 @@ dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "pixel-server"
-version = "0.13.0"
+version = "0.12.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "pixel-dataset" },
-    { name = "pixelize" },
     { name = "uvicorn" },
 ]
 
@@ -391,7 +390,6 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "pixel-dataset", editable = "../dataset" },
-    { name = "pixelize", editable = "../pixelize" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
 
@@ -401,20 +399,6 @@ dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
 ]
-
-[[package]]
-name = "pixelize"
-version = "0.1.0"
-source = { editable = "../pixelize" }
-dependencies = [
-    { name = "pillow" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pillow", specifier = ">=13" }]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "pluggy"

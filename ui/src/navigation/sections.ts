@@ -49,15 +49,6 @@ export const SECTIONS: readonly Section[] = [
     inTabBar: true,
   },
   {
-    id: 'pixelize',
-    title: 'Pixelize',
-    path: '/pixelize',
-    group: 'make',
-    icon: 'pixelize',
-    summary: 'Turn any picture into real pixel art.',
-    inTabBar: false,
-  },
-  {
     id: 'landscape',
     title: 'Landscape',
     path: '/landscape',

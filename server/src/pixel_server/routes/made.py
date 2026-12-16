@@ -19,8 +19,7 @@ def answer(move: Callable[[], dict]) -> dict:
         raise HTTPException(409, str(error)) from error
 
 
-# Create and Rotate list data/generated/, Animate data/animated/ and Pixelize data/pixelized/: one
-# pair of routes serves them all.
+# Create and Rotate list data/generated/, Animate data/animated/: one pair of routes serves all three.
 @router.post("/api/{kind}/trash")
 def trash(request: Request, kind: str, body: dict) -> dict:
     data = request.app.state.layout.data
