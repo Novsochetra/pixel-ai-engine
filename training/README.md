@@ -339,8 +339,8 @@ about 4.5`.
 
 A picture comes in one of two kinds, and the command tells them apart itself:
 
-- **AI pixel art** (Krea, FLUX, any "pixel art" prompt). The model meant a pixel grid but drew it
-  with pixels of different sizes (Krea's are 3 to 7 picture pixels, about 4.5), soft edges, and no
+- **AI pixel art** (Krea, FLUX, ChatGPT, any "pixel art" prompt). The model meant a pixel grid but
+  drew it with pixels of different sizes (Krea's are 3 to 7 picture pixels, about 4.5), soft edges, and no
   straight line through the whole picture. `repeat.py` finds how often the colour steps along each
   row and column (pixel art steps again one pixel further on; a photo steps anywhere), and
   `cuts.py` lays a cut on each real step, letting every pixel be a little wider or narrower than the
@@ -356,6 +356,10 @@ most alike again and again, so a small colour unlike anything near it (an eye, a
 
 An area of one flat colour gives no sign of how many pixels it holds, so the result can have a row
 or column more or less there than the model drew. It changes nothing you can see.
+
+A picture drawn mostly in blocks of 2x2 of its own pixels (ChatGPT's slime) comes out at the size
+of those blocks, losing its few single-pixel details. Give it `--width` (twice the width it chose)
+to keep them.
 
 ## Tests
 

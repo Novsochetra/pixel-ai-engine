@@ -1,14 +1,18 @@
 from PIL import Image, ImageChops, ImageMath
 
-SHORTEST_PIXEL = 2
+# Image models draw pixels of 4 or more; a bump at 2 is rounding in a very smooth picture.
+SHORTEST_PIXEL = 3
 LONGEST_PIXEL = 48
 # Pixel art jumps colour again one pixel further along a row, wherever its grid has drifted to; a
-# photo's jumps fall anywhere. Pixel art rose 0.13 to 0.22 at its pixel size, photos 0.005 to 0.015.
-CLEAR_RISE = 0.05
+# photo's jumps fall anywhere. Pixel art rose 0.04 (a ChatGPT scene) to 0.22 at its pixel size,
+# photos 0.005 to 0.015.
+CLEAR_RISE = 0.03
 # A smoothly enlarged sprite repeats most clearly at two or three of its pixels, so a fraction
 # of the size found that still rises this share as clearly is the true size.
 FRACTION_SHARE = 0.3
 FRACTIONS = (4, 3, 2)
+# A fraction counts only this close to the peak it would divide: a bump at 5 is not half of 7.
+FRACTION_GAP = 0.15
 WHOLE_GAP = 0.15
 WHOLES = (2, 3, 4, 5, 6)
 
@@ -63,7 +67,8 @@ def peak_centre(curve: list[float], lag: int) -> float:
 def smallest_fraction(curve: list[float], lag: int) -> int:
     clear = rise(curve, lag)
     for fraction in FRACTIONS:
-        near = [step for step in range(round(lag / fraction) - 1, round(lag / fraction) + 2)
+        target = lag / fraction
+        near = [step for step in range(round(target * (1 - FRACTION_GAP)), round(target * (1 + FRACTION_GAP)) + 1)
                 if SHORTEST_PIXEL <= step < len(curve) - 1]
         best = max(near, key=lambda step: rise(curve, step), default=None)
         if best is not None and rise(curve, best) >= FRACTION_SHARE * clear:
@@ -72,11 +77,14 @@ def smallest_fraction(curve: list[float], lag: int) -> int:
     return lag
 
 
-def axis_pixel(strength: Image.Image) -> float | None:
-    curve = repeat_curve(strength)
+def size_from_curve(curve: list[float]) -> float | None:
     first = next((lag for lag in range(SHORTEST_PIXEL, len(curve) - 1) if rise(curve, lag) > CLEAR_RISE), None)
 
     return None if first is None else peak_centre(curve, smallest_fraction(curve, first))
+
+
+def axis_pixel(strength: Image.Image) -> float | None:
+    return size_from_curve(repeat_curve(strength))
 
 
 def pixel_size(image: Image.Image) -> tuple[float, float] | None:

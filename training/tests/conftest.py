@@ -84,8 +84,13 @@ def drift() -> Callable[[Image.Image], Image.Image]:
 
 @pytest.fixture
 def photo() -> Image.Image:
-    # Soft colour blobs with no pixel grid, as in a photo or a painting.
-    # Blurred fine grain, not enlarged coarse grain: enlarging leaves a grid of its own.
-    channels = [Image.effect_noise((480, 320), 90).filter(ImageFilter.GaussianBlur(6)) for _ in range(3)]
+    # Soft shapes with fine texture over them and no pixel grid, as in a photo. Blurred grain, not
+    # enlarged coarse grain: enlarging leaves a grid of its own; and without texture a picture is so
+    # smooth that rounding its colours makes a faint repeat of its own.
+    channels = []
+    for _ in range(3):
+        shapes = Image.effect_noise((480, 320), 90).filter(ImageFilter.GaussianBlur(6))
+        texture = Image.effect_noise((480, 320), 20).filter(ImageFilter.GaussianBlur(0.7))
+        channels.append(ImageChops.add(shapes, texture, offset=-128))
 
     return Image.merge("RGB", channels)
