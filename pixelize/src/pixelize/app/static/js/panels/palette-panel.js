@@ -1,4 +1,4 @@
-import { hexOf, rgbOf, sameColour } from '../colour.js';
+import { hexOf, pickedColour, rgbOf, sameColour } from '../colour.js';
 import { touched } from '../documents.js';
 import { byId, el, icon } from '../dom.js';
 import { paletteOf, replaceColour, snapToPalette } from '../pixels.js';
@@ -6,9 +6,11 @@ import { activeDoc, state, update } from '../store.js';
 
 const replacer = el('input', { type: 'color', class: 'visually-hidden', tabindex: '-1', 'aria-label': 'New colour' });
 
-function pick(colour) {
-  byId('colour').value = hexOf(colour);
-  update({ colour: [...colour.slice(0, 3), 255] });
+const pick = (colour, slot = 'colour') => update({ [slot]: pickedColour(colour) });
+
+function pickSecond(event, colour) {
+  event.preventDefault();
+  pick(colour, 'second');
 }
 
 // Every pixel of the chosen colour takes the new one: a blue cape turns red in one step.
@@ -46,10 +48,11 @@ function swatch({ colour, count }) {
     class: 'swatch',
     type: 'button',
     style: `background: ${hex}`,
-    title: `${hex} · ${count} px`,
+    title: `${hex} · ${count} px (right-click: second colour)`,
     'aria-label': `${hex}, ${count} pixels`,
     'aria-pressed': String(sameColour(colour, state.colour)),
     onClick: () => pick(colour),
+    onContextmenu: (event) => pickSecond(event, colour),
   });
 }
 

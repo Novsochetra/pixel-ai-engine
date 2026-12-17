@@ -67,3 +67,31 @@ export function pinchView(start, from, to) {
     y: Math.round(after.y - (before.y - start.y) * ratio),
   };
 }
+
+// Zoom eases on a log scale, so 2× to 3× takes as long as 32× to 48×. The screen position moves in
+// step with the zoom, so the point the zoom is about stays still all the way.
+export function viewBetween(from, to, progress) {
+  if (progress >= 1) {
+    return to;
+  }
+
+  const eased = 1 - (1 - Math.max(0, progress)) ** 3;
+  const zoom = from.zoom * (to.zoom / from.zoom) ** eased;
+  const along = from.zoom === to.zoom ? eased : (zoom - from.zoom) / (to.zoom - from.zoom);
+
+  return { zoom, x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along };
+}
+
+// A mouse notch is about 100 and zooms one step; a trackpad sends many small deltas, a pinch
+// (ctrlKey) smaller still, so they add up to a step.
+const WHEEL_STEP = 50;
+
+export function wheelStep(carry, { deltaY, deltaMode, ctrlKey }) {
+  const scale = deltaMode === 1 ? 40 : ctrlKey ? 6 : 1;
+  const total = carry + deltaY * scale;
+  if (Math.abs(total) < WHEEL_STEP) {
+    return { zoom: null, carry: total };
+  }
+
+  return { zoom: total < 0 ? 'in' : 'out', carry: 0 };
+}

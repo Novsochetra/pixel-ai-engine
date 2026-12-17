@@ -9,6 +9,11 @@ export function rgbOf(hex) {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255, 255];
 }
 
+export const CLEAR = [0, 0, 0, 0];
+
+// A picked colour is drawn solid, or clear when the pixel was clear.
+export const pickedColour = (colour) => (colour[3] ? [...colour.slice(0, 3), 255] : CLEAR);
+
 export const keyOf = ([red, green, blue, alpha]) =>
   ((red << 24) | (green << 16) | (blue << 8) | alpha) >>> 0;
 

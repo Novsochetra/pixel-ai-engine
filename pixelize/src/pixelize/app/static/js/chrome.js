@@ -4,6 +4,7 @@ import { byId, el } from './dom.js';
 import { colourAt, inside } from './pixels.js';
 import { activeDoc, state, update } from './store.js';
 import { zoomText } from './view.js';
+import { viewGoal } from './zoom-motion.js';
 
 // The parts around the canvas that only show the state: tabs, bars and the status line.
 
@@ -26,6 +27,15 @@ function pressed(selector, data, value) {
   }
 }
 
+// The colour inputs follow the state, so a pick on the canvas or in the palette shows in them.
+function renderColours() {
+  for (const [id, slot] of [['colour', 'colour'], ['colour-second', 'second']]) {
+    const input = byId(id);
+    input.value = hexOf(state[slot]);
+    input.parentElement.dataset.clear = String(state[slot][3] === 0);
+  }
+}
+
 export function renderBars() {
   const doc = activeDoc();
   const ready = Boolean(doc?.pixels);
@@ -34,7 +44,8 @@ export function renderBars() {
   byId('tool-name').textContent = TOOL_NAMES[state.tool];
   byId('stage').dataset.tool = state.tool;
   byId('grid').setAttribute('aria-pressed', String(state.grid));
-  byId('zoom-level').textContent = doc?.view ? zoomText(doc.view.zoom) : '–';
+  renderColours();
+  byId('zoom-level').textContent = doc?.view ? zoomText(viewGoal(doc).zoom) : '–';
   byId('title').textContent = doc ? `${doc.name} — Pixelize` : 'Pixelize';
   byId('drop').hidden = state.docs.length > 0;
   byId('undo').disabled = !ready || !doc.history.canUndo();

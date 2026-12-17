@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { CLEAR } from '../../src/pixelize/app/static/js/colour.js';
 import { createHistory } from '../../src/pixelize/app/static/js/history.js';
 import { colourAt, makeBuffer, paint } from '../../src/pixelize/app/static/js/pixels.js';
 import { beginStroke, continueStroke } from '../../src/pixelize/app/static/js/tools.js';
@@ -54,5 +55,15 @@ describe('tools', () => {
 
     assert.deepEqual(beginStroke(picture, 'pencil', { x: 9, y: 0 }, RED), { changed: false });
     assert.equal(picture.history.canUndo(), false);
+  });
+
+  it('erase with the pencil and the fill when the colour is clear, as the right button does', () => {
+    const picture = doc();
+
+    beginStroke(picture, 'pencil', { x: 0, y: 0 }, CLEAR);
+    assert.equal(colourAt(picture.pixels, 0, 0)[3], 0);
+
+    beginStroke(picture, 'fill', { x: 3, y: 3 }, CLEAR);
+    assert.equal(colourAt(picture.pixels, 2, 2)[3], 0);
   });
 });

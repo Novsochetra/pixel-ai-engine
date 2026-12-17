@@ -1,6 +1,5 @@
+import { CLEAR } from './colour.js';
 import { colourAt, floodFill, inside, line, paint } from './pixels.js';
-
-const CLEAR = [0, 0, 0, 0];
 
 // Each stroke is one step of undo: the pixels are kept when it starts, not at every point.
 export function beginStroke(doc, tool, point, colour) {

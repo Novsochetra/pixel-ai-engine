@@ -26,10 +26,15 @@ function checkerPattern() {
 
 export const box = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 
-export function fitView(doc) {
+export function fittedView(doc) {
   const { width, height } = box();
   const zoom = fitZoom(doc.pixels.width, doc.pixels.height, width, height);
-  doc.view = centred(doc.pixels.width, doc.pixels.height, width, height, zoom);
+
+  return centred(doc.pixels.width, doc.pixels.height, width, height, zoom);
+}
+
+export function fitView(doc) {
+  doc.view = fittedView(doc);
 }
 
 function drawPicture(doc, rect) {

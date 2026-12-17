@@ -2,6 +2,7 @@ import { layerOf } from './decode.js';
 import { byId } from './dom.js';
 import { box } from './stage.js';
 import { activeDoc, changed } from './store.js';
+import { settleView } from './zoom-motion.js';
 
 const canvas = byId('navigator');
 const context = canvas.getContext('2d');
@@ -58,6 +59,7 @@ canvas.addEventListener('pointerdown', (event) => {
     return;
   }
 
+  settleView();
   const fit = fitted(doc);
   const bounds = canvas.getBoundingClientRect();
   const pixelX = (event.clientX - bounds.left - fit.x) / fit.scale;

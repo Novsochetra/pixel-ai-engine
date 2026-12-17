@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { centred, fitZoom, pinchView, snapZoom, toPixel, zoomAround, zoomIn, zoomOut, zoomText } from '../../src/pixelize/app/static/js/view.js';
+import { centred, fitZoom, pinchView, snapZoom, toPixel, viewBetween, wheelStep, zoomAround, zoomIn, zoomOut, zoomText } from '../../src/pixelize/app/static/js/view.js';
 
 describe('view', () => {
   it('fits a picture at the largest whole zoom, or shrinks a big one by a whole factor', () => {
@@ -47,5 +47,33 @@ describe('view', () => {
     const view = pinchView({ zoom: 4, x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 20, y: 0 }], [{ x: 10, y: 30 }, { x: 30, y: 30 }]);
 
     assert.deepEqual(view, { zoom: 4, x: 10, y: 30 });
+  });
+
+  it('eases between two views and keeps the zoom point still all the way', () => {
+    const from = { zoom: 2, x: 0, y: 0 };
+    const to = zoomAround(from, 8, 40, 20);
+    const half = viewBetween(from, to, 0.5);
+
+    assert.deepEqual(viewBetween(from, to, 0), from);
+    assert.deepEqual(viewBetween(from, to, 1), to);
+    assert.ok(half.zoom > 2 && half.zoom < 8);
+    assert.ok(Math.abs(40 - half.x - (40 - from.x) * (half.zoom / from.zoom)) < 1e-9);
+    assert.ok(Math.abs(20 - half.y - (20 - from.y) * (half.zoom / from.zoom)) < 1e-9);
+  });
+
+  it('slides the view when only its place changes', () => {
+    const half = viewBetween({ zoom: 4, x: 0, y: 0 }, { zoom: 4, x: 100, y: 0 }, 0.5);
+
+    assert.equal(half.zoom, 4);
+    assert.ok(half.x > 50 && half.x < 100);
+  });
+
+  it('zooms one step per mouse notch and adds small trackpad deltas up', () => {
+    assert.deepEqual(wheelStep(0, { deltaY: -100, deltaMode: 0 }), { zoom: 'in', carry: 0 });
+    assert.deepEqual(wheelStep(0, { deltaY: 3, deltaMode: 1 }), { zoom: 'out', carry: 0 });
+
+    const small = wheelStep(0, { deltaY: 4, deltaMode: 0, ctrlKey: true });
+    assert.equal(small.zoom, null);
+    assert.equal(wheelStep(small.carry, { deltaY: 6, deltaMode: 0, ctrlKey: true }).zoom, 'out');
   });
 });

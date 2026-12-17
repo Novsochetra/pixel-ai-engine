@@ -1,5 +1,5 @@
 import { loadOptions } from './api.js';
-import { rgbOf } from './colour.js';
+import { CLEAR, rgbOf } from './colour.js';
 import { closeDoc, openFiles, pixelizeAll, pixelizeDoc, redo, undo } from './documents.js';
 import { byId } from './dom.js';
 import { exportAll, exportDoc } from './exporting.js';
@@ -12,22 +12,18 @@ import { paletteOf } from './pixels.js';
 import { listenToPointer } from './pointer.js';
 import { listenToSheet } from './sheet.js';
 import { listenToKeys } from './shortcuts.js';
-import { box, draw, fitView } from './stage.js';
-import { activeDoc, changed, onChange, state, update } from './store.js';
+import { box, draw, fittedView, fitView } from './stage.js';
+import { activeDoc, onChange, state, update } from './store.js';
 import { listenToTheme, switchTheme } from './theme.js';
 import { showToast } from './toast.js';
-import { zoomAround, zoomIn, zoomOut } from './view.js';
+import { moveView, zoomAt } from './zoom-motion.js';
 
 const SCALES = [1, 2, 3, 4, 6, 8, 12, 16];
 const failed = (message) => showToast(message, 'error');
 
-function zoomBy(step) {
-  const doc = activeDoc();
-  if (doc?.view) {
-    const { width, height } = box();
-    doc.view = zoomAround(doc.view, step(doc.view.zoom), width / 2, height / 2);
-    changed();
-  }
+function zoomBy(direction) {
+  const { width, height } = box();
+  zoomAt(direction, { x: width / 2, y: height / 2 });
 }
 
 const actions = {
@@ -41,13 +37,15 @@ const actions = {
   tool: (tool) => update({ tool }),
   mode: (mode) => update({ mode }),
   toggleGrid: () => update({ grid: !state.grid }),
+  swapColours: () => update({ colour: state.second, second: state.colour }),
+  resetColours: () => update({ colour: [0, 0, 0, 255], second: CLEAR }),
   close: () => activeDoc() && closeDoc(activeDoc().id),
   replaceColour: replaceColourEverywhere,
   sharePalette,
   switchTheme,
-  zoomIn: () => zoomBy(zoomIn),
-  zoomOut: () => zoomBy(zoomOut),
-  fit: () => activeDoc()?.pixels && (fitView(activeDoc()), changed()),
+  zoomIn: () => zoomBy('in'),
+  zoomOut: () => zoomBy('out'),
+  fit: () => activeDoc()?.view && moveView(activeDoc(), fittedView(activeDoc())),
 };
 
 function listenToDrops() {
@@ -67,7 +65,7 @@ function listenToDrops() {
 }
 
 function listenToButtons() {
-  const clicks = { 'open-big': actions.open, grid: actions.toggleGrid, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, export: actions.export, undo, redo };
+  const clicks = { 'open-big': actions.open, grid: actions.toggleGrid, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, 'colour-swap': actions.swapColours, export: actions.export, undo, redo };
   for (const [id, action] of Object.entries(clicks)) {
     byId(id).addEventListener('click', action);
   }
@@ -75,6 +73,7 @@ function listenToButtons() {
   document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => actions.mode(button.dataset.mode)));
   document.querySelectorAll('[data-tool]').forEach((button) => button.addEventListener('click', () => actions.tool(button.dataset.tool)));
   byId('colour').addEventListener('input', (event) => update({ colour: rgbOf(event.target.value) }));
+  byId('colour-second').addEventListener('input', (event) => update({ second: rgbOf(event.target.value) }));
   const scale = byId('export-scale');
   scale.append(...SCALES.map((value) => new Option(`${value}×`, String(value))));
   scale.value = String(state.exportScale);

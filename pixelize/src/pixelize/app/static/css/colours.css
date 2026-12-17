@@ -1,0 +1,127 @@
+/* Two colours, one on top of the other: the left button draws with the top one, the right button
+   with the one behind. The checkerboard means clear, so that button erases. */
+.colour-pair {
+  position: relative;
+  inline-size: 30px;
+  block-size: 30px;
+  margin-block-start: 6px;
+}
+
+.colour-pair__chips {
+  position: absolute;
+  inset: 0;
+}
+
+.colour-chip {
+  position: absolute;
+  display: block;
+  inline-size: 20px;
+  block-size: 20px;
+  overflow: hidden;
+  border: 1px solid var(--text-dim);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--border-dark);
+}
+
+.colour-chip--main {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+.colour-chip--second {
+  inset-block-end: 0;
+  inset-inline-end: 0;
+}
+
+.colour-chip input {
+  inline-size: 200%;
+  block-size: 200%;
+  margin: -50%;
+  border: 0;
+  cursor: pointer;
+}
+
+.colour-chip[data-clear="true"] {
+  background: repeating-conic-gradient(var(--checker-dark) 0 25%, var(--checker-light) 0 50%) 0 0 / 8px 8px;
+}
+
+.colour-chip[data-clear="true"] input {
+  opacity: 0;
+}
+
+.colour-pair__swap {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  display: grid;
+  place-items: center;
+  inline-size: 12px;
+  block-size: 12px;
+  padding: 0;
+  color: var(--text-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.colour-pair__swap:hover {
+  color: var(--text-strong);
+}
+
+.colour-pair__swap .icon {
+  inline-size: 11px;
+  block-size: 11px;
+}
+
+/* A finger has no right button, so on a touch screen the swap is a full-size button of its own. */
+@media (pointer: coarse) {
+  .colour-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    inline-size: 44px;
+    block-size: auto;
+  }
+
+  .colour-pair__chips {
+    position: relative;
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .colour-pair .colour-chip {
+    inline-size: 30px;
+    block-size: 30px;
+  }
+
+  .colour-pair__swap {
+    position: static;
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .colour-pair__swap .icon {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+}
+
+@media (width < 768px) {
+  .colour-pair {
+    flex: none;
+    margin: 0 0 0 4px;
+  }
+
+  .colour-pair .colour-chip {
+    margin: 0;
+  }
+}
+
+@media (width < 768px) and (pointer: coarse) {
+  .colour-pair {
+    flex-direction: row;
+    inline-size: auto;
+  }
+}

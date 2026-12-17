@@ -9,6 +9,8 @@ export const state = {
   activeId: null,
   tool: 'pencil',
   colour: [0, 0, 0, 255],
+  // The right button's colour; clear, so it erases until another is chosen.
+  second: [0, 0, 0, 0],
   mode: 'pixel',
   grid: true,
   split: 0.5,

@@ -4,8 +4,24 @@
     {
       "name": "pixel-dashboard",
       "runtimeExecutable": "/opt/homebrew/bin/node",
-      "runtimeArgs": ["ui/scripts/dev.js"],
+      "runtimeArgs": [
+        "ui/scripts/dev.js"
+      ],
       "port": 5180
+    },
+    {
+      "name": "pixelize-app",
+      "runtimeExecutable": "/opt/homebrew/bin/uv",
+      "runtimeArgs": [
+        "run",
+        "--directory",
+        "pixelize",
+        "pixelize-app",
+        "--port",
+        "8792",
+        "--no-browser"
+      ],
+      "port": 8792
     }
   ]
 }

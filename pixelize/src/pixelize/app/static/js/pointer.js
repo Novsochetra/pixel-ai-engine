@@ -1,4 +1,4 @@
-import { hexOf } from './colour.js';
+import { pickedColour } from './colour.js';
 import { touched } from './documents.js';
 import { byId } from './dom.js';
 import { nearSplit, onPixelArt } from './split.js';
@@ -6,6 +6,7 @@ import { activeDoc, changed, state, update } from './store.js';
 import { beginStroke, continueStroke } from './tools.js';
 import { toPixel } from './view.js';
 import { listenToWheel, touchDown, touchMove, touchUp } from './zoom-gestures.js';
+import { settleView } from './zoom-motion.js';
 
 const canvas = byId('canvas');
 const stage = byId('stage');
@@ -32,18 +33,19 @@ function startGesture(event, doc, point) {
     return null;
   }
 
+  // The right button draws, fills and picks with the second colour.
+  const slot = event.button === 2 ? 'second' : 'colour';
   const pixel = toPixel(doc.view, point.x, point.y);
-  const done = beginStroke(doc, state.tool, pixel, state.colour);
+  const done = beginStroke(doc, state.tool, pixel, state[slot]);
   if (done.picked) {
-    byId('colour').value = hexOf(done.picked);
-    update({ colour: [...done.picked.slice(0, 3), 255] });
+    update({ [slot]: pickedColour(done.picked) });
   }
 
   if (done.changed) {
     touched(doc);
   }
 
-  return { kind: 'paint', last: pixel, recorded: done.recorded };
+  return { kind: 'paint', last: pixel, recorded: done.recorded, colour: state[slot] };
 }
 
 function moveGesture(doc, point) {
@@ -55,7 +57,7 @@ function moveGesture(doc, point) {
     state.split = Math.min(1, Math.max(0, (point.x - doc.view.x) / width));
   } else {
     const pixel = toPixel(doc.view, point.x, point.y);
-    if (continueStroke(doc, state.tool, gesture.last, pixel, state.colour).changed) {
+    if (continueStroke(doc, state.tool, gesture.last, pixel, gesture.colour).changed) {
       doc.layer = null;
     }
 
@@ -79,6 +81,7 @@ function onDown(event) {
     return;
   }
 
+  settleView();
   canvas.setPointerCapture(event.pointerId);
   const point = local(event);
   if (touchDown(event, point, doc.view)) {
@@ -138,4 +141,5 @@ export function listenToPointer() {
   canvas.addEventListener('pointercancel', onUp);
   canvas.addEventListener('pointerleave', () => update({ hover: null }));
   listenToWheel(canvas, local);
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 }

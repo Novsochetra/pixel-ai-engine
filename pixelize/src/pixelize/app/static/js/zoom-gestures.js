@@ -1,5 +1,6 @@
-import { activeDoc, changed } from './store.js';
-import { pinchView, zoomAround, zoomIn, zoomOut } from './view.js';
+import { activeDoc } from './store.js';
+import { pinchView } from './view.js';
+import { zoomByWheel } from './zoom-motion.js';
 
 const touches = new Map();
 let pinch = null;
@@ -43,9 +44,6 @@ export function listenToWheel(canvas, local) {
     }
 
     event.preventDefault();
-    const point = local(event);
-    const zoom = event.deltaY < 0 ? zoomIn(doc.view.zoom) : zoomOut(doc.view.zoom);
-    doc.view = zoomAround(doc.view, zoom, point.x, point.y);
-    changed();
+    zoomByWheel(event, local(event));
   }, { passive: false });
 }
