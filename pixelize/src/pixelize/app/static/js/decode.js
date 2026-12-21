@@ -30,3 +30,5 @@ export function layerOf(buffer) {
 
 export const pngBlob = (buffer) =>
   new Promise((resolve) => layerOf(buffer).toBlob(resolve, 'image/png'));
+
+export const pngUrl = (buffer) => layerOf(buffer).toDataURL('image/png');

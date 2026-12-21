@@ -1,0 +1,75 @@
+import { pngUrl } from '../decode.js';
+import { openPicture, stepDoc, touched } from '../documents.js';
+import { state } from '../store.js';
+import { showToast } from '../toast.js';
+import { drawSteps } from './steps.js';
+
+const summary = (doc) => ({
+  picture: doc.id,
+  name: doc.name,
+  width: doc.pixels.width,
+  height: doc.pixels.height,
+  showing: doc.id === state.activeId,
+});
+
+const withPixels = (doc) => ({ ...summary(doc), png: pngUrl(doc.pixels) });
+
+function docOf({ picture }) {
+  const doc = state.docs.find(({ id, pixels }) => id === picture && pixels);
+  if (!doc) {
+    throw new Error(`No open picture has the number ${picture}. List the pictures to see their numbers.`);
+  }
+
+  return doc;
+}
+
+async function open({ name, url, settings }) {
+  const blob = await (await fetch(url)).blob();
+  const doc = await openPicture(new File([blob], name, { type: blob.type }), { ...state.settings, ...settings });
+  showToast(`Claude opened ${doc.name}`);
+
+  return withPixels(doc);
+}
+
+function draw(command) {
+  const doc = docOf(command);
+  const before = doc.pixels;
+  const drawn = drawSteps(before, command.steps);
+  if (drawn.data.some((value, i) => value !== before.data[i])) {
+    doc.history.record(before);
+    doc.pixels = drawn;
+    touched(doc);
+    showToast(`Claude changed ${doc.name}`);
+  }
+
+  return { ...withPixels(doc), before: pngUrl(before) };
+}
+
+const step = (move) => (command) => {
+  const doc = docOf(command);
+  const before = doc.pixels;
+  if (!stepDoc(doc, move)) {
+    throw new Error(`There is nothing to ${move}.`);
+  }
+
+  showToast(`Claude pressed ${move} on ${doc.name}`);
+
+  return { ...withPixels(doc), before: pngUrl(before) };
+};
+
+const COMMANDS = {
+  list: () => ({ pictures: state.docs.filter((doc) => doc.pixels).map(summary) }),
+  open,
+  read: (command) => withPixels(docOf(command)),
+  draw,
+  undo: step('undo'),
+  redo: step('redo'),
+};
+
+export async function runCommand(command) {
+  if (!Object.hasOwn(COMMANDS, command.do)) {
+    throw new Error('This Pixelize window is older than the MCP. Reload it.');
+  }
+
+  return COMMANDS[command.do](command);
+}

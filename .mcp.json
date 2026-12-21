@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pixelize": {
+      "command": "/opt/homebrew/bin/uv",
+      "args": ["run", "--directory", "${CLAUDE_PROJECT_DIR:-.}/pixelize", "pixelize-mcp"]
+    }
+  }
+}

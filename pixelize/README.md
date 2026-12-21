@@ -41,6 +41,9 @@ most alike again and again, so a small colour unlike anything near it (an eye, a
 `--palette` uses a classic palette's colours instead. A transparent picture stays transparent, and
 `--clear-background` makes the background that touches the border transparent.
 
+Finished pixel art, already one colour per pixel, keeps its size and pixels: it has a palette's few
+colours and many sharp details one pixel wide, which enlarged art does not.
+
 An area of one flat colour gives no sign of how many pixels it holds, so the result can have a row
 or column more or less there than the model drew. It changes nothing you can see.
 
@@ -82,6 +85,28 @@ picture in one zip.
 
 The editor is plain JavaScript modules and a canvas served by Python's own web server, so it
 needs nothing to install and nothing to build.
+
+## Claude in the editor
+
+`pixelize-mcp` gives Claude the editor's tools, so you can ask "make the plume fuller" and watch it
+draw in your open window. The project's `.mcp.json` starts it with Claude Code. Start the editor
+first and keep its window open: the pictures and their undo steps live there.
+
+| Tool | What it does |
+|---|---|
+| `list_pictures`, `open_picture` | the open pictures; open one more, pixelized |
+| `look` | a picture or a part of it, enlarged, with rulers and its colours; `letters` reads each pixel |
+| `draw` | pixels, lines, rectangles, fills, colour changes and stamps, as one undo step |
+| `undo`, `redo` | one step back or forward |
+| `save` | a PNG; it never replaces a file unless told to |
+
+After each `draw`, `undo` and `redo` Claude gets the changed part before and after, and the whole
+picture, so it can judge its work and fix it. With several windows open, it draws in the one used
+last. An editor on another port needs `--port` in `.mcp.json`.
+
+The MCP program talks to the editor's server, which passes each command to the window and its
+answer back. All of it stays on this computer, and other websites are refused. A server with a
+password (`PIXELIZE_PASSWORD`, so Railway too) has these tools switched off.
 
 ## On a phone or a server
 
@@ -129,4 +154,4 @@ npm test           # the editor's own code, on Node's test runner, with nothing 
 
 `tests/unit/` for the plain functions, `tests/integration/` for whole pictures and the command,
 `tests/regression/` for the pictures that once came out wrong (Krea's drifting pixels, ChatGPT's
-village and tileset).
+village and tileset, finished sprites that shrank).

@@ -31,10 +31,10 @@ export function touched(doc) {
   changed();
 }
 
-export async function pixelizeDoc(doc) {
+export async function pixelizeDoc(doc, settings = state.settings) {
   update({ busy: `Pixelizing ${doc.name}…` });
   try {
-    const result = await pixelizeFile(doc.file, state.settings);
+    const result = await pixelizeFile(doc.file, settings);
     const buffer = await bufferFromUrl(result.png);
     if (doc.pixels) {
       doc.history.record(doc.pixels);
@@ -50,13 +50,30 @@ export async function pixelizeDoc(doc) {
   }
 }
 
+async function addDoc(file) {
+  const doc = await makeDoc(file);
+  state.docs.push(doc);
+  update({ activeId: doc.id });
+
+  return doc;
+}
+
+export async function openPicture(file, settings) {
+  const doc = await addDoc(file);
+  try {
+    await pixelizeDoc(doc, settings);
+  } catch (error) {
+    closeDoc(doc.id);
+    throw error;
+  }
+
+  return doc;
+}
+
 export async function openFiles(files, onError) {
   for (const file of files) {
     try {
-      const doc = await makeDoc(file);
-      state.docs.push(doc);
-      update({ activeId: doc.id });
-      await pixelizeDoc(doc);
+      await pixelizeDoc(await addDoc(file));
     } catch (error) {
       onError(`${file.name}: ${error.message}`);
     }
@@ -76,17 +93,20 @@ export function closeDoc(id) {
   update({ activeId: next?.id ?? null });
 }
 
-function step(move) {
-  const doc = activeDoc();
+export function stepDoc(doc, move) {
   const restored = doc?.pixels && doc.history[move](doc.pixels);
-  if (restored) {
-    const resized = restored.width !== doc.pixels.width || restored.height !== doc.pixels.height;
-    doc.pixels = restored;
-    doc.view = resized ? null : doc.view;
-    touched(doc);
+  if (!restored) {
+    return false;
   }
+
+  const resized = restored.width !== doc.pixels.width || restored.height !== doc.pixels.height;
+  doc.pixels = restored;
+  doc.view = resized ? null : doc.view;
+  touched(doc);
+
+  return true;
 }
 
-export const undo = () => step('undo');
+export const undo = () => stepDoc(activeDoc(), 'undo');
 
-export const redo = () => step('redo');
+export const redo = () => stepDoc(activeDoc(), 'redo');

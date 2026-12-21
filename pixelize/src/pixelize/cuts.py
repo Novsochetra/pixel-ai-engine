@@ -123,6 +123,11 @@ def middle_colour(image: Image.Image, box: tuple[int, int, int, int]) -> tuple:
 
 def read_cells(image: Image.Image, columns: list[int], rows: list[int]) -> Image.Image:
     rgba = image.convert("RGBA")
+    # Reading cells of one pixel one by one took 6 seconds for a finished scene of 640x512.
+    if (len(columns) - 1, len(rows) - 1) == image.size:
+        rgba.putalpha(rgba.getchannel("A").point(lambda alpha: 255 if alpha >= OPAQUE else 0))
+        return rgba
+
     small = Image.new("RGBA", (len(columns) - 1, len(rows) - 1))
     for row in range(len(rows) - 1):
         for column in range(len(columns) - 1):

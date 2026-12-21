@@ -7,11 +7,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pixelize.app.access import is_local, let_in
+from pixelize.app.access import LOOPBACK, is_local, let_in
 from pixelize.app.api import SIZE_LIMIT, Refused, options, pixelize_request
+from pixelize.app.claude import ANSWER_LIMIT, claude_request
+from pixelize.app.relay import NoWindow, Relay
 
 STATIC = Path(__file__).parent / "static"
 PORT = 8791
+CLAUDE = "/api/claude/"
 
 
 def static_file(path: str) -> Path | None:
@@ -23,6 +26,7 @@ def static_file(path: str) -> Path | None:
 
 class Handler(BaseHTTPRequestHandler):
     password = ""
+    relay: Relay | None = None
 
     def reply(self, status: int, body: bytes, kind: str) -> None:
         self.send_response(status)
@@ -68,11 +72,23 @@ class Handler(BaseHTTPRequestHandler):
         kind = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         self.reply(200, target.read_bytes(), kind)
 
-    # Only this page may post: another site open in the browser cannot use this server.
+    # Only this page may post: another site open in the browser cannot use this server. Without a
+    # password the host must be this computer too, as a site can point its own name at it.
     def is_own_page(self) -> bool:
+        host = self.headers.get("Host") or ""
         origin = self.headers.get("Origin")
+        own_host = bool(self.password) or urlsplit(f"//{host}").hostname in LOOPBACK
 
-        return origin is None or urlsplit(origin).netloc == self.headers.get("Host")
+        return own_host and (origin is None or urlsplit(origin).netloc == host)
+
+    def takes_post(self, path: str) -> bool:
+        return path == "/api/pixelize" or (self.relay is not None and path.startswith(CLAUDE))
+
+    def answer_for(self, path: str, query: str, body: bytes) -> dict:
+        if path.startswith(CLAUDE):
+            return claude_request(self.relay, path.removeprefix(CLAUDE), query, body)
+
+        return pixelize_request(query, body)
 
     def do_POST(self) -> None:
         address = urlsplit(self.path)
@@ -80,27 +96,31 @@ class Handler(BaseHTTPRequestHandler):
         if not self.is_let_in():
             return
 
-        if address.path != "/api/pixelize":
+        if not self.takes_post(address.path):
             return self.reply_json(404, {"detail": "Not found."})
 
         if not self.is_own_page():
             return self.reply_json(403, {"detail": "Only the Pixelize page can do that."})
 
-        if length > SIZE_LIMIT:
-            return self.reply_json(413, {"detail": f"Too big: open at most {SIZE_LIMIT // 1_000_000} MB."})
+        limit = ANSWER_LIMIT if address.path.startswith(CLAUDE) else SIZE_LIMIT
+        if length > limit:
+            return self.reply_json(413, {"detail": f"Too big: open at most {limit // 1_000_000} MB."})
 
         try:
-            self.reply_json(200, pixelize_request(address.query, self.rfile.read(length)))
+            self.reply_json(200, self.answer_for(address.path, address.query, self.rfile.read(length)))
         except Refused as error:
             self.reply_json(400, {"detail": str(error)})
+        except NoWindow as error:
+            self.reply_json(409, {"detail": str(error)})
 
     def log_message(self, format: str, *args) -> None:
         pass
 
 
 # Each server gets its own handler class, so two servers in one process keep their own passwords.
+# A server with a password can hold other people's windows, so Claude's commands are off there.
 def serve(port: int, host: str = "127.0.0.1", password: str = "") -> ThreadingHTTPServer:
-    handler = type("PixelizeHandler", (Handler,), {"password": password})
+    handler = type("PixelizeHandler", (Handler,), {"password": password, "relay": None if password else Relay()})
 
     return ThreadingHTTPServer((host, port), handler)
 

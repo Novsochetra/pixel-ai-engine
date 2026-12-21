@@ -5,6 +5,7 @@ from PIL import Image
 from pixelize.background import CLEAR, clear_background
 from pixelize.cuts import even_cuts, flexible_grid, read_cells
 from pixelize.merge import merged_palette
+from pixelize.native import is_finished
 from pixelize.palettes import NO_PALETTE, SHADES, Colours, limit_colours, palette_image
 from pixelize.repeat import pixel_size
 
@@ -37,6 +38,9 @@ def grey(image: Image.Image) -> Image.Image:
 
 
 def cuts_for(image: Image.Image, width: int | None) -> tuple[list[int], list[int], float | None]:
+    if width is None and is_finished(image):
+        return even_cuts(image.width, image.width), even_cuts(image.height, image.height), 1.0
+
     sizes = None if width else pixel_size(image)
     if sizes is None:
         across = width or DEFAULT_WIDTH

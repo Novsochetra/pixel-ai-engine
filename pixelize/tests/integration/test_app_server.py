@@ -1,49 +1,13 @@
 import base64
-import io
 import json
 import re
-import threading
 import urllib.error
 import urllib.request
 
 import pytest
-from PIL import Image
+from web import fetch, picture_png
 
-from pixelize.app.server import main, serve
-
-
-@pytest.fixture
-def address():
-    server = serve(0)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{server.server_address[1]}"
-    server.shutdown()
-
-
-@pytest.fixture
-def locked():
-    server = serve(0, password="pixel art")
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{server.server_address[1]}"
-    server.shutdown()
-
-
-def fetch(url: str, body: bytes | None = None, headers: dict | None = None) -> tuple[int, bytes]:
-    request = urllib.request.Request(url, data=body, headers=headers or {}, method="POST" if body else "GET")
-    try:
-        with urllib.request.urlopen(request) as reply:
-            return reply.status, reply.read()
-    except urllib.error.HTTPError as error:
-        return error.code, error.read()
-
-
-def picture_png() -> bytes:
-    body = io.BytesIO()
-    Image.new("RGB", (64, 64), (200, 40, 40)).resize((512, 512), Image.NEAREST).save(body, "PNG")
-
-    return body.getvalue()
+from pixelize.app.server import main
 
 
 def test_it_serves_the_editor_and_its_options(address):

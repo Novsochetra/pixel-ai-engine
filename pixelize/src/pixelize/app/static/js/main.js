@@ -1,5 +1,6 @@
 import { loadOptions } from './api.js';
 import { CLEAR, rgbOf } from './colour.js';
+import { listenToClaude } from './claude/link.js';
 import { closeDoc, openFiles, pixelizeAll, pixelizeDoc, redo, undo } from './documents.js';
 import { byId } from './dom.js';
 import { exportAll, exportDoc } from './exporting.js';
@@ -122,6 +123,7 @@ listenToDrops();
 listenToPointer();
 listenToKeys(actions);
 listenToSheet();
+listenToClaude();
 new ResizeObserver(() => requestAnimationFrame(draw)).observe(byId('stage'));
 loadOptions().then((options) => update({ options }), (error) => failed(`The options did not load: ${error.message}`));
 render();
