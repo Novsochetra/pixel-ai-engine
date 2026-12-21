@@ -1,3 +1,4 @@
+import base64
 import io
 import json
 import re
@@ -8,12 +9,21 @@ import urllib.request
 import pytest
 from PIL import Image
 
-from pixelize.app.server import serve
+from pixelize.app.server import main, serve
 
 
 @pytest.fixture
 def address():
     server = serve(0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+
+
+@pytest.fixture
+def locked():
+    server = serve(0, password="pixel art")
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     yield f"http://127.0.0.1:{server.server_address[1]}"
@@ -79,3 +89,41 @@ def test_a_refusal_says_why(address):
     status, body = fetch(address + "/api/pixelize?palette=sepia", picture_png())
 
     assert status == 400 and json.loads(body)["detail"] == "Pick a palette from the list."
+
+
+def test_a_locked_server_asks_for_its_password_before_anything(locked):
+    for url, body in [("/", None), ("/js/main.js", None), ("/api/options", None), ("/api/pixelize", picture_png())]:
+        status, answer = fetch(locked + url, body)
+        assert status == 401 and json.loads(answer)["detail"] == "Pixelize asks for its password.", url
+
+    request = urllib.request.Request(locked + "/")
+    with pytest.raises(urllib.error.HTTPError) as refused:
+        urllib.request.urlopen(request)
+    assert refused.value.headers["WWW-Authenticate"].startswith('Basic realm="Pixelize"')
+
+
+def test_the_password_opens_the_page_and_pixelizes(locked):
+    login = {"Authorization": "Basic " + base64.b64encode(b"me:pixel art").decode()}
+
+    status, page = fetch(locked + "/", headers=login)
+    assert status == 200 and b"<title>Pixelize</title>" in page
+
+    status, body = fetch(locked + "/api/pixelize?width=32&colours=4", picture_png(), login)
+    assert status == 200 and json.loads(body)["width"] == 32
+
+
+def test_the_health_check_needs_no_password(locked):
+    status, body = fetch(locked + "/api/health")
+
+    assert status == 200 and json.loads(body) == {"ok": True}
+
+
+def test_it_will_not_open_to_other_computers_without_a_password(monkeypatch, capsys):
+    monkeypatch.delenv("PIXELIZE_PASSWORD", raising=False)
+    monkeypatch.setattr("sys.argv", ["pixelize-app", "--host", "0.0.0.0", "--no-browser"])
+
+    with pytest.raises(SystemExit) as stopped:
+        main()
+
+    assert stopped.value.code == 2
+    assert "set PIXELIZE_PASSWORD first" in capsys.readouterr().err

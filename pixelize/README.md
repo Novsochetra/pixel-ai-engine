@@ -83,6 +83,29 @@ picture in one zip.
 The editor is plain JavaScript modules and a canvas served by Python's own web server, so it
 needs nothing to install and nothing to build.
 
+## On a phone or a server
+
+To open it on other computers, give it a password and listen on every address. Any name goes with
+the password; it refuses to start without one.
+
+```bash
+PIXELIZE_PASSWORD='a long password' uv run pixelize-app --host 0.0.0.0 --no-browser
+```
+
+A phone on the same Wi-Fi then opens `http://<this computer's address>:8791`. The pictures travel
+to this computer to be pixelized, and nothing keeps them after the answer.
+
+`Dockerfile` runs it the same way on a host such as Railway, on the port the host gives in `PORT`.
+To put it on Railway:
+
+1. New project > Deploy from GitHub repo > this repository.
+2. In the service's Settings, set Root Directory to `/pixelize` (Railway builds the `Dockerfile`
+   it finds there), Watch Paths to `/pixelize/**`, and Healthcheck Path to `/api/health`.
+3. In Variables, add `PIXELIZE_PASSWORD`. Railway sets `PORT` itself.
+4. In Settings > Networking, press Generate Domain, and open that address on the phone.
+
+On Railway the pictures go to Railway's server and back over HTTPS; the server keeps none of them.
+
 ## In Python
 
 ```python
