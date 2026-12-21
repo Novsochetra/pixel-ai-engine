@@ -6,6 +6,8 @@ const canvas = document.getElementById('canvas');
 const context = canvas.getContext('2d');
 // The grid shows only where a pixel is big enough for its lines not to hide it.
 const GRID_FROM_ZOOM = 6;
+// It fades in on the way there, so it does not pop up in the middle of a zoom.
+const GRID_FADES_FROM = 4;
 
 let checker = null;
 let checkerTheme = '';
@@ -58,7 +60,8 @@ function drawPicture(doc, rect) {
 
 function drawGrid(doc, rect) {
   const { zoom } = doc.view;
-  context.strokeStyle = 'rgb(255 255 255 / 9%)';
+  const shown = Math.min(1, (zoom - GRID_FADES_FROM) / (GRID_FROM_ZOOM - GRID_FADES_FROM));
+  context.strokeStyle = `rgb(255 255 255 / ${9 * shown}%)`;
   context.lineWidth = 1;
   context.beginPath();
   for (let x = 0; x <= doc.pixels.width; x += 1) {
@@ -116,7 +119,7 @@ export function draw() {
   context.fillStyle = checker;
   context.fillRect(rect.x, rect.y, rect.width, rect.height);
   drawPicture(doc, rect);
-  if (state.grid && zoom >= GRID_FROM_ZOOM) {
+  if (state.grid && zoom > GRID_FADES_FROM) {
     drawGrid(doc, rect);
   }
 

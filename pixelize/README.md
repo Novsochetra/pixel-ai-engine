@@ -76,10 +76,11 @@ the Pixelize panel; change them and press Pixelize (⌘↩) to do it again, or A
 
 On a phone, or any window under 768 px wide, the tools move to a bar at the bottom, and the
 Pixelize and Palette panels slide up in a sheet: press Panels in the menu bar, and close it with
-Done, Esc, a tap above it or a drag down. One finger draws; two fingers pinch to zoom (onto whole
-zooms only) and drag to move the view. A touch screen of any size gets controls of 44 px.
+Done, Esc, a tap above it or a drag down. One finger draws; two fingers pinch to zoom
+smoothly, resting on a whole zoom when they lift, and drag to move the view. A touch screen of any size gets controls of 44 px.
 
-The wheel zooms around the pointer, keeps whole-number zooms, and shows the grid from 6×. File >
+The wheel, a trackpad swipe or a pinch zooms smoothly around the pointer and comes to rest on a
+whole-number zoom, so the art stays sharp; a mouse notch is one step. The grid shows from 6×. File >
 Export PNG (⌘E) saves the picture at the export scale; Export all as ZIP (⇧⌘E) saves every open
 picture in one zip.
 

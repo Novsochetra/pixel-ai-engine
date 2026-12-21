@@ -6,7 +6,7 @@ import { activeDoc, changed, state, update } from './store.js';
 import { beginStroke, continueStroke } from './tools.js';
 import { toPixel } from './view.js';
 import { listenToWheel, touchDown, touchMove, touchUp } from './zoom-gestures.js';
-import { settleView } from './zoom-motion.js';
+import { settlePinch, settleView } from './zoom-motion.js';
 
 const canvas = byId('canvas');
 const stage = byId('stage');
@@ -119,8 +119,12 @@ function onMove(event) {
 }
 
 function onUp(event) {
-  touchUp(event);
+  const pinched = touchUp(event);
   const doc = activeDoc();
+  if (pinched && doc?.view) {
+    settlePinch(doc, pinched);
+  }
+
   if (gesture?.kind === 'paint' && doc) {
     touched(doc);
   }

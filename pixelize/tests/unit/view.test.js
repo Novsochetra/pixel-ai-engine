@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { centred, fitZoom, pinchView, snapZoom, toPixel, viewBetween, wheelStep, zoomAround, zoomIn, zoomOut, zoomText } from '../../src/pixelize/app/static/js/view.js';
+import { centred, fitZoom, followShare, isNotch, pinchView, settleZoom, toPixel, viewBetween, wheelZoom, zoomAround, zoomIn, zoomOut, zoomText } from '../../src/pixelize/app/static/js/view.js';
 
 describe('view', () => {
   it('fits a picture at the largest whole zoom, or shrinks a big one by a whole factor', () => {
@@ -29,10 +29,12 @@ describe('view', () => {
     assert.deepEqual(toPixel(view, 20, 20), { x: 10, y: 10 });
   });
 
-  it('lands a pinch on the nearest whole zoom or whole shrink', () => {
-    assert.equal(snapZoom(5.4), 6);
-    assert.equal(snapZoom(100), 64);
-    assert.equal(snapZoom(0.3), 1 / 4);
+  it('follows a pinch through any zoom, up to the largest', () => {
+    const start = { zoom: 2, x: 0, y: 0 };
+    const from = [{ x: 0, y: 0 }, { x: 100, y: 0 }];
+
+    assert.equal(pinchView(start, from, [{ x: 0, y: 0 }, { x: 130, y: 0 }]).zoom, 2.6);
+    assert.equal(pinchView(start, from, [{ x: 0, y: 0 }, { x: 9000, y: 0 }]).zoom, 64);
   });
 
   it('zooms by how far the fingers spread and keeps the spot between them under them', () => {
@@ -49,7 +51,7 @@ describe('view', () => {
     assert.deepEqual(view, { zoom: 4, x: 10, y: 30 });
   });
 
-  it('eases between two views and keeps the zoom point still all the way', () => {
+  it('moves between two views and keeps the zoom point still all the way', () => {
     const from = { zoom: 2, x: 0, y: 0 };
     const to = zoomAround(from, 8, 40, 20);
     const half = viewBetween(from, to, 0.5);
@@ -65,15 +67,48 @@ describe('view', () => {
     const half = viewBetween({ zoom: 4, x: 0, y: 0 }, { zoom: 4, x: 100, y: 0 }, 0.5);
 
     assert.equal(half.zoom, 4);
-    assert.ok(half.x > 50 && half.x < 100);
+    assert.equal(half.x, 50);
   });
 
-  it('zooms one step per mouse notch and adds small trackpad deltas up', () => {
-    assert.deepEqual(wheelStep(0, { deltaY: -100, deltaMode: 0 }), { zoom: 'in', carry: 0 });
-    assert.deepEqual(wheelStep(0, { deltaY: 3, deltaMode: 1 }), { zoom: 'out', carry: 0 });
+  it('arrives at the goal itself once what is left is too small to see', () => {
+    const goal = { zoom: 4, x: 0, y: 0 };
 
-    const small = wheelStep(0, { deltaY: 4, deltaMode: 0, ctrlKey: true });
-    assert.equal(small.zoom, null);
-    assert.equal(wheelStep(small.carry, { deltaY: 6, deltaMode: 0, ctrlKey: true }).zoom, 'out');
+    assert.equal(viewBetween({ zoom: 4.0001, x: 0.2, y: 0 }, goal, 0.1), goal);
+  });
+
+  it('covers the same way in two short frames as in one long one', () => {
+    const left = (elapsed) => 1 - followShare(elapsed);
+
+    assert.ok(Math.abs(left(8) * left(8) - left(16)) < 1e-9);
+    assert.equal(followShare(-5), 0);
+  });
+
+  it('follows a pinch as far as the fingers spread, and holds a hard swipe back', () => {
+    const pinch = { deltaY: -10, deltaMode: 0, ctrlKey: true };
+
+    assert.ok(Math.abs(wheelZoom(2, pinch) - 2 * Math.exp(0.1)) < 1e-9);
+    assert.equal(wheelZoom(2, { deltaY: 900, deltaMode: 0 }), 2 * 2 ** -0.5);
+    assert.equal(wheelZoom(64, pinch), 64);
+  });
+
+  it('tells a mouse notch from a trackpad', () => {
+    assert.ok(isNotch({ deltaY: -100, deltaMode: 0 }));
+    assert.ok(isNotch({ deltaY: 3, deltaMode: 1 }));
+    assert.ok(!isNotch({ deltaY: 12, deltaMode: 0 }));
+  });
+
+  it('settles a wheel zoom on a whole zoom further on, never back where it began', () => {
+    assert.equal(settleZoom(1, 1.05), 2);
+    assert.equal(settleZoom(8, 7.5), 6);
+    assert.equal(settleZoom(1 / 3, 0.34), 1 / 2);
+    assert.equal(settleZoom(2, 11), 12);
+    assert.equal(settleZoom(4, 4), 4);
+    assert.equal(settleZoom(64, 64), 64);
+    assert.equal(settleZoom(2, 2.1, 0.15), 2);
+  });
+
+  it('shows a zoom on its way with one decimal', () => {
+    assert.equal(zoomText(2.7182), '2.7×');
+    assert.equal(zoomText(3), '3×');
   });
 });

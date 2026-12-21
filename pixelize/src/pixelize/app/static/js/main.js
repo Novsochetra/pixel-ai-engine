@@ -4,6 +4,7 @@ import { listenToClaude } from './claude/link.js';
 import { closeDoc, openFiles, pixelizeAll, pixelizeDoc, redo, undo } from './documents.js';
 import { byId } from './dom.js';
 import { exportAll, exportDoc } from './exporting.js';
+import { oncePerFrame } from './frames.js';
 import { buildMenus } from './menus.js';
 import { drawNavigator } from './navigator.js';
 import { renderPalettePanel, replaceColourEverywhere, sharePalette } from './panels/palette-panel.js';
@@ -17,7 +18,7 @@ import { box, draw, fittedView, fitView } from './stage.js';
 import { activeDoc, onChange, state, update } from './store.js';
 import { listenToTheme, switchTheme } from './theme.js';
 import { showToast } from './toast.js';
-import { moveView, zoomAt } from './zoom-motion.js';
+import { moveView, stepZoom, zoomAt } from './zoom-motion.js';
 
 const SCALES = [1, 2, 3, 4, 6, 8, 12, 16];
 const failed = (message) => showToast(message, 'error');
@@ -91,7 +92,12 @@ function renderWhenChanged(name, signature, render) {
   }
 }
 
-let frame = 0;
+const paint = oncePerFrame((now) => {
+  stepZoom(now);
+  draw();
+  drawNavigator();
+});
+
 function render() {
   const doc = activeDoc();
   if (doc?.pixels && !doc.view) {
@@ -108,11 +114,7 @@ function render() {
   renderStatus();
   renderWhenChanged('pixelize', `${docKey}:${JSON.stringify(state.settings)}:${Boolean(state.options)}`, () => renderPixelizePanel(actions));
   renderWhenChanged('palette', `${docKey}:${state.colour}`, renderPalettePanel);
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(() => {
-    draw();
-    drawNavigator();
-  });
+  paint();
 }
 
 onChange(render);

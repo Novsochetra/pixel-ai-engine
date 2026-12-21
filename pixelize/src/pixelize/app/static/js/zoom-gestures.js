@@ -1,5 +1,5 @@
 import { activeDoc } from './store.js';
-import { pinchView } from './view.js';
+import { middle, pinchView } from './view.js';
 import { zoomByWheel } from './zoom-motion.js';
 
 const touches = new Map();
@@ -31,9 +31,13 @@ export function touchMove(event, point) {
   return pinch ? pinchView(pinch.view, pinch.from, [...touches.values()]) : null;
 }
 
+// Lifting either finger ends the pinch: it returns the zoom it began at and the spot it was about.
 export function touchUp(event) {
+  const ended = pinch && { from: pinch.view.zoom, anchor: middle([...touches.values()]) };
   touches.delete(event.pointerId);
   pinch = null;
+
+  return ended;
 }
 
 export function listenToWheel(canvas, local) {
