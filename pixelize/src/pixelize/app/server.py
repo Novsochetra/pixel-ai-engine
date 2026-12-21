@@ -3,13 +3,14 @@ import json
 import mimetypes
 import os
 import webbrowser
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from pixelize.app.access import LOOPBACK, is_local, let_in
 from pixelize.app.api import SIZE_LIMIT, Refused, options, pixelize_request
 from pixelize.app.claude import ANSWER_LIMIT, claude_request
+from pixelize.app.listener import Listener
 from pixelize.app.relay import NoWindow, Relay
 
 STATIC = Path(__file__).parent / "static"
@@ -119,10 +120,10 @@ class Handler(BaseHTTPRequestHandler):
 
 # Each server gets its own handler class, so two servers in one process keep their own passwords.
 # A server with a password can hold other people's windows, so Claude's commands are off there.
-def serve(port: int, host: str = "127.0.0.1", password: str = "") -> ThreadingHTTPServer:
+def serve(port: int, host: str = "127.0.0.1", password: str = "") -> Listener:
     handler = type("PixelizeHandler", (Handler,), {"password": password, "relay": None if password else Relay()})
 
-    return ThreadingHTTPServer((host, port), handler)
+    return Listener((host, port), handler)
 
 
 def main() -> None:
