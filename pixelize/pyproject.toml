@@ -1,6 +1,6 @@
 [project]
 name = "pixelize"
-version = "0.6.2"
+version = "0.7.0"
 description = "Turn any picture into real pixel art: AI pixel art onto its own pixels, any other picture to a width"
 requires-python = ">=3.11"
 dependencies = [
@@ -14,6 +14,7 @@ dev = ["pytest>=8"]
 pixelize = "pixelize.cli:main"
 pixelize-app = "pixelize.app.server:main"
 pixelize-mcp = "pixelize.mcp.server:main"
+pixelize-show = "pixelize.show_cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

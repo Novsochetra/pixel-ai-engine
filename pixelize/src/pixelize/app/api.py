@@ -1,5 +1,6 @@
 import base64
 import io
+import json
 from urllib.parse import parse_qs
 
 from PIL import Image, UnidentifiedImageError
@@ -17,6 +18,18 @@ NAMES = {"1-bit": "1-bit", "game-boy": "Game Boy", "cga": "CGA", "pico-8": "PICO
 
 class Refused(ValueError):
     pass
+
+
+def read_object(body: bytes) -> dict:
+    try:
+        value = json.loads(body)
+    except ValueError:
+        value = None
+
+    if not isinstance(value, dict):
+        raise Refused("Send a JSON object.")
+
+    return value
 
 
 def options() -> dict:

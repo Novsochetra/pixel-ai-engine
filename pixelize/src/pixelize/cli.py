@@ -3,8 +3,9 @@ from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
 
-from pixelize.convert import DEFAULT_COLOURS, DEFAULT_WIDTH, Options, Pixelized, pixelize
+from pixelize.convert import DEFAULT_COLOURS, DEFAULT_WIDTH, Options, Pixelized
 from pixelize.palettes import FEWEST_COLOURS, NO_PALETTE, PALETTES, Colours
+from pixelize.watched import pixelize
 
 MOST_COLOURS = 256
 
@@ -77,7 +78,7 @@ def run(args: argparse.Namespace) -> None:
         args.out.mkdir(parents=True, exist_ok=True)
 
     for picture in args.pictures:
-        result = pixelize(opened(picture), options)
+        result = pixelize(opened(picture), options, picture.stem)
         result.image.save(output_path(picture, args.out))
         if args.scale > 1:
             width, height = result.image.size

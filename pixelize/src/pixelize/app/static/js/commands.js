@@ -39,6 +39,7 @@ export function menuGroups(actions) {
       null,
       ['Pixel grid', `${command}'`, actions.toggleGrid],
       ['Light or dark theme', '', actions.switchTheme],
+      ['Agents', '', actions.switchAgents],
     ]],
     ['Image', [
       ['Pixelize again', `${command}↩`, actions.pixelize, () => Boolean(activeDoc()) && !state.busy],

@@ -1,4 +1,5 @@
 import { setSpace } from './pointer.js';
+import { state } from './store.js';
 
 const TOOLS = { b: 'pencil', e: 'eraser', i: 'picker', g: 'fill', h: 'hand' };
 const MODES = { 1: 'pixel', 2: 'original', 3: 'split' };
@@ -35,6 +36,11 @@ function plain(event, actions) {
 // Single letters choose tools as in other pixel editors; ⌘ or Ctrl with a letter runs a command.
 export function listenToKeys(actions) {
   window.addEventListener('keydown', (event) => {
+    // The editor is covered, so a key there would change a picture nobody sees.
+    if (state.page === 'agents') {
+      return;
+    }
+
     if (event.key === ' ' && !typing(event.target)) {
       event.preventDefault();
       setSpace(true);

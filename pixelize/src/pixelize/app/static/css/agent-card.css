@@ -1,0 +1,85 @@
+.agent-card {
+  min-inline-size: 0;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+}
+
+.agent-card__art {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  background: repeating-conic-gradient(var(--checker-dark) 0 25%, var(--checker-light) 0 50%) 0 0 / 16px 16px;
+  border: 0;
+  border-block-end: 1px solid var(--border);
+  cursor: zoom-in;
+}
+
+.agent-card__art:disabled {
+  opacity: 1;
+}
+
+.agent-card__art img,
+.agent-thumb img,
+.art-viewer img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.agent-card__facts {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+}
+
+.agent-card__facts > * {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.agent-card__name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.agent-card__facts > .agent-card__art-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-card__facts > .agent-state {
+  margin-block-start: 6px;
+}
+
+.agent-card__earlier {
+  display: flex;
+  gap: 4px;
+  padding: 0 12px 12px;
+  overflow-x: auto;
+}
+
+.agent-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--thumb, 34px);
+  block-size: var(--thumb, 34px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--checker-dark);
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+}
+
+@media (hover: hover) {
+  .agent-card__art:hover:not(:disabled),
+  .agent-thumb:hover {
+    outline: 1px solid var(--text-strong);
+    outline-offset: -1px;
+  }
+}

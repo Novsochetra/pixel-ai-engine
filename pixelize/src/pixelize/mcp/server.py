@@ -3,14 +3,15 @@ import base64
 import io
 import json
 import sys
+from dataclasses import replace
 from importlib.metadata import version
 
 from PIL import Image
 
-from pixelize.app.server import PORT
 from pixelize.mcp.catalog import INSTRUCTIONS, TOOLS
 from pixelize.mcp.editor import Editor, Problem
 from pixelize.mcp.tools import HANDLERS
+from pixelize.report import PORT, agent_name
 
 PROTOCOL = "2025-06-18"
 BAD_JSON, NO_METHOD, BAD_PARAMS = -32700, -32601, -32602
@@ -34,7 +35,7 @@ def call_tool(editor: Editor, name: str, given: dict) -> dict:
         return failure(f"Also give: {', '.join(missing)}.")
 
     try:
-        text, images = HANDLERS[name](editor, given)
+        text, images = HANDLERS[name](replace(editor, agent=given.get("agent") or editor.agent), given)
     except Problem as problem:
         return failure(str(problem))
     except (OSError, TypeError, ValueError) as error:
@@ -87,7 +88,7 @@ def reply_to(editor: Editor, line: str) -> dict | None:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="pixelize-mcp", description="Let Claude draw in the open Pixelize editor.")
     parser.add_argument("--port", type=int, default=PORT, help="the port pixelize-app runs on")
-    editor = Editor(f"http://127.0.0.1:{parser.parse_args().port}")
+    editor = Editor(f"http://127.0.0.1:{parser.parse_args().port}", agent_name())
 
     for line in sys.stdin:
         reply = reply_to(editor, line) if line.strip() else None

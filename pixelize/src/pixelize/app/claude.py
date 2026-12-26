@@ -1,23 +1,10 @@
-import json
 from urllib.parse import parse_qs
 
-from pixelize.app.api import Refused
+from pixelize.app.api import Refused, read_object
 from pixelize.app.relay import Relay
 
 # An answer carries a picture twice, before and after, in base64.
 ANSWER_LIMIT = 60_000_000
-
-
-def read_object(body: bytes) -> dict:
-    try:
-        value = json.loads(body)
-    except ValueError:
-        value = None
-
-    if not isinstance(value, dict):
-        raise Refused("Send a JSON object.")
-
-    return value
 
 
 def answer_command(relay: Relay, body: bytes) -> dict:

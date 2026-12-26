@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  block-size: 28px;
+  block-size: var(--menubar);
   padding-inline: 6px;
   background: var(--chrome);
   border-block-end: 1px solid var(--border-dark);

@@ -1,5 +1,9 @@
 /* A phone: the tools sit at the bottom under the thumb, and the panels slide up in a sheet. */
 @media (width < 768px) {
+  :root {
+    --menubar: calc(44px + env(safe-area-inset-top));
+  }
+
   body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
@@ -12,7 +16,6 @@
 
   .menubar {
     grid-template-columns: 1fr auto;
-    block-size: calc(44px + env(safe-area-inset-top));
     padding: env(safe-area-inset-top) max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left));
   }
 

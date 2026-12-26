@@ -40,6 +40,7 @@
   --checker-light: #fff;
   --checker-dark: #e6e6e6;
   --scrim: rgb(0 0 0 / 20%);
+  --danger: #c22f2f;
 
   color-scheme: light;
 }

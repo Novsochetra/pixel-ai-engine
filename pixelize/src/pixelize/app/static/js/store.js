@@ -4,6 +4,7 @@
 const listeners = new Set();
 
 export const state = {
+  page: 'editor',
   options: null,
   docs: [],
   activeId: null,

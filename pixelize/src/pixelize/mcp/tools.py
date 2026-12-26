@@ -1,4 +1,5 @@
 import base64
+from http.client import HTTPException
 from pathlib import Path
 
 from PIL import Image
@@ -7,6 +8,7 @@ from pixelize.app.api import SIZE_LIMIT
 from pixelize.mcp.editor import Editor, Problem, image_of
 from pixelize.mcp.letters import letters_text, palette_text
 from pixelize.mcp.preview import changed_pixels, close_up, previews, whole_box, zoom_for
+from pixelize.report import STATES, Reporter
 
 LARGEST_SCALE = 16
 Shown = tuple[str, list[Image.Image]]
@@ -114,11 +116,26 @@ def save(editor: Editor, given: dict) -> Shown:
     if not path.parent.is_dir():
         raise Problem(f"There is no folder {path.parent}.")
 
-    image = image_of(editor.ask({"do": "read", "picture": given["picture"]})["png"])
+    answer = editor.ask({"do": "read", "picture": given["picture"]})
+    image = image_of(answer["png"])
     image.resize((image.width * scale, image.height * scale), Image.NEAREST).save(path)
+    editor.report(answer["name"], "done")
 
     return f"Saved {path}, {image.width * scale}x{image.height * scale}.", []
 
 
+def report(editor: Editor, given: dict) -> Shown:
+    if given["state"] not in STATES:
+        raise Problem(f"The state is one of: {', '.join(STATES)}.")
+
+    image = Image.open(full_path(given["path"])).convert("RGBA") if "path" in given else None
+    try:
+        Reporter(editor.agent, editor.address).send(given["art"], given["state"], image, given.get("note", ""))
+    except (OSError, HTTPException):
+        raise Problem(f"No Pixelize with an Agents page answers at {editor.address}.") from None
+
+    return f"The Agents page shows {given['art']} as {given['state']}.", []
+
+
 HANDLERS = {"list_pictures": list_pictures, "open_picture": open_picture, "look": look, "draw": draw,
-            "undo": undo, "redo": redo, "save": save}
+            "undo": undo, "redo": redo, "save": save, "report": report}

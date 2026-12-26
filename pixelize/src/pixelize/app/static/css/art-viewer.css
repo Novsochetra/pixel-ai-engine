@@ -1,0 +1,51 @@
+.art-viewer {
+  grid-template-rows: auto minmax(0, 1fr);
+  inline-size: min(1200px, 100vw - 32px);
+  block-size: calc(100dvh - 32px);
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  color: var(--text);
+  background: var(--chrome);
+  border: 1px solid var(--border);
+}
+
+.art-viewer[open] {
+  display: grid;
+}
+
+.art-viewer::backdrop {
+  background: var(--scrim);
+}
+
+.art-viewer__head {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  justify-content: space-between;
+  padding: 12px;
+  border-block-end: 1px solid var(--border);
+}
+
+.art-viewer__facts {
+  min-inline-size: 0;
+}
+
+.art-viewer__agent,
+.art-viewer__art {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.art-viewer__agent {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-strong);
+}
+
+.art-viewer__frame {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: repeating-conic-gradient(var(--checker-dark) 0 25%, var(--checker-light) 0 50%) 0 0 / 16px 16px;
+}

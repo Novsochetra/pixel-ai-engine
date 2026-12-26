@@ -1,0 +1,54 @@
+/* A shape and a word tell the state, as the art is the only colour on the screen. */
+.agent-state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.agent-state::before {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  content: "";
+  border: 1px solid currentColor;
+}
+
+.agent-state[data-state="working"] {
+  color: var(--text-strong);
+}
+
+.agent-state[data-state="working"]::before {
+  background: currentColor;
+  animation: agent-working 1.6s ease-in-out infinite;
+}
+
+.agent-state[data-state="done"]::before {
+  background: currentColor;
+}
+
+.agent-state[data-state="waiting"] {
+  color: var(--text-strong);
+}
+
+.agent-state[data-state="stuck"] {
+  color: var(--danger);
+}
+
+.agent-state[data-state="stuck"]::before {
+  background: currentColor;
+  rotate: 45deg;
+}
+
+@keyframes agent-working {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-state[data-state="working"]::before {
+    animation: none;
+  }
+}

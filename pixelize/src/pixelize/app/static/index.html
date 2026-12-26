@@ -20,6 +20,10 @@
     <link rel="stylesheet" href="css/status.css" />
     <link rel="stylesheet" href="css/swiss.css" />
     <link rel="stylesheet" href="css/sheet.css" />
+    <link rel="stylesheet" href="css/agents.css" />
+    <link rel="stylesheet" href="css/agent-card.css" />
+    <link rel="stylesheet" href="css/agent-state.css" />
+    <link rel="stylesheet" href="css/art-viewer.css" />
     <link rel="stylesheet" href="css/touch.css" />
     <link rel="stylesheet" href="css/narrow.css" />
   </head>
@@ -38,6 +42,7 @@
       <symbol id="i-share" viewBox="0 0 16 16"><path d="M2.5 4.5h4v4h-4zM9.5 7.5h4v4h-4zM6.5 6.5h3v3" /></symbol>
       <symbol id="i-sun" viewBox="0 0 16 16"><path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></symbol>
       <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z" /></symbol>
+      <symbol id="i-agents" viewBox="0 0 16 16"><path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5h-4.5zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5h-4.5z" /></symbol>
       <symbol id="i-logo" viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 9h5v5H9zM9 2h5v5H9" /></symbol>
     </svg>
 
@@ -48,6 +53,9 @@
       </div>
       <span class="menubar__title" id="title">Pixelize</span>
       <div class="menubar__end">
+        <button class="menu-button agents-toggle" id="agents-toggle" type="button" aria-pressed="false" aria-label="Agents" title="See what each agent works on">
+          <svg class="icon"><use href="#i-agents" /></svg><span class="agents-toggle__name">Agents</span><span class="agents-toggle__count" id="agents-count"></span>
+        </button>
         <button class="menu-button sheet-toggle" id="sheet-toggle" type="button" aria-controls="dock" aria-expanded="false">Panels</button>
         <button class="icon-button" id="theme" type="button" title="Light or dark theme"></button>
       </div>
@@ -138,6 +146,30 @@
         </details>
       </aside>
     </main>
+
+    <section class="agents" id="agents" aria-labelledby="agents-title" hidden>
+      <header class="agents__head">
+        <h1 class="agents__title" id="agents-title">Agents</h1>
+        <button class="secondary-button" id="agents-close" type="button">Back to the editor</button>
+      </header>
+      <div class="agents__empty" id="agents-empty">
+        <p class="welcome__title">No agents yet</p>
+        <p class="welcome__text">Ask Claude to make or clean art with Pixelize. Each agent then shows here, with its art, as it works.</p>
+      </div>
+      <div id="agents-list"></div>
+    </section>
+
+    <dialog class="art-viewer" id="art-viewer" aria-labelledby="art-viewer-agent">
+      <header class="art-viewer__head">
+        <div class="art-viewer__facts">
+          <h2 class="art-viewer__agent" id="art-viewer-agent"></h2>
+          <p class="art-viewer__art" id="art-viewer-art"></p>
+          <p class="agent-state" id="art-viewer-state"></p>
+        </div>
+        <button class="secondary-button" id="art-viewer-close" type="button">Close</button>
+      </header>
+      <div class="art-viewer__frame" id="art-viewer-frame"><img id="art-viewer-image" alt="" /></div>
+    </dialog>
 
     <div class="sheet-scrim" id="sheet-scrim" hidden></div>
     <footer class="statusbar" id="status"></footer>

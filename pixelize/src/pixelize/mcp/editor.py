@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from PIL import Image
 
+from pixelize.report import Reporter
+
 # Longer than the app itself waits for its window, so the app's own reason arrives.
 TIMEOUT = 75
 
@@ -18,6 +20,11 @@ class Problem(RuntimeError):
 @dataclass(frozen=True)
 class Editor:
     address: str
+    agent: str = ""
+
+    def report(self, art: str, state: str, image: Image.Image | None = None, note: str = "") -> None:
+        if self.agent:
+            Reporter(self.agent, self.address).report(art, state, image, note)
 
     def ask(self, command: dict) -> dict:
         request = urllib.request.Request(f"{self.address}/api/claude/command", data=json.dumps(command).encode(),
@@ -33,6 +40,9 @@ class Editor:
 
         if "error" in answer:
             raise Problem(answer["error"])
+
+        if "png" in answer:
+            self.report(answer["name"], "working", image_of(answer["png"]))
 
         return answer
 

@@ -100,6 +100,7 @@ first and keep its window open: the pictures and their undo steps live there.
 | `draw` | pixels, lines, rectangles, fills, colour changes and stamps, as one undo step |
 | `undo`, `redo` | one step back or forward |
 | `save` | a PNG; it never replaces a file unless told to |
+| `report` | shows art made outside the editor on the Agents page, or that the agent waits or is stuck |
 
 After each `draw`, `undo` and `redo` Claude gets the changed part before and after, and the whole
 picture, so it can judge its work and fix it. With several windows open, it draws in the one used
@@ -108,6 +109,41 @@ last. An editor on another port needs `--port` in `.mcp.json`.
 The MCP program talks to the editor's server, which passes each command to the window and its
 answer back. All of it stays on this computer, and other websites are refused. A server with a
 password (`PIXELIZE_PASSWORD`, so Railway too) has these tools switched off.
+
+## The Agents page
+
+Press Agents in the menu bar, or open http://127.0.0.1:8791/#agents, to watch every agent at work: a
+card for each, with its art as it is now, its state (working, quiet, waiting, done, stuck) and its
+earlier art. A card changes the moment its agent does. Press the art to see it big.
+
+These show there without being asked:
+
+- what Claude draws with the tools above,
+- each picture that the `pixelize` command, or `pixelize()` in a Python script, makes for Claude Code.
+  Your own runs stay off the page.
+
+An agent is named after its project's folder (a worktree `neak-pean` is "Neak pean"). When several
+agents share a folder, give each its own name, in `PIXELIZE_AGENT` or in the tools' `agent`:
+
+```bash
+PIXELIZE_AGENT="Temple tiles" uv run pixelize temple.png
+```
+
+Art that never goes through Pixelize can be shown too, from a shell or from Python:
+
+```bash
+uv run pixelize-show boss.png --agent "Bosses" --state waiting --note "Which mane?"
+```
+
+```python
+from pixelize import show
+
+show(image, "Boss Singha, walk")  # only when an agent runs it
+```
+
+The page keeps each agent's last 8 pictures in memory, for 12 hours; a restart of Pixelize clears
+them. Art is never held up: with Pixelize closed, nothing is sent. An app on another port needs
+`PIXELIZE_PORT`. A server with a password has no Agents page.
 
 ## On a phone or a server
 

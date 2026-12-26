@@ -17,6 +17,13 @@ PARTS = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def as_a_person(monkeypatch):
+    # Claude runs these tests too, and its test pictures must not show on the user's Agents page.
+    for name in ("CLAUDECODE", "CLAUDE_PROJECT_DIR", "PIXELIZE_AGENT", "PIXELIZE_PORT"):
+        monkeypatch.delenv(name, raising=False)
+
+
 def outline(image: Image.Image) -> None:
     filled = {(x, y) for x in range(image.width) for y in range(image.height) if image.getpixel((x, y)) != WHITE}
     for x, y in filled:

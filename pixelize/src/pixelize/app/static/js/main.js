@@ -1,3 +1,4 @@
+import { listenToAgents, switchAgents } from './agents/page.js';
 import { loadOptions } from './api.js';
 import { CLEAR, rgbOf } from './colour.js';
 import { listenToClaude } from './claude/link.js';
@@ -45,6 +46,7 @@ const actions = {
   replaceColour: replaceColourEverywhere,
   sharePalette,
   switchTheme,
+  switchAgents,
   zoomIn: () => zoomBy('in'),
   zoomOut: () => zoomBy('out'),
   fit: () => activeDoc()?.view && moveView(activeDoc(), fittedView(activeDoc())),
@@ -126,6 +128,7 @@ listenToPointer();
 listenToKeys(actions);
 listenToSheet();
 listenToClaude();
+listenToAgents();
 new ResizeObserver(() => requestAnimationFrame(draw)).observe(byId('stage'));
 loadOptions().then((options) => update({ options }), (error) => failed(`The options did not load: ${error.message}`));
 render();

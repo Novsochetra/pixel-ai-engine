@@ -36,6 +36,12 @@ function renderColours() {
   }
 }
 
+function titleOf(doc) {
+  const shown = state.page === 'agents' ? 'Agents' : doc?.name;
+
+  return shown ? `${shown} — Pixelize` : 'Pixelize';
+}
+
 export function renderBars() {
   const doc = activeDoc();
   const ready = Boolean(doc?.pixels);
@@ -46,7 +52,7 @@ export function renderBars() {
   byId('grid').setAttribute('aria-pressed', String(state.grid));
   renderColours();
   byId('zoom-level').textContent = doc?.view ? zoomText(viewGoal(doc).zoom) : '–';
-  byId('title').textContent = doc ? `${doc.name} — Pixelize` : 'Pixelize';
+  byId('title').textContent = titleOf(doc);
   byId('drop').hidden = state.docs.length > 0;
   byId('undo').disabled = !ready || !doc.history.canUndo();
   byId('redo').disabled = !ready || !doc.history.canRedo();
