@@ -18,18 +18,21 @@ export function paint({ width, data }, x, y, colour) {
   data.set(colour, (y * width + x) * 4);
 }
 
+const wholeOf = ({ width, height }) => ({ x: 0, y: 0, width, height });
+
 // Four ways only, as pixel art fills: a diagonal gap in an outline keeps the fill inside.
-export function floodFill(buffer, x, y, colour) {
+export function floodFill(buffer, x, y, colour, area = wholeOf(buffer)) {
   const target = colourAt(buffer, x, y);
   if (sameColour(target, colour)) {
     return 0;
   }
 
+  const isInArea = (px, py) => px >= area.x && py >= area.y && px < area.x + area.width && py < area.y + area.height;
   const queue = [[x, y]];
   let changed = 0;
   while (queue.length) {
     const [px, py] = queue.pop();
-    if (!inside(buffer, px, py) || !sameColour(colourAt(buffer, px, py), target)) {
+    if (!isInArea(px, py) || !sameColour(colourAt(buffer, px, py), target)) {
       continue;
     }
 
@@ -41,18 +44,36 @@ export function floodFill(buffer, x, y, colour) {
   return changed;
 }
 
-// The colours a picture uses, most used first; clear pixels are not a colour.
-export function paletteOf({ data }) {
+// The colours a picture uses, most used first; clear pixels are not a colour. Each pixel is read as
+// one number: a sheet of frames has millions, and this runs after each stroke.
+export function paletteOf({ width, height, data }) {
+  const words = new Uint32Array(data.buffer, data.byteOffset, width * height);
   const counts = new Map();
-  for (let at = 0; at < data.length; at += 4) {
-    if (data[at + 3]) {
-      const colour = [data[at], data[at + 1], data[at + 2], data[at + 3]];
-      const key = keyOf(colour);
-      counts.set(key, { colour, count: (counts.get(key)?.count ?? 0) + 1 });
+  for (let i = 0; i < words.length; i += 1) {
+    if (data[i * 4 + 3]) {
+      const known = counts.get(words[i]);
+      if (known) {
+        known.count += 1;
+      } else {
+        counts.set(words[i], { colour: [...data.subarray(i * 4, i * 4 + 4)], count: 1 });
+      }
     }
   }
 
   return [...counts.values()].sort((one, other) => other.count - one.count);
+}
+
+// Moves what is drawn in an area; what goes over its edge is lost, and never lands on a next frame.
+export function moveArea(buffer, area, byX, byY) {
+  const before = copyBuffer(buffer);
+  const kept = (value, start, length) => value >= start && value < start + length;
+  for (let y = area.y; y < area.y + area.height; y += 1) {
+    for (let x = area.x; x < area.x + area.width; x += 1) {
+      const [fromX, fromY] = [x - byX, y - byY];
+      const isKept = kept(fromX, area.x, area.width) && kept(fromY, area.y, area.height);
+      paint(buffer, x, y, isKept ? colourAt(before, fromX, fromY) : [0, 0, 0, 0]);
+    }
+  }
 }
 
 export function replaceColour({ data }, from, to) {

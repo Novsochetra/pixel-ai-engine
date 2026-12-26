@@ -5,6 +5,7 @@ const command = isMac ? '⌘' : 'Ctrl+';
 const shift = isMac ? '⇧' : 'Shift+';
 
 const hasPicture = () => Boolean(activeDoc()?.pixels);
+const hasFrames = () => Boolean(activeDoc()?.sheet);
 const many = () => state.docs.filter((doc) => doc.pixels).length > 1;
 
 // Every command once, with where it lives in the menus, its keys and when it can run.
@@ -12,6 +13,7 @@ export function menuGroups(actions) {
   return [
     ['File', [
       ['Open pictures…', `${command}O`, actions.open],
+      ['Open as it is…', '', actions.openAsItIs],
       null,
       ['Export PNG', `${command}E`, actions.export, hasPicture],
       ['Export all as ZIP', `${shift}${command}E`, actions.exportAll, () => state.docs.some((doc) => doc.pixels)],
@@ -38,8 +40,20 @@ export function menuGroups(actions) {
       ['Fit to window', '0', actions.fit, hasPicture],
       null,
       ['Pixel grid', `${command}'`, actions.toggleGrid],
+      ['Frames', 'F', actions.toggleFrames, hasPicture],
       ['Light or dark theme', '', actions.switchTheme],
       ['Agents', '', actions.switchAgents],
+    ]],
+    ['Frame', [
+      ['Play or pause', 'P', actions.togglePlay, hasFrames],
+      ['Previous frame', '←', actions.previousFrame, hasFrames],
+      ['Next frame', '→', actions.nextFrame, hasFrames],
+      ['Show the frame before', 'O', actions.toggleOnion, hasFrames],
+      null,
+      ['Move the drawing left', `${shift}←`, () => actions.nudgeFrame(-1, 0), hasFrames],
+      ['Move the drawing right', `${shift}→`, () => actions.nudgeFrame(1, 0), hasFrames],
+      ['Move the drawing up', `${shift}↑`, () => actions.nudgeFrame(0, -1), hasFrames],
+      ['Move the drawing down', `${shift}↓`, () => actions.nudgeFrame(0, 1), hasFrames],
     ]],
     ['Image', [
       ['Pixelize again', `${command}↩`, actions.pixelize, () => Boolean(activeDoc()) && !state.busy],

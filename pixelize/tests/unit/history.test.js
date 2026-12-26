@@ -48,4 +48,14 @@ describe('history', () => {
     assert.equal(history.canRedo(), false);
     assert.equal(history.cancel(), null);
   });
+
+  it('keeps fewer steps of a huge sheet, but always the last one', () => {
+    const history = createHistory();
+    const sheet = { width: 1, height: 1, data: new Uint8ClampedArray(160_000_000) };
+    history.record(sheet);
+    history.record(sheet);
+
+    assert.notEqual(history.undo(sheet), null);
+    assert.equal(history.canUndo(), false);
+  });
 });

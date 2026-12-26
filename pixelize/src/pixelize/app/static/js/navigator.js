@@ -1,5 +1,7 @@
 import { layerOf } from './decode.js';
 import { byId } from './dom.js';
+import { pause } from './player/playback.js';
+import { chooseFrameAt, shownRect } from './player/sheet.js';
 import { box } from './stage.js';
 import { activeDoc, changed } from './store.js';
 import { settleView } from './zoom-motion.js';
@@ -38,11 +40,13 @@ export function drawNavigator() {
 
 // The part of the picture the canvas shows, cut to the picture: at a small zoom it is all of it.
 function visibleFrame(doc, fit) {
-  const shown = box();
-  const left = Math.max(0, -doc.view.x / doc.view.zoom);
-  const top = Math.max(0, -doc.view.y / doc.view.zoom);
-  const right = Math.min(doc.pixels.width, (shown.width - doc.view.x) / doc.view.zoom);
-  const bottom = Math.min(doc.pixels.height, (shown.height - doc.view.y) / doc.view.zoom);
+  const { width, height } = box();
+  const { view: { x, y, zoom } } = doc;
+  const shown = shownRect(doc);
+  const left = shown.x + Math.max(0, -x / zoom);
+  const top = shown.y + Math.max(0, -y / zoom);
+  const right = shown.x + Math.min(shown.width, (width - x) / zoom);
+  const bottom = shown.y + Math.min(shown.height, (height - y) / zoom);
 
   return {
     x: fit.x + left * fit.scale,
@@ -52,7 +56,7 @@ function visibleFrame(doc, fit) {
   };
 }
 
-// A click in the navigator moves the canvas to centre on that point.
+// A click in the navigator moves the canvas to centre on that point, or goes to the frame there.
 canvas.addEventListener('pointerdown', (event) => {
   const doc = activeDoc();
   if (!doc?.view) {
@@ -64,6 +68,14 @@ canvas.addEventListener('pointerdown', (event) => {
   const bounds = canvas.getBoundingClientRect();
   const pixelX = (event.clientX - bounds.left - fit.x) / fit.scale;
   const pixelY = (event.clientY - bounds.top - fit.y) / fit.scale;
+  if (doc.sheet) {
+    pause();
+    chooseFrameAt(doc, pixelX, pixelY);
+    changed();
+
+    return;
+  }
+
   const shown = box();
   doc.view = { ...doc.view, x: Math.round(shown.width / 2 - pixelX * doc.view.zoom), y: Math.round(shown.height / 2 - pixelY * doc.view.zoom) };
   changed();

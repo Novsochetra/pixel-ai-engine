@@ -44,6 +44,17 @@ export function groupAgents(agents, now) {
 export const workingCount = (agents, now) =>
   agents.filter((agent) => shownState(currentArt(agent), now) === 'working').length;
 
+// The art a tab watches: one by its name, or else the one the agent works on. An art with no picture
+// yet is no reason to leave the last one.
+export function watchedArt({ agent, art }, agents) {
+  const arts = agents.find(({ name }) => name === agent)?.arts.filter(({ width }) => width) ?? [];
+
+  return (art ? arts.find(({ name }) => name === art) : arts.at(-1)) ?? null;
+}
+
+// A stroke counts from its start, before the version moves.
+export const isLive = ({ live, version, history }) => Boolean(live) && live.version === version && !history.canUndo();
+
 // Pixel art stays sharp only at a whole zoom; art bigger than its frame shrinks to fit.
 export function fittedSize(art, frame) {
   const fit = Math.min(frame.width / art.width, frame.height / art.height);

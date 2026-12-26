@@ -1,6 +1,6 @@
 import { fittedSize } from './facts.js';
 
-const addressOf = (art) => `/api/agents/picture?art=${art.id}&drawn=${art.drawn}`;
+export const addressOf = (art) => `/api/agents/picture?art=${art.id}&drawn=${art.drawn}`;
 
 // The same image element stays while its art changes, so a card never blinks.
 export function showArt(image, art, frame) {

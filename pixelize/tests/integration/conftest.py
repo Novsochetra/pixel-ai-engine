@@ -1,8 +1,10 @@
 import threading
 
 import pytest
+from window import Window
 
 from pixelize.app.server import serve
+from pixelize.mcp.editor import Editor
 
 
 @pytest.fixture
@@ -21,3 +23,22 @@ def locked():
     thread.start()
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
+
+
+@pytest.fixture
+def server():
+    server = serve(0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield server
+    server.RequestHandlerClass.relay.leave("window")
+    server.shutdown()
+
+
+@pytest.fixture
+def editor(server) -> Editor:
+    return Editor(f"http://127.0.0.1:{server.server_address[1]}")
+
+
+@pytest.fixture
+def window(server, character) -> Window:
+    return Window(server.RequestHandlerClass.relay, character.convert("RGBA"))

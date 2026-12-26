@@ -55,6 +55,16 @@ body[data-page="agents"] :is(.menus, .sheet-toggle) {
   letter-spacing: -0.02em;
 }
 
+.agents__hint {
+  margin: 4px 0 0;
+  color: var(--text-dim);
+}
+
+/* With nobody at work, the empty page says what to do instead. */
+.agents__empty:not([hidden]) + .agents__hint {
+  display: none;
+}
+
 .agents__empty {
   display: grid;
   gap: 6px;

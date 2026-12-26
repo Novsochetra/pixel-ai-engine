@@ -22,10 +22,15 @@ export async function bufferFromUrl(url) {
 
 export function layerOf(buffer) {
   const canvas = canvasOf(buffer.width, buffer.height);
-  const pixels = new ImageData(new Uint8ClampedArray(buffer.data), buffer.width, buffer.height);
-  canvas.getContext('2d').putImageData(pixels, 0, 0);
+  refreshLayer(canvas, buffer, { x: 0, y: 0, width: buffer.width, height: buffer.height });
 
   return canvas;
+}
+
+// A stroke changes only what is shown; making the whole layer again took 90 ms on a boss's sheet.
+export function refreshLayer(layer, buffer, { x, y, width, height }) {
+  const pixels = new ImageData(buffer.data, buffer.width, buffer.height);
+  layer.getContext('2d').putImageData(pixels, 0, 0, x, y, width, height);
 }
 
 export const pngBlob = (buffer) =>

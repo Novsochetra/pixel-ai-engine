@@ -3,6 +3,9 @@ import { bufferFromUrl } from './decode.js';
 import { createHistory } from './history.js';
 import { activeDoc, changed, state, update } from './store.js';
 
+// The width of art that is finished already: no pixel of it is changed.
+export const AS_IT_IS = 'same';
+
 let nextId = 1;
 
 const nameOf = (file) => file.name.replace(/\.[^.]+$/, '') || 'picture';
@@ -17,6 +20,9 @@ async function makeDoc(file) {
     info: null,
     history: createHistory(),
     view: null,
+    sheet: null,
+    // Whose art it shows as it is drawn, for a tab opened from the Agents page.
+    live: null,
     layer: null,
     palette: null,
     version: 0,
@@ -31,18 +37,36 @@ export function touched(doc) {
   changed();
 }
 
+export async function pixelsOf(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    return await bufferFromUrl(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function pixelsFor(file, settings) {
+  if (settings.width === AS_IT_IS) {
+    return { buffer: await pixelsOf(file), pixel: 1 };
+  }
+
+  const { png, pixel } = await pixelizeFile(file, settings);
+
+  return { buffer: await bufferFromUrl(png), pixel };
+}
+
 export async function pixelizeDoc(doc, settings = state.settings) {
   update({ busy: `Pixelizing ${doc.name}…` });
   try {
-    const result = await pixelizeFile(doc.file, settings);
-    const buffer = await bufferFromUrl(result.png);
+    const { buffer, pixel } = await pixelsFor(doc.file, settings);
     if (doc.pixels) {
       doc.history.record(doc.pixels);
     }
 
     const resized = !doc.pixels || doc.pixels.width !== buffer.width || doc.pixels.height !== buffer.height;
     doc.pixels = buffer;
-    doc.info = { pixel: result.pixel, colours: result.colours };
+    doc.info = { pixel, isAsItWas: settings.width === AS_IT_IS };
     doc.view = resized ? null : doc.view;
     touched(doc);
   } finally {
@@ -70,10 +94,10 @@ export async function openPicture(file, settings) {
   return doc;
 }
 
-export async function openFiles(files, onError) {
+export async function openFiles(files, onError, settings) {
   for (const file of files) {
     try {
-      await pixelizeDoc(await addDoc(file));
+      await pixelizeDoc(await addDoc(file), settings);
     } catch (error) {
       onError(`${file.name}: ${error.message}`);
     }

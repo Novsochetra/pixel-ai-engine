@@ -20,12 +20,13 @@ POINT = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems
 STEP = {
     "type": "object",
     "properties": {
-        "do": {"enum": ["pixels", "line", "rectangle", "fill", "recolour", "stamp"]},
+        "do": {"enum": ["pixels", "line", "rectangle", "fill", "recolour", "stamp", "move"]},
         "colour": {"type": "string", "description": '"#rrggbb", or "clear" to erase'},
         "points": {"type": "array", "items": POINT, "description": "pixels: each [x, y]"},
         "from": {**POINT, "description": "line: its start"},
         "to": {**POINT, "description": "line: its end"},
-        "area": {**AREA, "description": "rectangle, recolour: [left, top, right, bottom], both ends included"},
+        "area": {**AREA, "description": "rectangle, recolour, move: [left, top, right, bottom], both ends included"},
+        "by": {**POINT, "description": "move: [right, down] pixels the area's drawing moves, inside the area"},
         "outline": {"type": "boolean", "description": "rectangle: only its edge"},
         "at": {**POINT, "description": "fill: where it starts; stamp: its top left"},
         "colours": {"type": "object", "additionalProperties": {"type": "string"},
@@ -42,7 +43,7 @@ STEP = {
 def tool(name: str, description: str, properties: dict, required: list[str]) -> dict:
     properties = {**properties, "agent": AGENT}
     schema = {"type": "object", "properties": properties, "required": required, "additionalProperties": False}
-    reads = name in ("list_pictures", "look")
+    reads = name in ("list_pictures", "look", "frames")
 
     return {"name": name, "description": description, "inputSchema": schema,
             "annotations": {"readOnlyHint": reads, "destructiveHint": name == "save", "openWorldHint": False}}
@@ -58,10 +59,20 @@ TOOLS = [
              "width": {"type": "integer", "minimum": 8, "maximum": LARGEST_SIDE,
                        "description": "Pixels across; leave out for the picture's own pixels"},
              "clear_background": {"type": "boolean"},
+             "as_it_is": {"type": "boolean", "description": "Finished art, such as a sprite sheet: change no pixel. "
+                          "The other settings are then left out"},
          }, ["path"]),
     tool("look", "See a picture or one area of it enlarged, with rulers and its colours. With letters, also read every "
          "pixel exactly, in the letters the stamp step takes.",
          {"picture": PICTURE, "area": AREA, "letters": {"type": "boolean"}}, ["picture"]),
+    tool("frames", "See the movement in a sheet: one row's frames side by side on one ground line, with where the "
+         "drawing sits in each, so a jump or a sliding foot shows as a number. It finds the frames itself; give "
+         "columns and rows when it finds the wrong ones. Mend a jump with draw's move step on the frame's area.", {
+             "picture": PICTURE,
+             "row": {"type": "integer", "minimum": 1, "description": "The row, from 1; the first drawn if left out"},
+             "columns": {"type": "integer", "minimum": 1},
+             "rows": {"type": "integer", "minimum": 1},
+         }, ["picture"]),
     tool("draw", "Draw on a picture. The steps run in order as one undo step; a wrong step draws nothing. Returns the "
          "changed part before and after, and the whole picture: judge it before going on.",
          {"picture": PICTURE, "steps": {"type": "array", "items": STEP, "minItems": 1}}, ["picture", "steps"]),

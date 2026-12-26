@@ -19,6 +19,9 @@ export const state = {
   exportScale: 4,
   busy: '',
   hover: null,
+  playing: false,
+  fps: 12,
+  onion: false,
 };
 
 export const activeDoc = () => state.docs.find((doc) => doc.id === state.activeId) ?? null;

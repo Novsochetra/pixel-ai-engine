@@ -1,4 +1,5 @@
 import { byId, el } from '../dom.js';
+import { AS_IT_IS } from '../documents.js';
 import { activeDoc, state, update } from '../store.js';
 
 const COLOUR_STEPS = [2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256];
@@ -35,6 +36,10 @@ function noteText() {
     return 'Settings apply when a picture is opened, and to Pixelize again.';
   }
 
+  if (doc.info.isAsItWas) {
+    return 'Kept as it is: no pixel or colour was changed.';
+  }
+
   return doc.info.pixel === null
     ? 'No pixels of its own: cut to the width.'
     : `On its own pixels, about ${doc.info.pixel.toFixed(1)} px each.`;
@@ -48,7 +53,7 @@ export function renderPixelizePanel(actions) {
 
   const palettes = options.palettes.map((palette) => [palette.value, palette.label]);
   const steps = COLOUR_STEPS.filter((count) => count >= options.colours.min && count <= options.colours.max);
-  const widths = [['auto', 'Its own pixels'], ...options.widths.map((width) => [String(width), `${width} px wide`])];
+  const widths = [['auto', 'Its own pixels'], [AS_IT_IS, 'As it is (finished art)'], ...options.widths.map((width) => [String(width), `${width} px wide`])];
   byId('pixelize-panel').replaceChildren(
     row('Palette', select(settings.palette, palettes, (palette) => change({ palette }), 'Palette')),
     row('Max colours', select(String(settings.colours), steps.map((count) => [String(count), String(count)]), (colours) => change({ colours: Number(colours) }), 'Max colours')),

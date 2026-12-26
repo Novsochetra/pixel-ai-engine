@@ -43,6 +43,7 @@ body {
 
 .workspace {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: 40px minmax(0, 1fr) 264px;
   min-block-size: 0;
 }

@@ -1,10 +1,12 @@
 import { pickedColour } from './colour.js';
+import { refreshLayer } from './decode.js';
 import { touched } from './documents.js';
-import { byId } from './dom.js';
+import { byId, pointOn } from './dom.js';
+import { pause } from './player/playback.js';
+import { pixelAt, shownRect } from './player/sheet.js';
 import { nearSplit, onPixelArt } from './split.js';
 import { activeDoc, changed, state, update } from './store.js';
 import { beginStroke, continueStroke } from './tools.js';
-import { toPixel } from './view.js';
 import { listenToWheel, touchDown, touchMove, touchUp } from './zoom-gestures.js';
 import { settlePinch, settleView } from './zoom-motion.js';
 
@@ -13,11 +15,7 @@ const stage = byId('stage');
 let gesture = null;
 let spaceHeld = false;
 
-const local = (event) => {
-  const bounds = canvas.getBoundingClientRect();
-
-  return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-};
+const local = (event) => pointOn(canvas, event);
 
 function startGesture(event, doc, point) {
   if (event.button === 1 || state.tool === 'hand' || spaceHeld) {
@@ -35,7 +33,7 @@ function startGesture(event, doc, point) {
 
   // The right button draws, fills and picks with the second colour.
   const slot = event.button === 2 ? 'second' : 'colour';
-  const pixel = toPixel(doc.view, point.x, point.y);
+  const pixel = pixelAt(doc, point);
   const done = beginStroke(doc, state.tool, pixel, state[slot]);
   if (done.picked) {
     update({ [slot]: pickedColour(done.picked) });
@@ -53,12 +51,12 @@ function moveGesture(doc, point) {
     doc.view = { ...doc.view, x: doc.view.x + point.x - gesture.last.x, y: doc.view.y + point.y - gesture.last.y };
     gesture.last = point;
   } else if (gesture.kind === 'split') {
-    const width = doc.pixels.width * doc.view.zoom;
+    const width = shownRect(doc).width * doc.view.zoom;
     state.split = Math.min(1, Math.max(0, (point.x - doc.view.x) / width));
   } else {
-    const pixel = toPixel(doc.view, point.x, point.y);
-    if (continueStroke(doc, state.tool, gesture.last, pixel, gesture.colour).changed) {
-      doc.layer = null;
+    const pixel = pixelAt(doc, point);
+    if (continueStroke(doc, state.tool, gesture.last, pixel, gesture.colour).changed && doc.layer) {
+      refreshLayer(doc.layer, doc.pixels, shownRect(doc));
     }
 
     gesture.last = pixel;
@@ -77,7 +75,8 @@ function startPinch(doc) {
 
 function onDown(event) {
   const doc = activeDoc();
-  if (!doc?.pixels || !doc.view) {
+  // Nobody can aim at a frame that is about to change, so the first press only stops it.
+  if (!doc?.pixels || !doc.view || pause()) {
     return;
   }
 
@@ -110,7 +109,7 @@ function onMove(event) {
   }
 
   // A finger has no hover: a mark left where it lifted would look like a stray pixel.
-  state.hover = event.pointerType === 'touch' ? null : toPixel(doc.view, point.x, point.y);
+  state.hover = event.pointerType === 'touch' ? null : pixelAt(doc, point);
   if (gesture) {
     moveGesture(doc, point);
   }

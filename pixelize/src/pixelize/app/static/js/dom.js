@@ -1,5 +1,11 @@
 export const byId = (id) => document.getElementById(id);
 
+export function pointOn(element, { clientX, clientY }) {
+  const { left, top } = element.getBoundingClientRect();
+
+  return { x: clientX - left, y: clientY - top };
+}
+
 // Builds an element with its properties and children; text always goes in as text, never as HTML,
 // so a picture's file name cannot inject anything.
 export function el(tag, props = {}, ...children) {

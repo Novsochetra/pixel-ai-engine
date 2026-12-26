@@ -2,7 +2,7 @@ import { listenToAgents, switchAgents } from './agents/page.js';
 import { loadOptions } from './api.js';
 import { CLEAR, rgbOf } from './colour.js';
 import { listenToClaude } from './claude/link.js';
-import { closeDoc, openFiles, pixelizeAll, pixelizeDoc, redo, undo } from './documents.js';
+import { closeDoc, pixelizeAll, pixelizeDoc, redo, undo } from './documents.js';
 import { byId } from './dom.js';
 import { exportAll, exportDoc } from './exporting.js';
 import { oncePerFrame } from './frames.js';
@@ -12,6 +12,9 @@ import { renderPalettePanel, replaceColourEverywhere, sharePalette } from './pan
 import { renderPixelizePanel } from './panels/pixelize-panel.js';
 import { renderBars, renderStatus, renderTabs } from './chrome.js';
 import { paletteOf } from './pixels.js';
+import { chooseFiles, listenToOpening } from './opening.js';
+import { goFrame, nudgeFrame, toggleFrames, togglePlay } from './player/playback.js';
+import { listenToTimeline, renderTimeline } from './player/timeline.js';
 import { listenToPointer } from './pointer.js';
 import { listenToSheet } from './sheet.js';
 import { listenToKeys } from './shortcuts.js';
@@ -30,7 +33,8 @@ function zoomBy(direction) {
 }
 
 const actions = {
-  open: () => byId('file').click(),
+  open: () => chooseFiles(false),
+  openAsItIs: () => chooseFiles(true),
   pixelize: () => activeDoc() && !state.busy && pixelizeDoc(activeDoc()).catch((error) => failed(error.message)),
   pixelizeAll: () => !state.busy && pixelizeAll(failed),
   undo,
@@ -40,6 +44,12 @@ const actions = {
   tool: (tool) => update({ tool }),
   mode: (mode) => update({ mode }),
   toggleGrid: () => update({ grid: !state.grid }),
+  toggleFrames,
+  togglePlay,
+  nudgeFrame,
+  previousFrame: () => goFrame(-1),
+  nextFrame: () => goFrame(1),
+  toggleOnion: () => update({ onion: !state.onion }),
   swapColours: () => update({ colour: state.second, second: state.colour }),
   resetColours: () => update({ colour: [0, 0, 0, 255], second: CLEAR }),
   close: () => activeDoc() && closeDoc(activeDoc().id),
@@ -51,22 +61,6 @@ const actions = {
   zoomOut: () => zoomBy('out'),
   fit: () => activeDoc()?.view && moveView(activeDoc(), fittedView(activeDoc())),
 };
-
-function listenToDrops() {
-  const stage = byId('stage');
-  const open = (files) => openFiles([...files].filter((file) => file.type.startsWith('image/')), failed);
-  byId('file').addEventListener('change', (event) => open(event.target.files).then(() => (event.target.value = '')));
-  stage.addEventListener('dragover', (event) => {
-    event.preventDefault();
-    stage.dataset.dragging = 'true';
-  });
-  stage.addEventListener('dragleave', () => (stage.dataset.dragging = 'false'));
-  stage.addEventListener('drop', (event) => {
-    event.preventDefault();
-    stage.dataset.dragging = 'false';
-    open(event.dataTransfer.files);
-  });
-}
 
 function listenToButtons() {
   const clicks = { 'open-big': actions.open, grid: actions.toggleGrid, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, 'colour-swap': actions.swapColours, export: actions.export, undo, redo };
@@ -114,6 +108,7 @@ function render() {
   renderTabs();
   renderBars();
   renderStatus();
+  renderTimeline();
   renderWhenChanged('pixelize', `${docKey}:${JSON.stringify(state.settings)}:${Boolean(state.options)}`, () => renderPixelizePanel(actions));
   renderWhenChanged('palette', `${docKey}:${state.colour}`, renderPalettePanel);
   paint();
@@ -123,7 +118,8 @@ onChange(render);
 buildMenus(actions);
 listenToTheme();
 listenToButtons();
-listenToDrops();
+listenToTimeline(actions);
+listenToOpening(failed);
 listenToPointer();
 listenToKeys(actions);
 listenToSheet();

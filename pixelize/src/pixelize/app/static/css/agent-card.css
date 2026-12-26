@@ -14,7 +14,7 @@
   background: repeating-conic-gradient(var(--checker-dark) 0 25%, var(--checker-light) 0 50%) 0 0 / 16px 16px;
   border: 0;
   border-block-end: 1px solid var(--border);
-  cursor: zoom-in;
+  cursor: pointer;
 }
 
 .agent-card__art:disabled {
@@ -22,8 +22,7 @@
 }
 
 .agent-card__art img,
-.agent-thumb img,
-.art-viewer img {
+.agent-thumb img {
   display: block;
   image-rendering: pixelated;
 }

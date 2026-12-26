@@ -13,6 +13,9 @@ from pixelize.report import Reporter
 TIMEOUT = 75
 
 
+Shown = tuple[str, list[Image.Image]]
+
+
 class Problem(RuntimeError):
     pass
 
@@ -61,3 +64,7 @@ class Editor:
 
 def image_of(url: str) -> Image.Image:
     return Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))).convert("RGBA")
+
+
+def title(answer: dict) -> str:
+    return f"Picture {answer['picture']}, {answer['name']}, {answer['width']}x{answer['height']}."

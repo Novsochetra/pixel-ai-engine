@@ -70,6 +70,7 @@ the Pixelize panel; change them and press Pixelize (⌘↩) to do it again, or A
 | Options bar | the tool, the view (Pixel art, Original, Split to compare both), the pixel grid, zoom, and export scale |
 | Tools | Pencil (B), Eraser (E), Fill (G), Pick a colour (I), Move the view (H or hold Space), Undo (⌘Z), Redo (⇧⌘Z), the drawing colour |
 | Navigator | the whole picture small, with the part on the canvas framed; click to go there |
+| Frames (F) | plays a sheet of frames, see below |
 | Pixelize | palette, max colours, width, background |
 | Palette | the picture's colours, most used first: click one to draw with it, replace it everywhere, or move every other open picture onto these colours |
 | Status bar | size, colours, the picture's own pixel size, and the pixel and colour under the pointer |
@@ -87,6 +88,26 @@ picture in one zip.
 The editor is plain JavaScript modules and a canvas served by Python's own web server, so it
 needs nothing to install and nothing to build.
 
+### Frames
+
+The film button (F) cuts a sheet into its frames and plays them: characters, fire, water, anything
+drawn in columns and rows of one size. It finds the columns and rows by itself; type them when it is
+wrong. The bar under the canvas has, from the left:
+
+| Button | What it does |
+|---|---|
+| Previous, Play, Next | ← , P and →. A press on the canvas stops the frames too |
+| Show the frame before | O: the last frame shows faintly behind this one, so a jump is seen |
+| Row, speed | the movement to play, and how many frames a second |
+| Columns × rows | how the sheet is cut; the button beside them finds the frames again |
+
+You draw on the frame that shows, and never on the one next to it. ⇧ and an arrow moves the
+drawing one pixel inside its frame, to mend a jump. The sheet stays one picture: undo and export work
+as before.
+
+Finished art keeps its size when Pixelize sees it is finished. To be sure, use File > Open as it is,
+or Width > As it is: then no pixel and no colour changes.
+
 ## Claude in the editor
 
 `pixelize-mcp` gives Claude the editor's tools, so you can ask "make the plume fuller" and watch it
@@ -95,9 +116,10 @@ first and keep its window open: the pictures and their undo steps live there.
 
 | Tool | What it does |
 |---|---|
-| `list_pictures`, `open_picture` | the open pictures; open one more, pixelized |
+| `list_pictures`, `open_picture` | the open pictures; open one more, pixelized, or as it is (`as_it_is`) |
+| `frames` | one row of a sheet, its frames side by side on one ground line, with where each is drawn |
 | `look` | a picture or a part of it, enlarged, with rulers and its colours; `letters` reads each pixel |
-| `draw` | pixels, lines, rectangles, fills, colour changes and stamps, as one undo step |
+| `draw` | pixels, lines, rectangles, fills, colour changes, stamps and moves, as one undo step |
 | `undo`, `redo` | one step back or forward |
 | `save` | a PNG; it never replaces a file unless told to |
 | `report` | shows art made outside the editor on the Agents page, or that the agent waits or is stuck |
@@ -114,7 +136,11 @@ password (`PIXELIZE_PASSWORD`, so Railway too) has these tools switched off.
 
 Press Agents in the menu bar, or open http://127.0.0.1:8791/#agents, to watch every agent at work: a
 card for each, with its art as it is now, its state (working, quiet, waiting, done, stuck) and its
-earlier art. A card changes the moment its agent does. Press the art to see it big.
+earlier art. A card changes the moment its agent does. Press the art to
+watch it live in the editor, with the zoom, the frames and every tool. The tab has a mark while it is
+live, and goes with the agent from one art to the next; an earlier art stays that one. Your own
+first change makes the picture yours: it then no longer follows the agent, and the agent's own file
+stays as it is until you export.
 
 These show there without being asked:
 

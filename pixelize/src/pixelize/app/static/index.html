@@ -20,10 +20,10 @@
     <link rel="stylesheet" href="css/status.css" />
     <link rel="stylesheet" href="css/swiss.css" />
     <link rel="stylesheet" href="css/sheet.css" />
+    <link rel="stylesheet" href="css/timeline.css" />
     <link rel="stylesheet" href="css/agents.css" />
     <link rel="stylesheet" href="css/agent-card.css" />
     <link rel="stylesheet" href="css/agent-state.css" />
-    <link rel="stylesheet" href="css/art-viewer.css" />
     <link rel="stylesheet" href="css/touch.css" />
     <link rel="stylesheet" href="css/narrow.css" />
   </head>
@@ -43,6 +43,14 @@
       <symbol id="i-sun" viewBox="0 0 16 16"><path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></symbol>
       <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z" /></symbol>
       <symbol id="i-agents" viewBox="0 0 16 16"><path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5h-4.5zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5h-4.5z" /></symbol>
+      <symbol id="i-frames" viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM5.5 3.5v9M10.5 3.5v9M2.5 6.5h3M2.5 9.5h3M10.5 6.5h3M10.5 9.5h3" /></symbol>
+      <symbol id="i-play" viewBox="0 0 16 16"><path fill="currentColor" d="M5 3l8 5-8 5z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 16 16"><path fill="currentColor" d="M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z" /></symbol>
+      <symbol id="i-previous" viewBox="0 0 16 16"><path d="M4 3.5v9M12 3.5L6.5 8l5.5 4.5z" /></symbol>
+      <symbol id="i-next" viewBox="0 0 16 16"><path d="M12 3.5v9M4 3.5L9.5 8 4 12.5z" /></symbol>
+      <symbol id="i-onion" viewBox="0 0 16 16"><path d="M6 6h7.5v7.5H6z" /><path stroke-dasharray="1.6 1.6" d="M2.5 10V2.5H10" /></symbol>
+      <symbol id="i-find" viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3M8 5v6M5 8h6" /></symbol>
+      <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
       <symbol id="i-logo" viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 9h5v5H9zM9 2h5v5H9" /></symbol>
     </svg>
 
@@ -71,6 +79,9 @@
       </div>
       <button class="icon-button" id="grid" type="button" aria-pressed="true" aria-label="Pixel grid" title="Pixel grid (⌘')">
         <svg class="icon"><use href="#i-grid" /></svg>
+      </button>
+      <button class="icon-button" id="frames" type="button" aria-pressed="false" aria-label="Frames" title="Frames: play a sheet of pictures (F)">
+        <svg class="icon"><use href="#i-frames" /></svg>
       </button>
       <span class="optionsbar__spacer"></span>
       <div class="zoom" role="group" aria-label="Zoom">
@@ -126,6 +137,27 @@
         </div>
       </section>
 
+      <section class="timeline" id="timeline" aria-label="Frames" hidden>
+        <div class="timeline__bar" role="toolbar" aria-label="Frame player">
+          <button class="icon-button" id="frame-previous" type="button" aria-label="Previous frame" title="Previous frame (←)"><svg class="icon"><use href="#i-previous" /></svg></button>
+          <button class="icon-button" id="frame-play" type="button"></button>
+          <button class="icon-button" id="frame-next" type="button" aria-label="Next frame" title="Next frame (→)"><svg class="icon"><use href="#i-next" /></svg></button>
+          <output class="timeline__number" id="frame-number"></output>
+          <button class="icon-button" id="frame-onion" type="button" aria-pressed="false" aria-label="Show the frame before" title="Show the frame before, faintly (O)"><svg class="icon"><use href="#i-onion" /></svg></button>
+          <select id="frame-row" aria-label="Row" title="The row to play"></select>
+          <select id="frame-speed" aria-label="Speed" title="Frames a second"></select>
+          <span class="optionsbar__spacer"></span>
+          <span class="timeline__grid" role="group" aria-label="Frames in the sheet">
+            <input class="number-field" id="frame-columns" type="number" min="1" inputmode="numeric" aria-label="Columns" title="Columns" />
+            <span aria-hidden="true">×</span>
+            <input class="number-field" id="frame-rows" type="number" min="1" inputmode="numeric" aria-label="Rows" title="Rows" />
+          </span>
+          <button class="icon-button" id="frame-find" type="button" aria-label="Find the frames" title="Find the frames by itself"><svg class="icon"><use href="#i-find" /></svg></button>
+          <button class="icon-button" id="frame-close" type="button" aria-label="Close frames" title="Back to the whole picture (F)"><svg class="icon"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="filmstrip" id="filmstrip" role="group" aria-label="Choose a frame"></div>
+      </section>
+
       <aside class="dock" id="dock" aria-label="Panels">
         <div class="sheet-head" id="sheet-head">
           <span class="sheet-head__grabber" aria-hidden="true"></span>
@@ -156,20 +188,9 @@
         <p class="welcome__title">No agents yet</p>
         <p class="welcome__text">Ask Claude to make or clean art with Pixelize. Each agent then shows here, with its art, as it works.</p>
       </div>
+      <p class="agents__hint">Press an art to watch it live in the editor.</p>
       <div id="agents-list"></div>
     </section>
-
-    <dialog class="art-viewer" id="art-viewer" aria-labelledby="art-viewer-agent">
-      <header class="art-viewer__head">
-        <div class="art-viewer__facts">
-          <h2 class="art-viewer__agent" id="art-viewer-agent"></h2>
-          <p class="art-viewer__art" id="art-viewer-art"></p>
-          <p class="agent-state" id="art-viewer-state"></p>
-        </div>
-        <button class="secondary-button" id="art-viewer-close" type="button">Close</button>
-      </header>
-      <div class="art-viewer__frame" id="art-viewer-frame"><img id="art-viewer-image" alt="" /></div>
-    </dialog>
 
     <div class="sheet-scrim" id="sheet-scrim" hidden></div>
     <footer class="statusbar" id="status"></footer>

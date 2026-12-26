@@ -1,5 +1,5 @@
 import { CLEAR, keyOf, rgbOf } from '../colour.js';
-import { colourAt, copyBuffer, floodFill, inside, line, paint } from '../pixels.js';
+import { colourAt, copyBuffer, floodFill, inside, line, moveArea, paint } from '../pixels.js';
 
 // The drawing steps Claude sends. They come from outside the editor, so each is checked, and a wrong
 // one says what to send instead.
@@ -109,7 +109,16 @@ function stamp(buffer, { at, rows, key }) {
   }));
 }
 
-const STEPS = { pixels, line: straightLine, rectangle, fill, recolour, stamp };
+function move(buffer, { area, by }) {
+  const [left, top, right, bottom] = whole(area, 4, 'area');
+  const x = Math.max(0, left);
+  const y = Math.max(0, top);
+  const width = Math.min(right, buffer.width - 1) - x + 1;
+  const height = Math.min(bottom, buffer.height - 1) - y + 1;
+  moveArea(buffer, { x, y, width, height }, ...whole(by, 2, 'by'));
+}
+
+const STEPS = { pixels, line: straightLine, rectangle, fill, recolour, stamp, move };
 
 // Drawn on a copy, so a wrong step leaves the picture as it was instead of half drawn.
 export function drawSteps(buffer, steps) {

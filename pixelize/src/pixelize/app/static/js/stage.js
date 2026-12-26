@@ -1,4 +1,6 @@
+import { drawChecker } from './checker.js';
 import { layerOf } from './decode.js';
+import { frameIndex, framesOf, shownRect } from './player/sheet.js';
 import { activeDoc, state } from './store.js';
 import { centred, fitZoom } from './view.js';
 
@@ -8,41 +10,45 @@ const context = canvas.getContext('2d');
 const GRID_FROM_ZOOM = 6;
 // It fades in on the way there, so it does not pop up in the middle of a zoom.
 const GRID_FADES_FROM = 4;
-
-let checker = null;
-let checkerTheme = '';
-
-function checkerPattern() {
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = 16;
-  const tileContext = tile.getContext('2d');
-  const styles = getComputedStyle(document.documentElement);
-  tileContext.fillStyle = styles.getPropertyValue('--checker-light');
-  tileContext.fillRect(0, 0, 16, 16);
-  tileContext.fillStyle = styles.getPropertyValue('--checker-dark');
-  tileContext.fillRect(0, 0, 8, 8);
-  tileContext.fillRect(8, 8, 8, 8);
-
-  return context.createPattern(tile, 'repeat');
-}
+const ONION = 0.3;
 
 export const box = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 
 export function fittedView(doc) {
   const { width, height } = box();
-  const zoom = fitZoom(doc.pixels.width, doc.pixels.height, width, height);
+  const shown = shownRect(doc);
+  const zoom = fitZoom(shown.width, shown.height, width, height);
 
-  return centred(doc.pixels.width, doc.pixels.height, width, height, zoom);
+  return centred(shown.width, shown.height, width, height, zoom);
 }
 
 export function fitView(doc) {
   doc.view = fittedView(doc);
 }
 
+// `scale` is how much bigger than the pixel art its source is, as the original often is.
+function drawPart(source, part, rect, scale = { x: 1, y: 1 }) {
+  context.drawImage(source, part.x * scale.x, part.y * scale.y, part.width * scale.x, part.height * scale.y,
+    rect.x, rect.y, rect.width, rect.height);
+}
+
+// The frame before shows faintly behind a resting one, so a foot that slides or a jump is seen.
+function drawOnion(doc, rect) {
+  const frames = framesOf(doc);
+  context.globalAlpha = ONION;
+  drawPart(doc.layer, frames.at(frameIndex(doc) - 1), rect);
+  context.globalAlpha = 1;
+}
+
 function drawPicture(doc, rect) {
+  const shown = shownRect(doc);
   doc.layer ??= layerOf(doc.pixels);
   context.imageSmoothingEnabled = false;
-  context.drawImage(doc.layer, rect.x, rect.y, rect.width, rect.height);
+  if (doc.sheet && state.onion && !state.playing && state.mode === 'pixel') {
+    drawOnion(doc, rect);
+  }
+
+  drawPart(doc.layer, shown, rect);
   if (state.mode === 'pixel') {
     return;
   }
@@ -54,7 +60,7 @@ function drawPicture(doc, rect) {
   context.rect(rect.x, rect.y, width, rect.height);
   context.clip();
   context.imageSmoothingEnabled = true;
-  context.drawImage(doc.original, rect.x, rect.y, rect.width, rect.height);
+  drawPart(doc.original, shown, rect, { x: doc.original.width / doc.pixels.width, y: doc.original.height / doc.pixels.height });
   context.restore();
 }
 
@@ -64,12 +70,12 @@ function drawGrid(doc, rect) {
   context.strokeStyle = `rgb(255 255 255 / ${9 * shown}%)`;
   context.lineWidth = 1;
   context.beginPath();
-  for (let x = 0; x <= doc.pixels.width; x += 1) {
+  for (let x = 0; x * zoom <= rect.width; x += 1) {
     context.moveTo(rect.x + x * zoom + 0.5, rect.y);
     context.lineTo(rect.x + x * zoom + 0.5, rect.y + rect.height);
   }
 
-  for (let y = 0; y <= doc.pixels.height; y += 1) {
+  for (let y = 0; y * zoom <= rect.height; y += 1) {
     context.moveTo(rect.x, rect.y + y * zoom + 0.5);
     context.lineTo(rect.x + rect.width, rect.y + y * zoom + 0.5);
   }
@@ -87,8 +93,9 @@ function drawMarks(doc, rect) {
   }
 
   if (state.hover && zoom >= 2) {
+    const shown = shownRect(doc);
     context.strokeStyle = 'rgb(255 255 255 / 80%)';
-    context.strokeRect(rect.x + state.hover.x * zoom + 0.5, rect.y + state.hover.y * zoom + 0.5, zoom - 1, zoom - 1);
+    context.strokeRect(rect.x + (state.hover.x - shown.x) * zoom + 0.5, rect.y + (state.hover.y - shown.y) * zoom + 0.5, zoom - 1, zoom - 1);
   }
 }
 
@@ -110,14 +117,9 @@ export function draw() {
   }
 
   const { zoom, x, y } = doc.view;
-  const rect = { x, y, width: doc.pixels.width * zoom, height: doc.pixels.height * zoom };
-  if (checkerTheme !== document.documentElement.dataset.theme) {
-    checker = checkerPattern();
-    checkerTheme = document.documentElement.dataset.theme;
-  }
-
-  context.fillStyle = checker;
-  context.fillRect(rect.x, rect.y, rect.width, rect.height);
+  const shown = shownRect(doc);
+  const rect = { x, y, width: shown.width * zoom, height: shown.height * zoom };
+  drawChecker(context, rect);
   drawPicture(doc, rect);
   if (state.grid && zoom > GRID_FADES_FROM) {
     drawGrid(doc, rect);

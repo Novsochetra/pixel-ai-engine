@@ -1,6 +1,7 @@
 import { pngUrl } from '../decode.js';
 import { openPicture, stepDoc, touched } from '../documents.js';
-import { state } from '../store.js';
+import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
+import { changed, state } from '../store.js';
 import { showToast } from '../toast.js';
 import { drawSteps } from './steps.js';
 
@@ -57,11 +58,33 @@ const step = (move) => (command) => {
   return { ...withPixels(doc), before: pngUrl(before) };
 };
 
+// The window shows the same frames, so the user can play what Claude looks at.
+function frames(command) {
+  const doc = docOf(command);
+  const { columns, rows, row } = command;
+  if (columns && rows) {
+    openSheet(doc, { columns, rows });
+  } else if (!doc.sheet) {
+    openSheet(doc);
+  }
+
+  const strips = stripsIn(doc).map(({ row, frames: cells }) => ({ row, frames: cells.map(({ x, y, width, height }) => [x, y, width, height]) }));
+  if (strips.some((strip) => strip.row === row - 1)) {
+    chooseRow(doc, row - 1);
+  }
+
+  const { grid } = doc.sheet;
+  changed();
+
+  return { ...withPixels(doc), ...grid, strips };
+}
+
 const COMMANDS = {
   list: () => ({ pictures: state.docs.filter((doc) => doc.pixels).map(summary) }),
   open,
   read: (command) => withPixels(docOf(command)),
   draw,
+  frames,
   undo: step('undo'),
   redo: step('redo'),
 };

@@ -1,3 +1,4 @@
+import { STATE_NAMES } from './agents/facts.js';
 import { hexOf } from './colour.js';
 import { closeDoc } from './documents.js';
 import { byId, el } from './dom.js';
@@ -11,12 +12,25 @@ import { viewGoal } from './zoom-motion.js';
 const TOOL_NAMES = { pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill', picker: 'Pick a colour', hand: 'Move the view' };
 
 function tab(doc) {
+  const title = doc.live ? `${doc.name}, live from ${doc.live.agent}` : doc.name;
+
   return el('div', { class: 'tab', 'aria-current': String(doc.id === state.activeId) },
-    el('button', { class: 'tab__name', type: 'button', title: doc.name, onClick: () => update({ activeId: doc.id }) }, doc.name),
+    doc.live && el('span', { class: 'agent-state', 'data-state': doc.live.state, 'aria-hidden': 'true' }),
+    el('button', { class: 'tab__name', type: 'button', title, 'aria-label': title, onClick: () => update({ activeId: doc.id }) }, doc.name),
     el('button', { class: 'tab__close', type: 'button', 'aria-label': `Close ${doc.name}`, title: `Close ${doc.name}`, onClick: () => closeDoc(doc.id) }, '×'));
 }
 
+let shownTabs = '';
+
+// Built again only when a tab changes: frames that play draw the page many times a second, and a tab
+// replaced between press and release would lose the click.
 export function renderTabs() {
+  const signature = JSON.stringify([state.activeId, state.docs.map(({ id, name, live }) => [id, name, live?.agent, live?.state])]);
+  if (shownTabs === signature) {
+    return;
+  }
+
+  shownTabs = signature;
   byId('tabs').replaceChildren(...state.docs.map(tab));
   byId('tabs').hidden = state.docs.length === 0;
 }
@@ -76,11 +90,16 @@ function pixelText(doc) {
   return doc.info.pixel === null ? 'cut to width' : `own pixels ≈ ${doc.info.pixel.toFixed(1)} px`;
 }
 
+function liveText({ live }) {
+  return live ? [el('span', { class: 'agent-state', 'data-state': live.state }, `Live: ${live.agent}, ${STATE_NAMES[live.state].toLowerCase()}`)] : [];
+}
+
 export function renderStatus() {
   const doc = activeDoc();
   const parts = doc?.pixels
     ? [`${doc.pixels.width} × ${doc.pixels.height} px`, `${doc.palette.length} colours`, pixelText(doc), hoverText(doc)]
     : [state.docs.length ? '' : 'Ready'];
   const busy = state.busy ? [el('span', { class: 'statusbar__busy' }, state.busy)] : [];
-  byId('status').replaceChildren(...parts.filter(Boolean).map((text) => el('span', {}, text)), ...busy);
+  const live = doc ? liveText(doc) : [];
+  byId('status').replaceChildren(...live, ...parts.filter(Boolean).map((text) => el('span', {}, text)), ...busy);
 }

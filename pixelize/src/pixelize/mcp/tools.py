@@ -5,17 +5,15 @@ from pathlib import Path
 from PIL import Image
 
 from pixelize.app.api import SIZE_LIMIT
-from pixelize.mcp.editor import Editor, Problem, image_of
+from pixelize.mcp.editor import Editor, Problem, Shown, image_of, title
+from pixelize.mcp.frames import frames
 from pixelize.mcp.letters import letters_text, palette_text
 from pixelize.mcp.preview import changed_pixels, close_up, previews, whole_box, zoom_for
 from pixelize.report import STATES, Reporter
 
 LARGEST_SCALE = 16
-Shown = tuple[str, list[Image.Image]]
-
-
-def title(answer: dict) -> str:
-    return f"Picture {answer['picture']}, {answer['name']}, {answer['width']}x{answer['height']}."
+# What the window calls a picture opened with no pixel changed.
+AS_IT_IS = "same"
 
 
 def list_pictures(editor: Editor, _: dict) -> Shown:
@@ -42,6 +40,9 @@ def open_picture(editor: Editor, given: dict) -> Shown:
         raise Problem(f"Too big: open at most {SIZE_LIMIT // 1_000_000} MB.")
 
     settings = {name: str(given[name]) for name in ("palette", "colours", "width") if name in given}
+    if given.get("as_it_is"):
+        settings = {"width": AS_IT_IS}
+
     if "clear_background" in given:
         settings["background"] = "clear" if given["clear_background"] else "keep"
 
@@ -137,5 +138,5 @@ def report(editor: Editor, given: dict) -> Shown:
     return f"The Agents page shows {given['art']} as {given['state']}.", []
 
 
-HANDLERS = {"list_pictures": list_pictures, "open_picture": open_picture, "look": look, "draw": draw,
+HANDLERS = {"list_pictures": list_pictures, "open_picture": open_picture, "look": look, "frames": frames, "draw": draw,
             "undo": undo, "redo": redo, "save": save, "report": report}

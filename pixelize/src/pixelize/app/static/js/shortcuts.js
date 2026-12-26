@@ -1,5 +1,5 @@
 import { setSpace } from './pointer.js';
-import { state } from './store.js';
+import { activeDoc, state } from './store.js';
 
 const TOOLS = { b: 'pencil', e: 'eraser', i: 'picker', g: 'fill', h: 'hand' };
 const MODES = { 1: 'pixel', 2: 'original', 3: 'split' };
@@ -20,8 +20,23 @@ function withCommand(event, actions) {
   return commands[key];
 }
 
+function frameKey(event, actions) {
+  const nudges = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };
+  const key = event.key.toLowerCase();
+  if (event.shiftKey) {
+    return nudges[key] && (() => actions.nudgeFrame(...nudges[key]));
+  }
+
+  return { p: actions.togglePlay, o: actions.toggleOnion, arrowleft: actions.previousFrame, arrowright: actions.nextFrame }[key];
+}
+
 function plain(event, actions) {
   const key = event.key.toLowerCase();
+  const onFrame = activeDoc()?.sheet && frameKey(event, actions);
+  if (onFrame) {
+    return onFrame;
+  }
+
   if (TOOLS[key]) {
     return () => actions.tool(TOOLS[key]);
   }
@@ -30,7 +45,7 @@ function plain(event, actions) {
     return () => actions.mode(MODES[key]);
   }
 
-  return { '+': actions.zoomIn, '=': actions.zoomIn, '-': actions.zoomOut, 0: actions.fit, x: actions.swapColours, d: actions.resetColours }[key];
+  return { '+': actions.zoomIn, '=': actions.zoomIn, '-': actions.zoomOut, 0: actions.fit, x: actions.swapColours, d: actions.resetColours, f: actions.toggleFrames }[key];
 }
 
 // Single letters choose tools as in other pixel editors; ⌘ or Ctrl with a letter runs a command.
