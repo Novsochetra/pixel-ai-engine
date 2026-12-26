@@ -1,7 +1,8 @@
 import { pixelizeFile } from './api.js';
 import { bufferFromUrl } from './decode.js';
+import { remember, touched } from './changes.js';
 import { createHistory } from './history.js';
-import { activeDoc, changed, state, update } from './store.js';
+import { state, update } from './store.js';
 
 // The width of art that is finished already: no pixel of it is changed.
 export const AS_IT_IS = 'same';
@@ -21,6 +22,9 @@ async function makeDoc(file) {
     history: createHistory(),
     view: null,
     sheet: null,
+    selection: null,
+    // Shown repeated, to see the seams of a tile.
+    tiled: false,
     // Whose art it shows as it is drawn, for a tab opened from the Agents page.
     live: null,
     layer: null,
@@ -33,14 +37,6 @@ async function makeDoc(file) {
 export function putBack(doc) {
   nextId = Math.max(nextId, doc.id + 1);
   state.docs.push(doc);
-}
-
-// The pixels changed: what is drawn from them is made again when next needed.
-export function touched(doc) {
-  doc.layer = null;
-  doc.palette = null;
-  doc.version += 1;
-  changed();
 }
 
 export async function pixelsOf(file) {
@@ -67,7 +63,7 @@ export async function pixelizeDoc(doc, settings = state.settings) {
   try {
     const { buffer, pixel } = await pixelsFor(doc.file, settings);
     if (doc.pixels) {
-      doc.history.record(doc.pixels);
+      remember(doc);
     }
 
     const resized = !doc.pixels || doc.pixels.width !== buffer.width || doc.pixels.height !== buffer.height;
@@ -122,21 +118,3 @@ export function closeDoc(id) {
   const next = state.docs[Math.min(index, state.docs.length - 1)];
   update({ activeId: next?.id ?? null });
 }
-
-export function stepDoc(doc, move) {
-  const restored = doc?.pixels && doc.history[move](doc.pixels);
-  if (!restored) {
-    return false;
-  }
-
-  const resized = restored.width !== doc.pixels.width || restored.height !== doc.pixels.height;
-  doc.pixels = restored;
-  doc.view = resized ? null : doc.view;
-  touched(doc);
-
-  return true;
-}
-
-export const undo = () => stepDoc(activeDoc(), 'undo');
-
-export const redo = () => stepDoc(activeDoc(), 'redo');

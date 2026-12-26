@@ -1,7 +1,7 @@
 from PIL import Image
 
 from pixelize.mcp.letters import letters_text, palette_text
-from pixelize.mcp.preview import GAP, MARGIN, changed_pixels, close_up, previews
+from pixelize.mcp.preview import GAP, MARGIN, changed_pixels, close_up, previews, repeated
 
 RED = (200, 30, 30, 255)
 CLEAR = (0, 0, 0, 0)
@@ -61,3 +61,13 @@ def test_letters_name_each_pixel_and_its_colour():
     assert "a=#c81e1e, b=#000000" in text and text.endswith("y9: aaa\ny10: a_b")
     assert palette_text(image) == "2 colours, most used first: #c81e1e x4, #000000 x1"
     assert "Too much" in letters_text(Image.new("RGBA", (200, 200), RED), 0, 0)
+
+
+def test_a_tile_is_repeated_three_by_three_with_no_gap():
+    tile = Image.new("RGBA", (4, 2), CLEAR)
+    tile.putpixel((3, 1), RED)
+    tiles = repeated(tile)
+
+    assert tiles.size == (12, 6)
+    assert [(x, y) for y in range(6) for x in range(12) if tiles.getpixel((x, y)) == RED] == [
+        (x, y) for y in (1, 3, 5) for x in (3, 7, 11)]

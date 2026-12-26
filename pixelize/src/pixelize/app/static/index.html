@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/controls.css" />
     <link rel="stylesheet" href="css/menus.css" />
     <link rel="stylesheet" href="css/bars.css" />
+    <link rel="stylesheet" href="css/select.css" />
     <link rel="stylesheet" href="css/dock.css" />
     <link rel="stylesheet" href="css/colours.css" />
     <link rel="stylesheet" href="css/status.css" />
@@ -51,6 +52,14 @@
       <symbol id="i-onion" viewBox="0 0 16 16"><path d="M6 6h7.5v7.5H6z" /><path stroke-dasharray="1.6 1.6" d="M2.5 10V2.5H10" /></symbol>
       <symbol id="i-find" viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3M8 5v6M5 8h6" /></symbol>
       <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
+      <symbol id="i-select" viewBox="0 0 16 16"><path stroke-dasharray="2.4 1.9" d="M2.5 2.5h11v11h-11z" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" /></symbol>
+      <symbol id="i-cut" viewBox="0 0 16 16"><path d="M5.8 10.2L12.5 2M10.2 10.2L3.5 2M4.5 9.8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM11.5 9.8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" /></symbol>
+      <symbol id="i-paste" viewBox="0 0 16 16"><path d="M5.5 3.5h-2v10h9v-10h-2M5.5 2h5v3h-5zM8 7.5v4M6 9.7l2 2 2-2" /></symbol>
+      <symbol id="i-flip-x" viewBox="0 0 16 16"><path stroke-dasharray="1.6 1.6" d="M8 1.5v13" /><path d="M5.5 4.5v7h-4zM10.5 4.5v7h4z" /></symbol>
+      <symbol id="i-flip-y" viewBox="0 0 16 16"><path stroke-dasharray="1.6 1.6" d="M1.5 8h13" /><path d="M4.5 5.5h7v-4zM4.5 10.5h7v4z" /></symbol>
+      <symbol id="i-delete" viewBox="0 0 16 16"><path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.7 9h6.6l.7-9M6.8 7v4M9.2 7v4" /></symbol>
+      <symbol id="i-tiles" viewBox="0 0 16 16"><path fill="currentColor" d="M5.7 5.7h4.6v4.6H5.7z" /><path d="M5.7 1.5v2h4.6v-2M5.7 14.5v-2h4.6v2M1.5 5.7h2v4.6h-2M14.5 5.7h-2v4.6h2" /></symbol>
       <symbol id="i-logo" viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 9h5v5H9zM9 2h5v5H9" /></symbol>
     </svg>
 
@@ -65,12 +74,20 @@
           <svg class="icon"><use href="#i-agents" /></svg><span class="agents-toggle__name">Agents</span><span class="agents-toggle__count" id="agents-count"></span>
         </button>
         <button class="menu-button sheet-toggle" id="sheet-toggle" type="button" aria-controls="dock" aria-expanded="false">Panels</button>
-        <button class="icon-button" id="theme" type="button" title="Light or dark theme"></button>
+        <button class="icon-button menubar__theme" id="theme" type="button" title="Light or dark theme"></button>
       </div>
     </header>
 
     <div class="optionsbar" role="toolbar" aria-label="Tool options">
       <span class="optionsbar__tool" id="tool-name">Pencil</span>
+      <div class="select-bar" id="select-bar" role="group" aria-label="Selection" hidden>
+        <button class="icon-button" id="part-copy" type="button" aria-label="Copy" title="Copy (⌘C), or hold ⌥ and drag"><svg class="icon"><use href="#i-copy" /></svg></button>
+        <button class="icon-button" id="part-cut" type="button" aria-label="Cut" title="Cut (⌘X)"><svg class="icon"><use href="#i-cut" /></svg></button>
+        <button class="icon-button" id="part-paste" type="button" aria-label="Paste" title="Paste (⌘V)"><svg class="icon"><use href="#i-paste" /></svg></button>
+        <button class="icon-button" id="part-flip-x" type="button" aria-label="Flip left to right" title="Flip left to right (⇧H)"><svg class="icon"><use href="#i-flip-x" /></svg></button>
+        <button class="icon-button" id="part-flip-y" type="button" aria-label="Flip top to bottom" title="Flip top to bottom (⇧V)"><svg class="icon"><use href="#i-flip-y" /></svg></button>
+        <button class="icon-button" id="part-delete" type="button" aria-label="Delete" title="Delete (⌫)"><svg class="icon"><use href="#i-delete" /></svg></button>
+      </div>
       <span class="optionsbar__divider"></span>
       <div class="segmented" role="group" aria-label="Show">
         <button type="button" data-mode="pixel" title="Pixel art (1)">Pixel art</button>
@@ -82,6 +99,9 @@
       </button>
       <button class="icon-button" id="frames" type="button" aria-pressed="false" aria-label="Frames" title="Frames: play a sheet of pictures (F)">
         <svg class="icon"><use href="#i-frames" /></svg>
+      </button>
+      <button class="icon-button" id="tiles" type="button" aria-pressed="false" aria-label="Repeat as a tile" title="Repeat as a tile, to see its seams (T)">
+        <svg class="icon"><use href="#i-tiles" /></svg>
       </button>
       <span class="optionsbar__spacer"></span>
       <div class="zoom" role="group" aria-label="Zoom">
@@ -107,6 +127,7 @@
         <button class="tool" type="button" data-tool="eraser" aria-label="Eraser" title="Eraser (E)"><svg class="icon"><use href="#i-eraser" /></svg></button>
         <button class="tool" type="button" data-tool="fill" aria-label="Fill" title="Fill (G)"><svg class="icon"><use href="#i-fill" /></svg></button>
         <button class="tool" type="button" data-tool="picker" aria-label="Pick a colour" title="Pick a colour (I)"><svg class="icon"><use href="#i-picker" /></svg></button>
+        <button class="tool" type="button" data-tool="select" aria-label="Select" title="Select a part to move, copy, flip or delete (M)"><svg class="icon"><use href="#i-select" /></svg></button>
         <span class="toolbar__divider"></span>
         <button class="tool" type="button" data-tool="hand" aria-label="Move the view" title="Move the view (H, or hold Space)"><svg class="icon"><use href="#i-hand" /></svg></button>
         <span class="toolbar__gap"></span>

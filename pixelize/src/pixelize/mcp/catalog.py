@@ -20,15 +20,18 @@ POINT = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems
 STEP = {
     "type": "object",
     "properties": {
-        "do": {"enum": ["pixels", "line", "rectangle", "fill", "recolour", "stamp", "move"]},
+        "do": {"enum": ["pixels", "line", "rectangle", "fill", "recolour", "stamp", "move", "copy", "flip"]},
         "colour": {"type": "string", "description": '"#rrggbb", or "clear" to erase'},
         "points": {"type": "array", "items": POINT, "description": "pixels: each [x, y]"},
         "from": {**POINT, "description": "line: its start"},
         "to": {**POINT, "description": "line: its end"},
-        "area": {**AREA, "description": "rectangle, recolour, move: [left, top, right, bottom], both ends included"},
+        "area": {**AREA, "description": "rectangle, recolour, move, copy, flip: [left, top, right, bottom], both ends "
+                 "included"},
         "by": {**POINT, "description": "move: [right, down] pixels the area's drawing moves, inside the area"},
         "outline": {"type": "boolean", "description": "rectangle: only its edge"},
-        "at": {**POINT, "description": "fill: where it starts; stamp: its top left"},
+        "at": {**POINT, "description": "fill: where it starts; stamp, copy: its top left"},
+        "flip": {"enum": ["horizontal", "vertical"],
+                 "description": "flip, or copy turned round: horizontal swaps left and right"},
         "colours": {"type": "object", "additionalProperties": {"type": "string"},
                     "description": 'recolour: {"#from": "#to"}, all at once'},
         "rows": {"type": "array", "items": {"type": "string"},
@@ -63,8 +66,9 @@ TOOLS = [
                           "The other settings are then left out"},
          }, ["path"]),
     tool("look", "See a picture or one area of it enlarged, with rulers and its colours. With letters, also read every "
-         "pixel exactly, in the letters the stamp step takes.",
-         {"picture": PICTURE, "area": AREA, "letters": {"type": "boolean"}}, ["picture"]),
+         "pixel exactly, in the letters the stamp step takes. With tiled, see it repeated 3 by 3: judge the seams of "
+         "a ground, wall or background that way.",
+         {"picture": PICTURE, "area": AREA, "letters": {"type": "boolean"}, "tiled": {"type": "boolean"}}, ["picture"]),
     tool("frames", "See the movement in a sheet: one row's frames side by side on one ground line, with where the "
          "drawing sits in each, so a jump or a sliding foot shows as a number. It finds the frames itself; give "
          "columns and rows when it finds the wrong ones. Mend a jump with draw's move step on the frame's area.", {

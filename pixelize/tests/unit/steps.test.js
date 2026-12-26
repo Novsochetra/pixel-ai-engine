@@ -55,6 +55,25 @@ describe('the steps Claude draws with', () => {
     assert.deepEqual(rowsOf(drawn), ['__', '_r']);
   });
 
+  it('copies a part, turned round when asked, and leaves what its clear pixels cover', () => {
+    const steps = [{ do: 'copy', area: [0, 0, 1, 1], at: [2, 0], flip: 'horizontal' }];
+
+    assert.deepEqual(rowsOf(drawSteps(picture(['rbbb', 'r_bb']), steps)), ['rbbr', 'r_br']);
+  });
+
+  it('keeps the place of a part whose area hangs over the edge', () => {
+    const art = picture(['rb____']);
+
+    assert.deepEqual(rowsOf(drawSteps(art, [{ do: 'copy', area: [-2, 0, 1, 0], at: [2, 0] }])), ['rb__rb']);
+    assert.deepEqual(rowsOf(drawSteps(art, [{ do: 'copy', area: [-2, 0, 1, 0], at: [2, 0], flip: 'horizontal' }])), ['rbbr__']);
+    assert.deepEqual(rowsOf(drawSteps(art, [{ do: 'flip', area: [-1, 0, 1, 0], flip: 'horizontal' }])), ['r_____']);
+  });
+
+  it('flips a part in its own place', () => {
+    assert.deepEqual(rowsOf(drawSteps(picture(['rb_', 'r_b']), [{ do: 'flip', area: [0, 0, 1, 1], flip: 'horizontal' }])), ['br_', '_rb']);
+    assert.deepEqual(rowsOf(drawSteps(picture(['rb', '__']), [{ do: 'flip', area: [0, 0, 1, 1], flip: 'vertical' }])), ['__', 'rb']);
+  });
+
   it('draws nothing when a step is wrong, and says which and why', () => {
     const buffer = picture(['rr']);
     const good = { do: 'pixels', colour: '#0000ff', points: [[0, 0]] };
@@ -63,6 +82,8 @@ describe('the steps Claude draws with', () => {
       [{ do: 'fill', colour: 'clear', at: [5, 0] }, /outside the picture of 2x1/],
       [{ do: 'line', colour: 'clear', from: [0, 0.5], to: [1, 0] }, /"from" needs 2 whole numbers/],
       [{ do: 'stamp', at: [0, 0], rows: ['z'], key: KEY }, /no colour for the letter "z"/],
+      [{ do: 'flip', area: [0, 0, 1, 0], flip: 'left' }, /"flip" is one of horizontal, vertical/],
+      [{ do: 'copy', area: [5, 0, 6, 0], at: [0, 0] }, /"area" holds nothing of the picture of 2x1/],
       [{ do: 'constructor' }, /"do" is one of pixels, line/],
       [null, /"do" is one of/],
     ];

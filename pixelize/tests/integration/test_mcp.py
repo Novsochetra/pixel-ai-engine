@@ -34,6 +34,16 @@ def test_looking_at_an_area_reads_its_letters(editor, window):
     assert call(editor, "look", picture=1, area=[90, 90, 95, 95])["isError"]
 
 
+def test_a_tile_is_seen_repeated_with_its_seams_named(editor, window):
+    result = call(editor, "look", picture=1, tiled=True)
+    width, height = window.picture.size
+
+    assert f"at x {width} and {width * 2}, and at y {height} and {height * 2}" in text_of(result)
+    assert len(result["content"]) == 2
+    window.picture = window.picture.resize((600, 8))
+    assert "at most 512x512" in text_of(call(editor, "look", picture=1, tiled=True))
+
+
 def test_opening_sends_the_picture_and_only_the_settings_given(editor, window, character, tmp_path):
     character.save(tmp_path / "hero.png")
 

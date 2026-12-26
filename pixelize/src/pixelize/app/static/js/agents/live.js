@@ -1,4 +1,5 @@
-import { AS_IT_IS, openPicture, pixelsOf, touched } from '../documents.js';
+import { touched } from '../changes.js';
+import { AS_IT_IS, openPicture, pixelsOf } from '../documents.js';
 import { changed, state, update } from '../store.js';
 import { showToast } from '../toast.js';
 import { isLive, shownState, watchedArt } from './facts.js';

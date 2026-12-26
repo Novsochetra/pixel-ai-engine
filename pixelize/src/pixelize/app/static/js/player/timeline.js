@@ -2,7 +2,7 @@ import { layerOf } from '../decode.js';
 import { byId, el, icon } from '../dom.js';
 import { activeDoc, changed, state, update } from '../store.js';
 import { drawnPart, inkOf } from './grid.js';
-import { frameIndex, framesOf, chooseRow, openSheet, stripsIn } from './sheet.js';
+import { frameIndex, framesOf, chooseRow, openSheet, showFrame, stripsIn } from './sheet.js';
 import { pause } from './playback.js';
 
 const SPEEDS = [4, 6, 8, 10, 12, 15, 20, 24, 30];
@@ -12,7 +12,7 @@ let shown = '';
 
 function chooseFrame(index) {
   pause();
-  activeDoc().sheet.index = index;
+  showFrame(activeDoc(), index);
   changed();
 }
 
@@ -40,7 +40,7 @@ function rowChoices(doc) {
 // Built again only when the frames change, so a thumbnail can be clicked while the frames play.
 function renderFrames(doc) {
   const { grid, row } = doc.sheet;
-  const signature = `${doc.id}:${doc.version}:${grid.columns}x${grid.rows}:${row}`;
+  const signature = `${doc.id}:${doc.version}:${grid.columns}x${grid.rows}:${row}:${framesOf(doc).length}`;
   if (shown === signature) {
     return;
   }

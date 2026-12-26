@@ -11,6 +11,7 @@ STEPS = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512)
 PAPER = (24, 24, 28)
 INK = (235, 235, 240)
 CHECKS = ((118, 118, 124), (132, 132, 138))
+REPEATS = 3
 AROUND_CHANGE = 6
 # When a change covers this share of the picture, its close-up already shows the whole.
 MOST_OF_IT = 0.6
@@ -80,6 +81,15 @@ def beside(before: Image.Image, after: Image.Image) -> Image.Image:
     for left, title, picture in ((0, "BEFORE", before), (before.width + GAP, "AFTER", after)):
         draw.text((left + MARGIN, 3), title, INK)
         canvas.paste(picture, (left, 18))
+
+    return canvas
+
+
+def repeated(tile: Image.Image) -> Image.Image:
+    canvas = Image.new("RGBA", (tile.width * REPEATS, tile.height * REPEATS))
+    for y in range(0, canvas.height, tile.height):
+        for x in range(0, canvas.width, tile.width):
+            canvas.paste(tile, (x, y))
 
     return canvas
 

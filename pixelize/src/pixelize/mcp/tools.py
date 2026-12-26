@@ -7,7 +7,8 @@ from PIL import Image
 from pixelize.app.api import SIZE_LIMIT
 from pixelize.mcp.editor import Editor, Problem, Shown, image_of, title
 from pixelize.mcp.frames import frames
-from pixelize.mcp.letters import letters_text, palette_text
+from pixelize.mcp.letters import palette_text
+from pixelize.mcp.look import look
 from pixelize.mcp.preview import changed_pixels, close_up, previews, whole_box, zoom_for
 from pixelize.report import STATES, Kept, Reporter
 
@@ -51,30 +52,6 @@ def open_picture(editor: Editor, given: dict) -> Shown:
     image = image_of(answer["png"])
 
     return f"{title(answer)} {palette_text(image)}", [close_up(image, whole_box(image), zoom_for(whole_box(image)))]
-
-
-def area_in(image: Image.Image, area: list[int] | None) -> tuple[int, int, int, int]:
-    if area is None:
-        return whole_box(image)
-
-    left, top, right, bottom = area
-    box = (max(0, left), max(0, top), min(image.width, right + 1), min(image.height, bottom + 1))
-    if box[0] >= box[2] or box[1] >= box[3]:
-        raise Problem(f"That area is outside the picture of {image.width}x{image.height}.")
-
-    return box
-
-
-def look(editor: Editor, given: dict) -> Shown:
-    answer = editor.ask({"do": "read", "picture": given["picture"]})
-    image = image_of(answer["png"])
-    box = area_in(image, given.get("area"))
-    part = image.crop(box)
-    text = f"{title(answer)} {palette_text(part)}"
-    if given.get("letters"):
-        text += "\n" + letters_text(part, box[0], box[1])
-
-    return text, [close_up(image, box, zoom_for(box))]
 
 
 def changed(answer: dict) -> Shown:

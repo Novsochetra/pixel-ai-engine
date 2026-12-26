@@ -68,9 +68,10 @@ the Pixelize panel; change them and press Pixelize (⌘↩) to do it again, or A
 |---|---|
 | Menu bar | File, Edit, View and Image hold every command with its keys; the sun or moon switches between the dark and light theme |
 | Options bar | the tool, the view (Pixel art, Original, Split to compare both), the pixel grid, zoom, and export scale |
-| Tools | Pencil (B), Eraser (E), Fill (G), Pick a colour (I), Move the view (H or hold Space), Undo (⌘Z), Redo (⇧⌘Z), the drawing colour |
+| Tools | Pencil (B), Eraser (E), Fill (G), Pick a colour (I), Select (M, see below), Move the view (H or hold Space), Undo (⌘Z), Redo (⇧⌘Z), the drawing colour |
 | Navigator | the whole picture small, with the part on the canvas framed; click to go there |
 | Frames (F) | plays a sheet of frames, see below |
+| Repeat as a tile (T) | shows the picture 3 by 3, see below |
 | Pixelize | palette, max colours, width, background |
 | Palette | the picture's colours, most used first: click one to draw with it, replace it everywhere, or move every other open picture onto these colours |
 | Status bar | size, colours, the picture's own pixel size, and the pixel and colour under the pointer |
@@ -87,6 +88,28 @@ picture in one zip.
 
 The editor is plain JavaScript modules and a canvas served by Python's own web server, so it
 needs nothing to install and nothing to build.
+
+### Select
+
+Select (M) and drag a box round a part. Then:
+
+| To | Do this |
+|---|---|
+| Move it | drag it, or press an arrow: one pixel, eight with ⇧ |
+| Copy it | hold ⌥ and drag, or ⌘C and ⌘V. It pastes at the same place in another frame or picture |
+| Flip it | ⇧H left to right, ⇧V top to bottom |
+| Delete it | ⌫, or ⌘X to cut it |
+| Choose all, or nothing | ⌘A; ⌘D, Esc or a click beside it |
+
+The same buttons show in the options bar, so a phone has them too. A part that moves never rubs out
+what it passes over, and it stays in its own frame. Each move is one step of undo, and so is an arrow
+held down.
+
+### Repeat as a tile
+
+The tile button (T) shows the picture 3 by 3, itself in the middle, so you see the seams of a ground,
+a wall or a background. Draw anywhere: a stroke on a copy, or over a seam, draws on the picture itself.
+Select works on the middle one. The pixel grid is off here, as its lines would hide the seams. With frames open, the frame that shows is repeated.
 
 ### Frames
 
@@ -131,8 +154,8 @@ started again, Claude waits for it up to 15 seconds and goes on.
 |---|---|
 | `list_pictures`, `open_picture` | the open pictures; open one more, pixelized, or as it is (`as_it_is`) |
 | `frames` | one row of a sheet, its frames side by side on one ground line, with where each is drawn |
-| `look` | a picture or a part of it, enlarged, with rulers and its colours; `letters` reads each pixel |
-| `draw` | pixels, lines, rectangles, fills, colour changes, stamps and moves, as one undo step |
+| `look` | a picture or a part of it, enlarged, with rulers and its colours; `letters` reads each pixel, `tiled` repeats it 3 by 3 |
+| `draw` | pixels, lines, rectangles, fills, colour changes, stamps, moves, copies and flips, as one undo step |
 | `undo`, `redo` | one step back or forward |
 | `save` | a PNG; it never replaces a file unless told to |
 | `report` | shows art made outside the editor on the Agents page, or that the agent waits or is stuck |

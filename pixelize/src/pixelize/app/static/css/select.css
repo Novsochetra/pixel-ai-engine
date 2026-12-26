@@ -1,0 +1,21 @@
+.select-bar {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.select-bar[hidden] {
+  display: none;
+}
+
+.stage[data-tool="select"][data-grip="move"] canvas {
+  cursor: move;
+}
+
+.stage[data-tool="select"][data-grip="copy"] canvas {
+  cursor: copy;
+}
+
+.stage[data-tool="select"][data-panning="true"] canvas {
+  cursor: grab;
+}

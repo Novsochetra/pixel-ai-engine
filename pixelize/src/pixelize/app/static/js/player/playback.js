@@ -1,4 +1,4 @@
-import { touched } from '../documents.js';
+import { remember, touched } from '../changes.js';
 import { moveArea } from '../pixels.js';
 import { activeDoc, changed, state, update } from '../store.js';
 import { closeSheet, openSheet, shownRect, stepFrame } from './sheet.js';
@@ -74,7 +74,7 @@ export function nudgeFrame(x, y) {
   }
 
   pause();
-  doc.history.record(doc.pixels);
+  remember(doc);
   moveArea(doc.pixels, shownRect(doc), x, y);
   touched(doc);
 }

@@ -31,6 +31,8 @@ describe('a kept picture', () => {
     assert.equal(framesOf(after).length, 1);
     assert.equal(isLive(after), true);
     assert.equal(after.live.isLoading, false);
+    assert.equal(docOf(recordOf('window', picture({ tiled: true })), null).tiled, true);
+    assert.equal(docOf({ ...recordOf('window', before), tiled: undefined }, null).tiled, false);
   });
 
   it('no longer follows the agent once the user drew on it', () => {

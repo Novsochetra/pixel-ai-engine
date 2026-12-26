@@ -41,8 +41,10 @@ body {
   stroke-linejoin: round;
 }
 
+/* Named rows, as a hidden tab bar would let the parts under it move up into its row. */
 .workspace {
   display: grid;
+  grid-row: 4;
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: 40px minmax(0, 1fr) 264px;
   min-block-size: 0;
@@ -70,6 +72,7 @@ body {
 .stage[data-tool="pencil"] canvas,
 .stage[data-tool="eraser"] canvas,
 .stage[data-tool="fill"] canvas,
+.stage[data-tool="select"] canvas,
 .stage[data-tool="picker"] canvas {
   cursor: crosshair;
 }

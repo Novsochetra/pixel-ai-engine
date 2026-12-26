@@ -19,7 +19,11 @@
     padding: env(safe-area-inset-top) max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left));
   }
 
-  /* Two fingers pan and zoom on a phone, so the navigator would only take room from the settings. */
+  /* Two fingers pan and zoom on a phone, so the navigator and the hand would only take room from the
+     rest. The theme is in the View menu too. */
+  .menubar__theme,
+  .toolbar [data-tool="hand"],
+  .toolbar__divider,
   .menubar__logo,
   .menubar__title,
   .menu__keys,
@@ -68,12 +72,6 @@
   .toolbar .tool {
     flex: 1 1 0;
     max-inline-size: 56px;
-  }
-
-  .toolbar__divider {
-    inline-size: 1px;
-    block-size: 24px;
-    margin: 0;
   }
 
   .toolbar__gap {

@@ -78,7 +78,7 @@ export const cellAt = ({ width, height }, { columns, rows }, column, row) => ({
   height: Math.floor(height / rows),
 });
 
-function isDrawn({ width, ink }, cell) {
+export function isDrawn({ width, ink }, cell) {
   for (let y = cell.y; y < cell.y + cell.height; y += 1) {
     if (ink.subarray(y * width + cell.x, y * width + cell.x + cell.width).includes(1)) {
       return true;
@@ -109,12 +109,16 @@ export function drawnPart({ width, ink }, frames) {
   return part.right ? { x: part.left, y: part.top, width: part.right - part.left, height: part.bottom - part.top } : { ...first, x: 0, y: 0 };
 }
 
-// Each row is one movement, up to its last drawn frame; rows with nothing on them are left out.
-export function stripsOf(map, grid) {
+export const isSameSpot = (one, other) => one.x === other.x && one.y === other.y;
+
+// Each row is one movement, up to its last drawn frame; rows with nothing on them are left out. The
+// frame that is `held` stays, drawn or not.
+export function stripsOf(map, grid, held = null) {
+  const isKept = (cell) => isDrawn(map, cell) || (held && isSameSpot(cell, held));
   const strips = [];
   for (let row = 0; row < grid.rows; row += 1) {
     const cells = Array.from({ length: grid.columns }, (_, column) => cellAt(map, grid, column, row));
-    const last = cells.findLastIndex((cell) => isDrawn(map, cell));
+    const last = cells.findLastIndex(isKept);
     if (last >= 0) {
       strips.push({ row, frames: cells.slice(0, last + 1) });
     }

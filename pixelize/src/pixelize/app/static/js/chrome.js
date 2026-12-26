@@ -2,14 +2,17 @@ import { STATE_NAMES } from './agents/facts.js';
 import { hexOf } from './colour.js';
 import { closeDoc } from './documents.js';
 import { byId, el } from './dom.js';
-import { colourAt, inside } from './pixels.js';
+import { colourAt } from './pixels.js';
+import { renderSelectBar } from './select/bar.js';
+import { shownSelection } from './select/selection.js';
 import { activeDoc, state, update } from './store.js';
+import { landing, showsTiles } from './tiles.js';
 import { zoomText } from './view.js';
 import { viewGoal } from './zoom-motion.js';
 
 // The parts around the canvas that only show the state: tabs, bars and the status line.
 
-const TOOL_NAMES = { pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill', picker: 'Pick a colour', hand: 'Move the view' };
+const TOOL_NAMES = { pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill', picker: 'Pick a colour', hand: 'Move the view', select: 'Select' };
 
 function tab(doc) {
   const title = doc.live ? `${doc.name}, live from ${doc.live.agent}` : doc.name;
@@ -64,6 +67,9 @@ export function renderBars() {
   byId('tool-name').textContent = TOOL_NAMES[state.tool];
   byId('stage').dataset.tool = state.tool;
   byId('grid').setAttribute('aria-pressed', String(state.grid));
+  byId('tiles').setAttribute('aria-pressed', String(ready && showsTiles(doc)));
+  byId('tiles').disabled = !ready;
+  renderSelectBar();
   renderColours();
   byId('zoom-level').textContent = doc?.view ? zoomText(viewGoal(doc).zoom) : '–';
   byId('title').textContent = titleOf(doc);
@@ -76,14 +82,20 @@ export function renderBars() {
 }
 
 function hoverText(doc) {
-  const { hover } = state;
-  if (!hover || !inside(doc.pixels, hover.x, hover.y)) {
+  const hover = state.hover && landing(doc, state.hover.x, state.hover.y);
+  if (!hover) {
     return '';
   }
 
   const colour = colourAt(doc.pixels, hover.x, hover.y);
 
   return `${hover.x}, ${hover.y}  ${colour[3] ? hexOf(colour) : 'clear'}`;
+}
+
+function selectionText() {
+  const area = shownSelection()?.area;
+
+  return area ? `selected ${area.width} × ${area.height}` : '';
 }
 
 function pixelText(doc) {
@@ -97,7 +109,7 @@ function liveText({ live }) {
 export function renderStatus() {
   const doc = activeDoc();
   const parts = doc?.pixels
-    ? [`${doc.pixels.width} × ${doc.pixels.height} px`, `${doc.palette.length} colours`, pixelText(doc), hoverText(doc)]
+    ? [`${doc.pixels.width} × ${doc.pixels.height} px`, `${doc.palette.length} colours`, pixelText(doc), selectionText(), hoverText(doc)]
     : [state.docs.length ? '' : 'Ready'];
   const busy = state.busy ? [el('span', { class: 'statusbar__busy' }, state.busy)] : [];
   const live = doc ? liveText(doc) : [];

@@ -1,12 +1,9 @@
-import { pickedColour } from './colour.js';
-import { refreshLayer } from './decode.js';
-import { touched } from './documents.js';
 import { byId, pointOn } from './dom.js';
+import { cancelGesture, endGesture, moveGesture, startGesture } from './gestures.js';
 import { pause } from './player/playback.js';
-import { pixelAt, shownRect } from './player/sheet.js';
-import { nearSplit, onPixelArt } from './split.js';
+import { pixelAt, within } from './player/sheet.js';
+import { shownSelection } from './select/selection.js';
 import { activeDoc, changed, state, update } from './store.js';
-import { beginStroke, continueStroke } from './tools.js';
 import { listenToWheel, touchDown, touchMove, touchUp } from './zoom-gestures.js';
 import { settlePinch, settleView } from './zoom-motion.js';
 
@@ -16,62 +13,6 @@ let gesture = null;
 let spaceHeld = false;
 
 const local = (event) => pointOn(canvas, event);
-
-function startGesture(event, doc, point) {
-  if (event.button === 1 || state.tool === 'hand' || spaceHeld) {
-    return { kind: 'pan', last: point };
-  }
-
-  // A finger is wider than the line, so it grabs the line from further away.
-  if (nearSplit(doc, point, event.pointerType === 'touch' ? 22 : 8)) {
-    return { kind: 'split' };
-  }
-
-  if (!onPixelArt(doc, point)) {
-    return null;
-  }
-
-  // The right button draws, fills and picks with the second colour.
-  const slot = event.button === 2 ? 'second' : 'colour';
-  const pixel = pixelAt(doc, point);
-  const done = beginStroke(doc, state.tool, pixel, state[slot]);
-  if (done.picked) {
-    update({ [slot]: pickedColour(done.picked) });
-  }
-
-  if (done.changed) {
-    touched(doc);
-  }
-
-  return { kind: 'paint', last: pixel, recorded: done.recorded, colour: state[slot] };
-}
-
-function moveGesture(doc, point) {
-  if (gesture.kind === 'pan') {
-    doc.view = { ...doc.view, x: doc.view.x + point.x - gesture.last.x, y: doc.view.y + point.y - gesture.last.y };
-    gesture.last = point;
-  } else if (gesture.kind === 'split') {
-    const width = shownRect(doc).width * doc.view.zoom;
-    state.split = Math.min(1, Math.max(0, (point.x - doc.view.x) / width));
-  } else {
-    const pixel = pixelAt(doc, point);
-    if (continueStroke(doc, state.tool, gesture.last, pixel, gesture.colour).changed && doc.layer) {
-      refreshLayer(doc.layer, doc.pixels, shownRect(doc));
-    }
-
-    gesture.last = pixel;
-  }
-}
-
-// The first finger of a pinch may already have drawn: that dot is taken back.
-function startPinch(doc) {
-  if (gesture?.recorded) {
-    doc.pixels = doc.history.cancel();
-    touched(doc);
-  }
-
-  gesture = { kind: 'pinch' };
-}
 
 function onDown(event) {
   const doc = activeDoc();
@@ -84,13 +25,25 @@ function onDown(event) {
   canvas.setPointerCapture(event.pointerId);
   const point = local(event);
   if (touchDown(event, point, doc.view)) {
-    startPinch(doc);
+    if (gesture) {
+      cancelGesture(gesture);
+    }
+
+    gesture = { kind: 'pinch', doc };
 
     return;
   }
 
-  gesture ??= startGesture(event, doc, point);
+  const isPan = event.button === 1 || state.tool === 'hand' || spaceHeld;
+  gesture ??= startGesture(event, doc, { point, isPan });
   stage.dataset.panning = String(gesture?.kind === 'pan');
+}
+
+// The pointer says what a press would do: move the selection, or draw a new one.
+function showGrip(event) {
+  const area = shownSelection()?.area;
+  const isOver = area && state.hover && within(area, state.hover.x, state.hover.y);
+  stage.dataset.grip = isOver ? (event.altKey ? 'copy' : 'move') : '';
 }
 
 function onMove(event) {
@@ -108,13 +61,29 @@ function onMove(event) {
     return;
   }
 
+  if (gesture && gesture.doc !== doc) {
+    finish();
+  }
+
   // A finger has no hover: a mark left where it lifted would look like a stray pixel.
   state.hover = event.pointerType === 'touch' ? null : pixelAt(doc, point);
   if (gesture) {
-    moveGesture(doc, point);
+    moveGesture(gesture, point);
+  } else {
+    showGrip(event);
   }
 
   changed();
+}
+
+function finish() {
+  const ended = gesture;
+  gesture = null;
+  if (ended) {
+    endGesture(ended);
+  }
+
+  stage.dataset.panning = 'false';
 }
 
 function onUp(event) {
@@ -124,12 +93,7 @@ function onUp(event) {
     settlePinch(doc, pinched);
   }
 
-  if (gesture?.kind === 'paint' && doc) {
-    touched(doc);
-  }
-
-  gesture = null;
-  stage.dataset.panning = 'false';
+  finish();
 }
 
 export function setSpace(held) {

@@ -1,3 +1,5 @@
+import { canPaste } from './select/actions.js';
+import { shownSelection } from './select/selection.js';
 import { activeDoc, state } from './store.js';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -5,6 +7,7 @@ const command = isMac ? '⌘' : 'Ctrl+';
 const shift = isMac ? '⇧' : 'Shift+';
 
 const hasPicture = () => Boolean(activeDoc()?.pixels);
+const hasPart = () => Boolean(shownSelection());
 const hasFrames = () => Boolean(activeDoc()?.sheet);
 const many = () => state.docs.filter((doc) => doc.pixels).length > 1;
 
@@ -29,6 +32,16 @@ export function menuGroups(actions) {
       ['Fill', 'G', () => actions.tool('fill')],
       ['Pick a colour', 'I', () => actions.tool('picker')],
       ['Move the view', 'H', () => actions.tool('hand')],
+      ['Select', 'M', () => actions.tool('select')],
+      null,
+      ['Select all', `${command}A`, actions.selectAll, hasPicture],
+      ['Deselect', `${command}D`, actions.deselect, hasPart],
+      ['Copy', `${command}C`, actions.copyPart, hasPart],
+      ['Cut', `${command}X`, actions.cutPart, hasPart],
+      ['Paste', `${command}V`, actions.pastePart, canPaste],
+      ['Delete', '⌫', actions.removePart, hasPart],
+      ['Flip left to right', `${shift}H`, () => actions.flipPart('horizontal'), hasPart],
+      ['Flip top to bottom', `${shift}V`, () => actions.flipPart('vertical'), hasPart],
     ]],
     ['View', [
       ['Pixel art', '1', () => actions.mode('pixel'), hasPicture],
@@ -41,6 +54,7 @@ export function menuGroups(actions) {
       null,
       ['Pixel grid', `${command}'`, actions.toggleGrid],
       ['Frames', 'F', actions.toggleFrames, hasPicture],
+      ['Repeat as a tile', 'T', actions.toggleTiles, hasPicture],
       ['Light or dark theme', '', actions.switchTheme],
       ['Agents', '', actions.switchAgents],
     ]],

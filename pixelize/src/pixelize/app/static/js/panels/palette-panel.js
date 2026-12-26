@@ -1,5 +1,5 @@
+import { remember, touched } from '../changes.js';
 import { hexOf, pickedColour, rgbOf, sameColour } from '../colour.js';
-import { touched } from '../documents.js';
 import { byId, el, icon } from '../dom.js';
 import { paletteOf, replaceColour, snapToPalette } from '../pixels.js';
 import { activeDoc, state, update } from '../store.js';
@@ -17,7 +17,7 @@ function pickSecond(event, colour) {
 replacer.addEventListener('change', () => {
   const doc = activeDoc();
   const to = rgbOf(replacer.value);
-  doc.history.record(doc.pixels);
+  remember(doc);
   replaceColour(doc.pixels, state.colour, to);
   pick(to);
   touched(doc);
@@ -34,7 +34,7 @@ export function sharePalette() {
   const colours = paletteOf(doc.pixels).map(({ colour }) => colour);
   for (const other of state.docs) {
     if (other !== doc && other.pixels) {
-      other.history.record(other.pixels);
+      remember(other);
       snapToPalette(other.pixels, colours);
       touched(other);
     }

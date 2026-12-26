@@ -2,7 +2,8 @@ import { listenToAgents, switchAgents } from './agents/page.js';
 import { loadOptions } from './api.js';
 import { CLEAR, rgbOf } from './colour.js';
 import { listenToClaude } from './claude/link.js';
-import { closeDoc, pixelizeAll, pixelizeDoc, redo, undo } from './documents.js';
+import { redo, undo } from './changes.js';
+import { closeDoc, pixelizeAll, pixelizeDoc } from './documents.js';
 import { byId } from './dom.js';
 import { exportAll, exportDoc } from './exporting.js';
 import { oncePerFrame } from './frames.js';
@@ -17,12 +18,15 @@ import { goFrame, nudgeFrame, toggleFrames, togglePlay } from './player/playback
 import { listenToTimeline, renderTimeline } from './player/timeline.js';
 import { keepWork } from './keep/keep.js';
 import { listenToPointer } from './pointer.js';
+import * as partActions from './select/actions.js';
+import { listenToSelectBar } from './select/bar.js';
 import { listenToSheet } from './sheet.js';
 import { listenToKeys } from './shortcuts.js';
 import { box, draw, fittedView, fitView } from './stage.js';
 import { activeDoc, onChange, state, update } from './store.js';
 import { listenToTheme, switchTheme } from './theme.js';
 import { showToast } from './toast.js';
+import { toggleTiles } from './toggle-tiles.js';
 import { moveView, stepZoom, zoomAt } from './zoom-motion.js';
 
 const SCALES = [1, 2, 3, 4, 6, 8, 12, 16];
@@ -34,6 +38,7 @@ function zoomBy(direction) {
 }
 
 const actions = {
+  ...partActions,
   open: () => chooseFiles(false),
   openAsItIs: () => chooseFiles(true),
   pixelize: () => activeDoc() && !state.busy && pixelizeDoc(activeDoc()).catch((error) => failed(error.message)),
@@ -46,6 +51,7 @@ const actions = {
   mode: (mode) => update({ mode }),
   toggleGrid: () => update({ grid: !state.grid }),
   toggleFrames,
+  toggleTiles,
   togglePlay,
   nudgeFrame,
   previousFrame: () => goFrame(-1),
@@ -64,7 +70,7 @@ const actions = {
 };
 
 function listenToButtons() {
-  const clicks = { 'open-big': actions.open, grid: actions.toggleGrid, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, 'colour-swap': actions.swapColours, export: actions.export, undo, redo };
+  const clicks = { 'open-big': actions.open, grid: actions.toggleGrid, tiles: actions.toggleTiles, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, 'colour-swap': actions.swapColours, export: actions.export, undo, redo };
   for (const [id, action] of Object.entries(clicks)) {
     byId(id).addEventListener('click', action);
   }
@@ -97,6 +103,9 @@ const paint = oncePerFrame((now) => {
 
 function render() {
   const doc = activeDoc();
+  // The tabs and the player take room from the canvas, so they show before a picture is fitted to it.
+  renderTabs();
+  renderTimeline();
   if (doc?.pixels && !doc.view) {
     fitView(doc);
   }
@@ -106,10 +115,8 @@ function render() {
   }
 
   const docKey = `${state.activeId}:${doc?.version}:${state.docs.length}:${state.busy}`;
-  renderTabs();
   renderBars();
   renderStatus();
-  renderTimeline();
   renderWhenChanged('pixelize', `${docKey}:${JSON.stringify(state.settings)}:${Boolean(state.options)}`, () => renderPixelizePanel(actions));
   renderWhenChanged('palette', `${docKey}:${state.colour}`, renderPalettePanel);
   paint();
@@ -119,6 +126,7 @@ onChange(render);
 buildMenus(actions);
 listenToTheme();
 listenToButtons();
+listenToSelectBar();
 listenToTimeline(actions);
 listenToOpening(failed);
 listenToPointer();

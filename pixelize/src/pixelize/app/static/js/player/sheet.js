@@ -1,4 +1,4 @@
-import { guessGrid, inkOf, stripsOf } from './grid.js';
+import { guessGrid, inkOf, isDrawn, isSameSpot, stripsOf } from './grid.js';
 import { toPixel } from '../view.js';
 
 // A picture opened as frames has a `sheet`: its grid, the row it shows ('all' for every row) and the
@@ -8,33 +8,61 @@ export function openSheet(doc, grid = guessGrid(inkOf(doc.pixels))) {
   doc.sheet = { grid, row: 'all', index: 0, strips: null, version: null };
   const [first] = stripsIn(doc);
   doc.sheet.row = first.row;
+  doc.selection = null;
   doc.view = null;
 }
 
 export function closeSheet(doc) {
   doc.sheet = null;
+  doc.selection = null;
   doc.view = null;
 }
 
-// Drawing can fill an empty frame or clear the last one, so the frames are found again after a change.
-export function stripsIn(doc) {
-  const { sheet } = doc;
-  if (sheet.version !== doc.version) {
-    sheet.strips = stripsOf(inkOf(doc.pixels), sheet.grid);
-    sheet.version = doc.version;
-  }
-
-  return sheet.strips;
-}
-
-export function framesOf(doc) {
-  const strips = stripsIn(doc);
-  const strip = strips.find(({ row }) => row === doc.sheet.row);
+function framesIn({ strips, row }) {
+  const strip = strips.find((one) => one.row === row);
 
   return strip ? strip.frames : strips.flatMap(({ frames }) => frames);
 }
 
+const indexIn = (sheet) => Math.min(sheet.index, framesIn(sheet).length - 1);
+
+// Drawing can fill an empty frame or clear the last one, so the frames are found again after a
+// change. The one that shows stays when it is cleared, or the next paste would land on another.
+function findFrames(doc) {
+  const { sheet } = doc;
+  const held = sheet.strips && framesIn(sheet)[indexIn(sheet)];
+  const map = inkOf(doc.pixels);
+  sheet.strips = stripsOf(map, sheet.grid, held);
+  sheet.version = doc.version;
+  sheet.isHeld = Boolean(held) && !isDrawn(map, held);
+  const index = held ? framesIn(sheet).findIndex((frame) => isSameSpot(frame, held)) : -1;
+  sheet.index = index < 0 ? sheet.index : index;
+}
+
+export function stripsIn(doc) {
+  if (doc.sheet.version !== doc.version) {
+    findFrames(doc);
+  }
+
+  return doc.sheet.strips;
+}
+
+export function framesOf(doc) {
+  stripsIn(doc);
+
+  return framesIn(doc.sheet);
+}
+
 export const frameIndex = (doc) => Math.min(doc.sheet.index, framesOf(doc).length - 1);
+
+// A selection stays behind with its frame: come back to, it would take the arrow keys by surprise.
+export function showFrame(doc, index) {
+  doc.sheet.index = index;
+  doc.selection = null;
+  if (doc.sheet.isHeld) {
+    findFrames(doc);
+  }
+}
 
 // The part of the picture on the canvas: one frame, or all of it. The view places this part.
 export function shownRect(doc) {
@@ -52,12 +80,12 @@ export const within = (rect, x, y) => x >= rect.x && y >= rect.y && x < rect.x +
 
 export function chooseRow(doc, row) {
   doc.sheet.row = row;
-  doc.sheet.index = 0;
+  showFrame(doc, 0);
 }
 
 export function stepFrame(doc, by) {
   const { length } = framesOf(doc);
-  doc.sheet.index = (frameIndex(doc) + by + length) % length;
+  showFrame(doc, (frameIndex(doc) + by + length) % length);
 }
 
 export function chooseFrameAt(doc, x, y) {
@@ -67,5 +95,5 @@ export function chooseFrameAt(doc, x, y) {
   }
 
   doc.sheet.row = doc.sheet.row === 'all' ? 'all' : strip.row;
-  doc.sheet.index = framesOf(doc).findIndex((frame) => within(frame, x, y));
+  showFrame(doc, framesOf(doc).findIndex((frame) => within(frame, x, y)));
 }

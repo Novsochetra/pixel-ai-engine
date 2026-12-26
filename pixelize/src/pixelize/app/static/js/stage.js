@@ -1,15 +1,14 @@
 import { drawChecker } from './checker.js';
 import { layerOf } from './decode.js';
+import { drawGrid } from './pixel-grid.js';
 import { frameIndex, framesOf, shownRect } from './player/sheet.js';
+import { drawMarquee } from './select/marquee.js';
 import { activeDoc, state } from './store.js';
+import { REPEATS, showsTiles, tileRects } from './tiles.js';
 import { centred, fitZoom } from './view.js';
 
 const canvas = document.getElementById('canvas');
 const context = canvas.getContext('2d');
-// The grid shows only where a pixel is big enough for its lines not to hide it.
-const GRID_FROM_ZOOM = 6;
-// It fades in on the way there, so it does not pop up in the middle of a zoom.
-const GRID_FADES_FROM = 4;
 const ONION = 0.3;
 
 export const box = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
@@ -17,7 +16,8 @@ export const box = () => ({ width: canvas.clientWidth, height: canvas.clientHeig
 export function fittedView(doc) {
   const { width, height } = box();
   const shown = shownRect(doc);
-  const zoom = fitZoom(shown.width, shown.height, width, height);
+  const repeats = showsTiles(doc) ? REPEATS : 1;
+  const zoom = fitZoom(shown.width * repeats, shown.height * repeats, width, height);
 
   return centred(shown.width, shown.height, width, height, zoom);
 }
@@ -40,18 +40,23 @@ function drawOnion(doc, rect) {
   context.globalAlpha = 1;
 }
 
-function drawPicture(doc, rect) {
-  const shown = shownRect(doc);
+function drawArt(doc, rect) {
   doc.layer ??= layerOf(doc.pixels);
   context.imageSmoothingEnabled = false;
   if (doc.sheet && state.onion && !state.playing && state.mode === 'pixel') {
     drawOnion(doc, rect);
   }
 
-  drawPart(doc.layer, shown, rect);
+  drawPart(doc.layer, shownRect(doc), rect);
+}
+
+function drawPicture(doc, rect) {
+  drawArt(doc, rect);
   if (state.mode === 'pixel') {
     return;
   }
+
+  const shown = shownRect(doc);
 
   // The original is smoothed down to the same frame, so both line up pixel for pixel.
   const width = state.mode === 'split' ? rect.width * state.split : rect.width;
@@ -64,23 +69,12 @@ function drawPicture(doc, rect) {
   context.restore();
 }
 
-function drawGrid(doc, rect) {
-  const { zoom } = doc.view;
-  const shown = Math.min(1, (zoom - GRID_FADES_FROM) / (GRID_FROM_ZOOM - GRID_FADES_FROM));
-  context.strokeStyle = `rgb(255 255 255 / ${9 * shown}%)`;
-  context.lineWidth = 1;
-  context.beginPath();
-  for (let x = 0; x * zoom <= rect.width; x += 1) {
-    context.moveTo(rect.x + x * zoom + 0.5, rect.y);
-    context.lineTo(rect.x + x * zoom + 0.5, rect.y + rect.height);
+// The copies look just like the picture, with no grid: a line or a dimmed copy would hide the seam.
+function drawTiles(doc, rect) {
+  for (const tile of tileRects(rect)) {
+    drawChecker(context, tile);
+    drawArt(doc, tile);
   }
-
-  for (let y = 0; y * zoom <= rect.height; y += 1) {
-    context.moveTo(rect.x, rect.y + y * zoom + 0.5);
-    context.lineTo(rect.x + rect.width, rect.y + y * zoom + 0.5);
-  }
-
-  context.stroke();
 }
 
 function drawMarks(doc, rect) {
@@ -119,11 +113,17 @@ export function draw() {
   const { zoom, x, y } = doc.view;
   const shown = shownRect(doc);
   const rect = { x, y, width: shown.width * zoom, height: shown.height * zoom };
-  drawChecker(context, rect);
-  drawPicture(doc, rect);
-  if (state.grid && zoom > GRID_FADES_FROM) {
-    drawGrid(doc, rect);
+  if (showsTiles(doc)) {
+    drawTiles(doc, rect);
+  } else {
+    drawChecker(context, rect);
+    drawPicture(doc, rect);
+  }
+
+  if (state.grid && !showsTiles(doc)) {
+    drawGrid(context, zoom, rect);
   }
 
   drawMarks(doc, rect);
+  drawMarquee(context, doc, rect);
 }

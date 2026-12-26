@@ -1,5 +1,6 @@
 import { pngUrl } from '../decode.js';
-import { openPicture, stepDoc, touched } from '../documents.js';
+import { remember, stepDoc, touched } from '../changes.js';
+import { openPicture } from '../documents.js';
 import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
 import { changed, state } from '../store.js';
 import { showToast } from '../toast.js';
@@ -37,7 +38,7 @@ function draw(command) {
   const before = doc.pixels;
   const drawn = drawSteps(before, command.steps);
   if (drawn.data.some((value, i) => value !== before.data[i])) {
-    doc.history.record(before);
+    remember(doc);
     doc.pixels = drawn;
     touched(doc);
     showToast(`Claude changed ${doc.name}`);
