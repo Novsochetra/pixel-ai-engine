@@ -3,12 +3,17 @@ import io
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from http.client import HTTPException
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from PIL import Image
+
+from pixelize.home import home
+from pixelize.waiting import leave_waiting
 
 PORT = 8791
 STATES = ("working", "waiting", "done", "stuck")
@@ -42,6 +47,10 @@ def png_text(image: Image.Image) -> str:
     return base64.b64encode(body.getvalue()).decode()
 
 
+class Kept(OSError):
+    pass
+
+
 @dataclass(frozen=True)
 class Reporter:
     agent: str
@@ -50,6 +59,15 @@ class Reporter:
     def send(self, art: str, state: str, image: Image.Image | None = None, note: str = "") -> None:
         report = {"agent": self.agent, "art": art, "state": state, "note": note,
                   "png": png_text(image) if image else None}
+        try:
+            self.post(report)
+        except urllib.error.HTTPError:
+            raise
+        except OSError:
+            leave_waiting(home(urlsplit(self.address).port), report)
+            raise Kept("Pixelize is closed. It shows this when it starts.") from None
+
+    def post(self, report: dict) -> None:
         request = urllib.request.Request(f"{self.address}/api/agents/report", data=json.dumps(report).encode(),
                                          headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(request, timeout=TIMEOUT):

@@ -9,7 +9,7 @@ from pixelize.mcp.editor import Editor, Problem, Shown, image_of, title
 from pixelize.mcp.frames import frames
 from pixelize.mcp.letters import letters_text, palette_text
 from pixelize.mcp.preview import changed_pixels, close_up, previews, whole_box, zoom_for
-from pixelize.report import STATES, Reporter
+from pixelize.report import STATES, Kept, Reporter
 
 LARGEST_SCALE = 16
 # What the window calls a picture opened with no pixel changed.
@@ -132,6 +132,8 @@ def report(editor: Editor, given: dict) -> Shown:
     image = Image.open(full_path(given["path"])).convert("RGBA") if "path" in given else None
     try:
         Reporter(editor.agent, editor.address).send(given["art"], given["state"], image, given.get("note", ""))
+    except Kept as kept:
+        return str(kept), []
     except (OSError, HTTPException):
         raise Problem(f"No Pixelize with an Agents page answers at {editor.address}.") from None
 

@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -10,8 +11,10 @@ from PIL import Image
 from pixelize.report import Reporter
 
 # Longer than the app itself waits for its window, so the app's own reason arrives.
-TIMEOUT = 75
-
+TIMEOUT = 85
+# An agent goes on with its work when Pixelize is started again within this time.
+RESTART_WAIT = 15
+RETRY_AFTER = 0.5
 
 Shown = tuple[str, list[Image.Image]]
 
@@ -24,6 +27,7 @@ class Problem(RuntimeError):
 class Editor:
     address: str
     agent: str = ""
+    restart_wait: float = RESTART_WAIT
 
     def report(self, art: str, state: str, image: Image.Image | None = None, note: str = "") -> None:
         if self.agent:
@@ -33,8 +37,7 @@ class Editor:
         request = urllib.request.Request(f"{self.address}/api/claude/command", data=json.dumps(command).encode(),
                                          headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as reply:
-                answer = json.load(reply)
+            answer = self.send(request)
         except urllib.error.HTTPError as error:
             raise Problem(self.reason(error)) from None
         except OSError:
@@ -48,6 +51,19 @@ class Editor:
             self.report(answer["name"], "working", image_of(answer["png"]))
 
         return answer
+
+    # Only a refused call is sent again: one that broke off may already have drawn.
+    def send(self, request: urllib.request.Request) -> dict:
+        until = time.monotonic() + self.restart_wait
+        while True:
+            try:
+                with urllib.request.urlopen(request, timeout=TIMEOUT) as reply:
+                    return json.load(reply)
+            except urllib.error.URLError as error:
+                if not isinstance(error.reason, ConnectionRefusedError) or time.monotonic() > until:
+                    raise
+
+            time.sleep(RETRY_AFTER)
 
     def reason(self, error: urllib.error.HTTPError) -> str:
         if error.code == 404:

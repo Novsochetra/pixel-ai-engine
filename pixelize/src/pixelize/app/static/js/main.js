@@ -15,6 +15,7 @@ import { paletteOf } from './pixels.js';
 import { chooseFiles, listenToOpening } from './opening.js';
 import { goFrame, nudgeFrame, toggleFrames, togglePlay } from './player/playback.js';
 import { listenToTimeline, renderTimeline } from './player/timeline.js';
+import { keepWork } from './keep/keep.js';
 import { listenToPointer } from './pointer.js';
 import { listenToSheet } from './sheet.js';
 import { listenToKeys } from './shortcuts.js';
@@ -123,8 +124,12 @@ listenToOpening(failed);
 listenToPointer();
 listenToKeys(actions);
 listenToSheet();
-listenToClaude();
-listenToAgents();
 new ResizeObserver(() => requestAnimationFrame(draw)).observe(byId('stage'));
 loadOptions().then((options) => update({ options }), (error) => failed(`The options did not load: ${error.message}`));
 render();
+
+// Claude and the agents find the pictures by their numbers, so the kept ones come back first.
+keepWork(failed).then(() => {
+  listenToClaude();
+  listenToAgents();
+});

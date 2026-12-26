@@ -1,0 +1,50 @@
+import { isLive } from '../agents/facts.js';
+import { createHistory } from '../history.js';
+
+const DAY = 24 * 60 * 60 * 1000;
+const FORGET_AFTER = 30 * DAY;
+
+export const keyOf = (windowId, doc) => `${windowId}:${doc.id}`;
+
+const liveOf = (doc) => (isLive(doc) ? { agent: doc.live.agent, art: doc.live.art, id: doc.live.id, drawn: doc.live.drawn } : null);
+
+const cutOf = ({ sheet }) => (sheet ? { grid: sheet.grid, row: sheet.row } : null);
+
+// What a kept picture depends on. The frame that shows is left out: it changes as the frames play.
+export const signatureOf = (doc) => JSON.stringify([doc.version, doc.name, cutOf(doc), liveOf(doc)]);
+
+// The pixels stay raw, as a canvas makes a PNG with slightly other colours where they are half clear.
+export function recordOf(windowId, doc) {
+  const { id, name, file, pixels, info } = doc;
+
+  return { key: keyOf(windowId, doc), window: windowId, id, name, file, pixels, info, cut: cutOf(doc), live: liveOf(doc) };
+}
+
+// Undo steps are not kept: they can be 300 MB a picture.
+export function docOf({ id, name, file, pixels, info, cut, live }, original) {
+  return {
+    id,
+    name,
+    file,
+    original,
+    pixels,
+    info,
+    history: createHistory(),
+    view: null,
+    sheet: cut && { ...cut, index: 0, strips: null, version: null },
+    live: live && { ...live, version: 0, state: 'quiet', isLoading: false },
+    layer: null,
+    palette: null,
+    version: 0,
+  };
+}
+
+// Windows whose work can come back in a new one, the last used first, and those nobody came back for.
+export function sortWindows(windows, now) {
+  const isOld = ({ used }) => now - used > FORGET_AFTER;
+
+  return {
+    waiting: windows.filter((window) => !isOld(window)).sort((one, other) => other.used - one.used),
+    old: windows.filter(isOld),
+  };
+}

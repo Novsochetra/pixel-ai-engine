@@ -1,3 +1,4 @@
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from pixelize.app.board import FORGET_AFTER, KEPT_AGENTS, KEPT_ARTS, Board, Picture, Report
@@ -60,3 +61,12 @@ def test_an_agent_not_heard_from_for_long_is_forgotten():
     board.report(Report("New", "Wall", "done"))
 
     assert names(board) == ["New"]
+
+
+def test_a_report_that_waited_never_replaces_a_newer_one():
+    board = Board()
+    board.report(Report("Tiles", "Wall", "done"))
+    board.report(Report("Tiles", "Wall", "working", at=1000.0))
+    board.report(Report("Tiles", "Floor", "working", at=time.time() - 60))
+
+    assert [(art["name"], art["state"]) for art in arts(board)] == [("Wall", "done"), ("Floor", "working")]

@@ -18,10 +18,12 @@ PARTS = [
 
 
 @pytest.fixture(autouse=True)
-def as_a_person(monkeypatch):
+def as_a_person(monkeypatch, tmp_path_factory):
     # Claude runs these tests too, and its test pictures must not show on the user's Agents page.
     for name in ("CLAUDECODE", "CLAUDE_PROJECT_DIR", "PIXELIZE_AGENT", "PIXELIZE_PORT"):
         monkeypatch.delenv(name, raising=False)
+
+    monkeypatch.setenv("PIXELIZE_HOME", str(tmp_path_factory.mktemp("home")))
 
 
 def outline(image: Image.Image) -> None:

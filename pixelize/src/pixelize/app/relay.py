@@ -3,6 +3,8 @@ from threading import Condition
 
 PAGE_WAIT = 25.0
 ANSWER_WAIT = 60.0
+# After a restart of Pixelize its window asks again within two seconds.
+WINDOW_WAIT = 5.0
 
 
 class NoWindow(RuntimeError):
@@ -18,6 +20,7 @@ class Relay:
         self.gone: set[str] = set()
         self.commands: list[dict] = []
         self.answers: dict[int, dict | None] = {}
+        self.window_wait = WINDOW_WAIT
         self.numbers = count(1)
 
     # With two windows open, the one used last gets the commands.
@@ -40,6 +43,7 @@ class Relay:
         with self.changed:
             if self.page is None and page not in self.gone:
                 self.page = page
+                self.changed.notify_all()
 
             self.changed.wait_for(lambda: page in self.gone or (self.commands and self.is_current(page)), wait)
             if not self.commands or not self.is_current(page):
@@ -58,7 +62,7 @@ class Relay:
 
     def send(self, command: dict, wait: float = ANSWER_WAIT) -> dict:
         with self.changed:
-            if self.page is None:
+            if not self.changed.wait_for(lambda: self.page is not None, self.window_wait):
                 raise NoWindow("No Pixelize window is open. Open this address in a browser.")
 
             number = next(self.numbers)

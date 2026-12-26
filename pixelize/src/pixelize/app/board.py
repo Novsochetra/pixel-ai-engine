@@ -1,4 +1,5 @@
 import time
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from itertools import count
 from threading import Condition
@@ -6,7 +7,7 @@ from threading import Condition
 PAGE_WAIT = 25.0
 KEPT_ARTS = 8
 KEPT_AGENTS = 60
-FORGET_AFTER = 12 * 60 * 60
+FORGET_AFTER = 7 * 24 * 60 * 60
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,8 @@ class Report:
     state: str
     note: str = ""
     picture: Picture | None = None
+    # When it was made, if it waited for Pixelize to start.
+    at: float = 0
 
 
 @dataclass
@@ -36,7 +39,7 @@ class Art:
     drawn: int = 0
 
     def take(self, report: Report) -> None:
-        self.state, self.note, self.changed = report.state, report.note, time.time()
+        self.state, self.note, self.changed = report.state, report.note, report.at or time.time()
         if report.picture:
             self.picture = report.picture
             self.drawn += 1
@@ -56,12 +59,15 @@ class Agent:
     arts: list[Art] = field(default_factory=list)
 
 
-# What each agent works on, kept in memory for the Agents page. A page waits here for the next change.
+# What each agent works on, for the Agents page. A page waits here for the next change. `keep` gets the
+# agents after each one.
 class Board:
-    def __init__(self) -> None:
+    def __init__(self, agents: Iterable[Agent] = (), keep: Callable[[list[Agent]], None] = lambda agents: None) -> None:
         self.changed = Condition()
-        self.agents: dict[str, Agent] = {}
-        self.numbers = count(1)
+        self.keep = keep
+        self.agents = {agent.name: agent for agent in agents}
+        numbers = (number for agent in agents for number in (agent.number, *(art.number for art in agent.arts)))
+        self.numbers = count(max(numbers, default=0) + 1)
         # A page open since before a restart must not meet the number it already has.
         self.version = round(time.time() * 1000)
 
@@ -71,11 +77,16 @@ class Board:
             self.agents[report.agent] = agent
 
             known = next((art for art in agent.arts if art.name == report.art), None)
+            # It waited on disk while a newer report of the same art got through.
+            if known and report.at and report.at < known.changed:
+                return
+
             art = known or Art(next(self.numbers), report.art)
             art.take(report)
             agent.arts = [*(other for other in agent.arts if other is not art), art][-KEPT_ARTS:]
 
             self.forget()
+            self.keep(list(self.agents.values()))
             self.version += 1
             self.changed.notify_all()
 

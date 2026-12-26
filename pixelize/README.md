@@ -108,11 +108,24 @@ as before.
 Finished art keeps its size when Pixelize sees it is finished. To be sure, use File > Open as it is,
 or Width > As it is: then no pixel and no colour changes.
 
+### What is kept
+
+All of it stays on this computer, saved by itself:
+
+| What | Where | For how long |
+|---|---|---|
+| The open pictures, their frames and which one shows | this browser's storage, half a second after each change | until you close the picture; 30 days for a window nobody opens again |
+| The Agents page | `~/.pixelize/<port>/` (`PIXELIZE_HOME` for another folder) | 7 days |
+
+A reload brings a window's pictures back. So does a new window after the old one was closed. Undo
+steps are not kept. A picture here is not a file: Export makes one.
+
 ## Claude in the editor
 
 `pixelize-mcp` gives Claude the editor's tools, so you can ask "make the plume fuller" and watch it
 draw in your open window. The project's `.mcp.json` starts it with Claude Code. Start the editor
-first and keep its window open: the pictures and their undo steps live there.
+first and keep its window open: the pictures and their undo steps live there. When Pixelize is
+started again, Claude waits for it up to 15 seconds and goes on.
 
 | Tool | What it does |
 |---|---|
@@ -167,8 +180,8 @@ from pixelize import show
 show(image, "Boss Singha, walk")  # only when an agent runs it
 ```
 
-The page keeps each agent's last 8 pictures in memory, for 12 hours; a restart of Pixelize clears
-them. Art is never held up: with Pixelize closed, nothing is sent. An app on another port needs
+The page keeps each agent's last 8 pictures for 7 days, through a restart too (see "What is kept").
+Art is never held up: with Pixelize closed, it waits on disk and shows at the next start. An app on another port needs
 `PIXELIZE_PORT`. A server with a password has no Agents page.
 
 ## On a phone or a server

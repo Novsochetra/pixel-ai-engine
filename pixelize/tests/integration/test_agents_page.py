@@ -106,10 +106,10 @@ def test_any_picture_can_be_shown_from_a_shell(agent, tmp_path, character, capsy
     assert "Shown: Bosses, boss, stuck." in capsys.readouterr().out
 
 
-def test_the_shell_command_says_when_nothing_shows_it(monkeypatch):
+def test_the_shell_command_says_when_nothing_shows_it(monkeypatch, capsys):
     monkeypatch.setenv("PIXELIZE_PORT", "9")
 
-    with pytest.raises(SystemExit, match="Not shown"):
-        run(show_cli, "--art", "Boss")
+    run(show_cli, "--art", "Boss")
+    assert "shows this when it starts" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         run(show_cli)

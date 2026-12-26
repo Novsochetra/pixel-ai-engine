@@ -32,4 +32,5 @@ def test_an_agent_reports_art_made_elsewhere_and_what_it_waits_for(server, edito
         "id": 0, "name": "Boss", "state": "waiting", "note": "Pick a colour", "changed": 0, "drawn": 1,
         "width": 32, "height": 32}
     assert "The state is one of" in text_of(call(editor, "report", art="Boss", state="asleep", agent="Me"))
-    assert "Agents page" in text_of(call(Editor("http://127.0.0.1:9", "Me"), "report", art="Boss", state="done"))
+    assert "shows this when it starts" in text_of(
+        call(Editor("http://127.0.0.1:9", "Me"), "report", art="Boss", state="done"))

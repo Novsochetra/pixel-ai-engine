@@ -37,9 +37,22 @@ def test_a_window_left_open_takes_over_when_the_other_closes():
     assert relay.take("left", 0.01) == {"do": "list"}
 
 
-def test_without_a_window_it_says_so_at_once():
+def test_without_a_window_it_says_so():
+    relay = Relay()
+    relay.window_wait = 0.01
+
     with pytest.raises(NoWindow, match="No Pixelize window"):
-        Relay().send({"do": "list"})
+        relay.send({"do": "list"})
+
+
+def test_a_command_waits_for_a_window_that_comes_back_after_a_restart():
+    relay = Relay()
+    with ThreadPoolExecutor() as pool:
+        sent = pool.submit(relay.send, {"do": "list"}, 5)
+        relay.answer(relay.take("one", 5)["number"], {"pictures": []})
+
+        # Well under the five seconds it would wait for a window: it is woken, not timed out.
+        assert sent.result(1) == {"pictures": []}
 
 
 def test_a_window_that_does_not_answer_leaves_no_command_behind():

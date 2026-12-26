@@ -77,9 +77,11 @@ def test_what_goes_wrong_is_said(editor, name, given, problem):
     assert result["isError"] and problem in text_of(result)
 
 
-def test_it_says_when_the_app_or_its_window_is_not_open(editor):
+def test_it_says_when_the_app_or_its_window_is_not_open(editor, server):
+    server.RequestHandlerClass.relay.window_wait = 0.01
+
     assert "No Pixelize window" in text_of(call(editor, "list_pictures"))
-    assert "uv run pixelize-app" in text_of(call(Editor("http://127.0.0.1:9"), "list_pictures"))
+    assert "uv run pixelize-app" in text_of(call(Editor("http://127.0.0.1:9", restart_wait=0), "list_pictures"))
 
 
 def test_odd_messages_get_a_protocol_error_or_no_answer(editor):

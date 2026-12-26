@@ -3,7 +3,7 @@ from http.client import HTTPException
 from pathlib import Path
 
 from pixelize.cli import opened
-from pixelize.report import STATES, Reporter, address, agent_name
+from pixelize.report import STATES, Kept, Reporter, address, agent_name
 
 
 def parser() -> argparse.ArgumentParser:
@@ -27,6 +27,8 @@ def main() -> None:
     agent = Reporter(args.agent or agent_name(), address())
     try:
         agent.send(art, args.state, opened(args.picture) if args.picture else None, args.note)
+    except Kept as kept:
+        return print(kept)
     except (OSError, HTTPException) as error:
         raise SystemExit(f"Not shown: no Pixelize with an Agents page answers at {agent.address} ({error}).") from None
 

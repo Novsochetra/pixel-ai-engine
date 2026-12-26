@@ -10,6 +10,7 @@ from pixelize.mcp.editor import Editor
 @pytest.fixture
 def address():
     server = serve(0)
+    server.RequestHandlerClass.relay.window_wait = 0.01
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     yield f"http://127.0.0.1:{server.server_address[1]}"

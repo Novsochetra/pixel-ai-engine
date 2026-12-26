@@ -29,6 +29,12 @@ async function makeDoc(file) {
   };
 }
 
+// A picture kept from before comes back with its number, as an agent may still work on it.
+export function putBack(doc) {
+  nextId = Math.max(nextId, doc.id + 1);
+  state.docs.push(doc);
+}
+
 // The pixels changed: what is drawn from them is made again when next needed.
 export function touched(doc) {
   doc.layer = null;
