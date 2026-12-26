@@ -8,9 +8,9 @@ from importlib.metadata import version
 
 from PIL import Image
 
-from pixelize.mcp.catalog import INSTRUCTIONS, TOOLS
+from pixelize.mcp.catalog import INSTRUCTIONS
 from pixelize.mcp.editor import Editor, Problem
-from pixelize.mcp.tools import HANDLERS
+from pixelize.mcp.every_tool import HANDLERS, TOOLS
 from pixelize.report import PORT, agent_name
 
 PROTOCOL = "2025-06-18"

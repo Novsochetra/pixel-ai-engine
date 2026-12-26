@@ -5,10 +5,9 @@ import pytest
 from PIL import Image
 from window import call, request, text_of
 
-from pixelize.mcp.catalog import TOOLS
 from pixelize.mcp.editor import Editor
+from pixelize.mcp.every_tool import HANDLERS, TOOLS
 from pixelize.mcp.server import reply_to
-from pixelize.mcp.tools import HANDLERS
 
 
 def test_it_introduces_itself_and_lists_a_handler_for_every_tool(editor):

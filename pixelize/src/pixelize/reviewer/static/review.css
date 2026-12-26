@@ -1,0 +1,101 @@
+.review-what {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--control);
+  padding-inline: 8px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.review-what::placeholder {
+  color: var(--text-dim);
+}
+
+.review-result {
+  display: grid;
+  gap: 8px;
+  user-select: text;
+}
+
+.review-result:empty {
+  display: none;
+}
+
+.review-places {
+  display: grid;
+  gap: 1px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.review-place {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 2px 8px;
+  inline-size: 100%;
+  padding: 8px;
+  text-align: start;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.review-place[aria-pressed="true"] {
+  border-color: var(--danger);
+}
+
+.review-place__number {
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  block-size: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--app);
+  background: var(--danger);
+}
+
+.review-place__wrong {
+  color: var(--text-strong);
+}
+
+.review-place__fix {
+  color: var(--text);
+}
+
+.review-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.35;
+}
+
+#review[aria-busy="true"] .icon {
+  animation: review-wait 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes review-wait {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (hover: hover) {
+  .review-place:hover {
+    background: var(--hover);
+  }
+}
+
+@media (pointer: coarse) {
+  /* Under 16px, Safari zooms the whole page in when the field is tapped. */
+  .review-what {
+    font-size: 16px;
+  }
+}

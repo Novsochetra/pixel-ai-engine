@@ -3,6 +3,7 @@ import os
 import webbrowser
 from dataclasses import replace
 from pathlib import Path
+from types import ModuleType
 
 from pixelize.app.access import is_local
 from pixelize.app.agents import read_report
@@ -12,6 +13,7 @@ from pixelize.app.handler import Handler
 from pixelize.app.listener import Listener
 from pixelize.app.relay import Relay
 from pixelize.app.shelf import Shelf
+from pixelize.guest import reviewer_part
 from pixelize.home import home
 from pixelize.report import PORT
 from pixelize.waiting import take_waiting
@@ -50,18 +52,41 @@ def serve(port: int, host: str = "127.0.0.1", password: str = "", folder: Path |
     return Listener((host, port), handler)
 
 
+def reviewer_page(password: str) -> ModuleType:
+    if password:
+        raise RuntimeError("reviews are off with a password: other people could spend your API credit")
+
+    try:
+        page = reviewer_part("page")
+    except ModuleNotFoundError:
+        raise RuntimeError("install the reviewer's package first: uv sync --extra reviewer") from None
+
+    if page is None:
+        raise RuntimeError("the reviewer's folder, src/pixelize/reviewer/, is not here")
+
+    return page
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="pixelize-app", description="Open the Pixelize editor in your browser.")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--host", default="127.0.0.1", help="where to listen; 0.0.0.0 lets other computers in")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    parser.add_argument("--reviewer", action="store_true",
+                        help="let Claude review art, paid by your API credit; reviewed pictures go to Anthropic")
     args = parser.parse_args()
 
     password = os.environ.get("PIXELIZE_PASSWORD", "")
     if not is_local(args.host) and not password:
         parser.error("set PIXELIZE_PASSWORD first: anyone who can reach this server could use it")
 
+    try:
+        reviewer = reviewer_page(password) if args.reviewer else None
+    except RuntimeError as error:
+        parser.error(str(error))
+
     server = serve(args.port, args.host, password, home(args.port))
+    server.RequestHandlerClass.reviewer = reviewer
     address = f"http://127.0.0.1:{args.port}"
     shared = "" if is_local(args.host) else f", and to other computers on port {args.port} with its password"
     print(f"Pixelize is open at {address}{shared} (Ctrl+C to stop).")

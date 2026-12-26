@@ -133,7 +133,8 @@ or Width > As it is: then no pixel and no colour changes.
 
 ### What is kept
 
-All of it stays on this computer, saved by itself:
+All of it stays on this computer, saved by itself (only a picture you have reviewed goes out, see
+"The reviewer"):
 
 | What | Where | For how long |
 |---|---|---|
@@ -158,6 +159,7 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | `draw` | pixels, lines, rectangles, fills, colour changes, stamps, moves, copies and flips, as one undo step |
 | `undo`, `redo` | one step back or forward |
 | `save` | a PNG; it never replaces a file unless told to |
+| `review` | marks what to fix; it works once the reviewer is on (see "The reviewer") |
 | `report` | shows art made outside the editor on the Agents page, or that the agent waits or is stuck |
 
 After each `draw`, `undo` and `redo` Claude gets the changed part before and after, and the whole
@@ -165,8 +167,41 @@ picture, so it can judge its work and fix it. With several windows open, it draw
 last. An editor on another port needs `--port` in `.mcp.json`.
 
 The MCP program talks to the editor's server, which passes each command to the window and its
-answer back. All of it stays on this computer, and other websites are refused. A server with a
+answer back. All but the pictures sent to the reviewer stays on this computer, and other websites are
+refused. A server with a
 password (`PIXELIZE_PASSWORD`, so Railway too) has these tools switched off.
+
+## The reviewer
+
+Claude looks at a picture beside art you already like, marks the places to fix and says how to fix
+each. It gives no score, and you have the last word. It is off until you turn it on, and your Claude
+API credit pays for it: about 10 cents a review.
+
+Sign in once, then start Pixelize with the reviewer:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+```bash
+uv run --extra reviewer pixelize-app --reviewer
+```
+
+- **You** press Review (the magnifier in the options bar, or the Review panel). It reviews the
+  selected part, or else the frame or picture that shows. Press a place in the panel to go to its
+  mark. The marks stay while you mend the art, until you press Clear marks, review again or reload.
+- **Agents** call `review` when they think their art is done, at most 3 times for one art.
+- **What it knows** is in `src/pixelize/reviewer/style/`: `style.md` holds the rules, and each PNG
+  there is art you like. Change the words, or put in and take out pictures; the next review uses them.
+- **What goes out:** the reviewed picture, what it is called and that folder go to Anthropic, which
+  keeps them up to 30 days. Nothing goes out without a review.
+- **Limits:** a picture past about 1800 pixels a side is reviewed a part at a time. A server with a
+  password never reviews. If Claude's safety check stops a review by mistake, another Claude model
+  does it.
+
+When the credit is used up, a review says so and the rest works as before. To turn it off, start
+Pixelize without `--reviewer`. To remove it for good, delete `src/pixelize/reviewer/`: nothing else
+needs it, and its tests are then skipped.
 
 ## The Agents page
 
@@ -248,6 +283,7 @@ The training part uses the same package for the sprite snap of Create and Rotate
 
 ```bash
 uv run pytest      # the pixelizer and the editor's server
+uv run --extra reviewer pytest  # the reviewer too, against a pretend Claude: no credit is spent
 npm test           # the editor's own code, on Node's test runner, with nothing to install
 ```
 

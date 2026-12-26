@@ -1,7 +1,7 @@
 import json
 import mimetypes
 from http.server import BaseHTTPRequestHandler
-from pathlib import Path
+from types import ModuleType
 from urllib.parse import urlsplit
 
 from pixelize.app.access import LOOPBACK, let_in
@@ -9,25 +9,20 @@ from pixelize.app.agents import art_picture, list_agents, take_report
 from pixelize.app.api import SIZE_LIMIT, Refused, options, pixelize_request
 from pixelize.app.board import Board
 from pixelize.app.claude import ANSWER_LIMIT, claude_request
+from pixelize.app.files import page_file
 from pixelize.app.relay import NoWindow, Relay
 
-STATIC = Path(__file__).parent / "static"
 CLAUDE = "/api/claude/"
 AGENTS = "/api/agents"
+REVIEWER = "/api/reviewer"
 NOT_FOUND = {"detail": "Not found."}
-
-
-def static_file(path: str) -> Path | None:
-    relative = "index.html" if path in ("", "/") else path.lstrip("/")
-    target = (STATIC / relative).resolve()
-
-    return target if target.is_relative_to(STATIC.resolve()) and target.is_file() else None
 
 
 class Handler(BaseHTTPRequestHandler):
     password = ""
     relay: Relay | None = None
     board: Board | None = None
+    reviewer: ModuleType | None = None
 
     def reply(self, status: int, body: bytes, kind: str) -> None:
         self.send_response(status)
@@ -64,12 +59,12 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if address.path == "/api/options":
-            return self.reply_json(200, options())
+            return self.reply_json(200, {**options(), "reviewer": self.reviewer is not None})
 
         if address.path.startswith(AGENTS):
             return self.reply_agents(address.path, address.query)
 
-        target = static_file(address.path)
+        target = page_file(address.path, self.reviewer)
         if target is None:
             return self.reply_json(404, NOT_FOUND)
 
@@ -102,11 +97,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == f"{AGENTS}/report":
             return self.board is not None
 
+        if path == REVIEWER:
+            return self.reviewer is not None
+
         return path == "/api/pixelize" or (self.relay is not None and path.startswith(CLAUDE))
 
     def answer_for(self, path: str, query: str, body: bytes) -> dict:
         if path.startswith(CLAUDE):
             return claude_request(self.relay, path.removeprefix(CLAUDE), query, body)
+
+        if path == REVIEWER:
+            return self.reviewer.review_request(query, body)
 
         return take_report(self.board, body) if path.startswith(AGENTS) else pixelize_request(query, body)
 

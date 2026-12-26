@@ -7,6 +7,7 @@ import { closeDoc, pixelizeAll, pixelizeDoc } from './documents.js';
 import { byId } from './dom.js';
 import { exportAll, exportDoc } from './exporting.js';
 import { oncePerFrame } from './frames.js';
+import { startGuest } from './guest.js';
 import { buildMenus } from './menus.js';
 import { drawNavigator } from './navigator.js';
 import { renderPalettePanel, replaceColourEverywhere, sharePalette } from './panels/palette-panel.js';
@@ -122,6 +123,11 @@ function render() {
   paint();
 }
 
+function takeOptions(options) {
+  update({ options });
+  startGuest(options, failed);
+}
+
 onChange(render);
 buildMenus(actions);
 listenToTheme();
@@ -133,7 +139,7 @@ listenToPointer();
 listenToKeys(actions);
 listenToSheet();
 new ResizeObserver(() => requestAnimationFrame(draw)).observe(byId('stage'));
-loadOptions().then((options) => update({ options }), (error) => failed(`The options did not load: ${error.message}`));
+loadOptions().then(takeOptions, (error) => failed(`The options did not load: ${error.message}`));
 render();
 
 // Claude and the agents find the pictures by their numbers, so the kept ones come back first.

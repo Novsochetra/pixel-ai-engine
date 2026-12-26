@@ -1,4 +1,4 @@
-async function answer(reply) {
+export async function answer(reply) {
   const body = await reply.json().catch(() => null);
   if (!reply.ok) {
     throw new Error(body?.detail ?? `The server answered ${reply.status}.`);

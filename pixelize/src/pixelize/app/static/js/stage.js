@@ -11,6 +11,9 @@ const canvas = document.getElementById('canvas');
 const context = canvas.getContext('2d');
 const ONION = 0.3;
 
+// Each draws over the picture: overlay(context, doc, rect).
+export const overlays = new Set();
+
 export const box = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 
 export function fittedView(doc) {
@@ -126,4 +129,7 @@ export function draw() {
 
   drawMarks(doc, rect);
   drawMarquee(context, doc, rect);
+  for (const overlay of overlays) {
+    overlay(context, doc, rect);
+  }
 }
