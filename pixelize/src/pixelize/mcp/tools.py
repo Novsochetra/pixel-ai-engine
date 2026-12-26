@@ -17,9 +17,15 @@ LARGEST_SCALE = 16
 AS_IT_IS = "same"
 
 
+def listed(picture: dict, agent: str) -> str:
+    showing = " The user sees this one now." if picture["showing"] else ""
+    own = " You opened this one." if agent and picture.get("openedBy") == agent else ""
+
+    return title(picture) + showing + own
+
+
 def list_pictures(editor: Editor, _: dict) -> Shown:
-    pictures = editor.ask({"do": "list"})["pictures"]
-    lines = [title(picture) + (" The user sees this one now." if picture["showing"] else "") for picture in pictures]
+    lines = [listed(picture, editor.agent) for picture in editor.ask({"do": "list"})["pictures"]]
 
     return "\n".join(lines) or "No picture is open. Open one with open_picture.", []
 
@@ -48,7 +54,7 @@ def open_picture(editor: Editor, given: dict) -> Shown:
         settings["background"] = "clear" if given["clear_background"] else "keep"
 
     url = "data:application/octet-stream;base64," + base64.b64encode(path.read_bytes()).decode()
-    answer = editor.ask({"do": "open", "name": path.name, "url": url, "settings": settings})
+    answer = editor.ask({"do": "open", "name": path.name, "url": url, "settings": settings, "agent": editor.agent})
     image = image_of(answer["png"])
 
     return f"{title(answer)} {palette_text(image)}", [close_up(image, whole_box(image), zoom_for(whole_box(image)))]
@@ -80,6 +86,21 @@ def redo(editor: Editor, given: dict) -> Shown:
     return changed(editor.ask({"do": "redo", "picture": given["picture"]}))
 
 
+# A window older than this program does not know the command. The file is written by then, so the save
+# still worked.
+def tell_saved(editor: Editor, answer: dict) -> None:
+    try:
+        editor.ask({"do": "saved", "picture": answer["picture"], "version": answer.get("version")})
+    except Problem:
+        pass
+
+
+def close_picture(editor: Editor, given: dict) -> Shown:
+    answer = editor.ask({"do": "close", "picture": given["picture"], "agent": editor.agent})
+
+    return f"Closed {answer['name']}.", []
+
+
 def save(editor: Editor, given: dict) -> Shown:
     path, scale = full_path(given["path"]), given.get("scale", 1)
     if scale not in range(1, LARGEST_SCALE + 1):
@@ -97,6 +118,7 @@ def save(editor: Editor, given: dict) -> Shown:
     answer = editor.ask({"do": "read", "picture": given["picture"]})
     image = image_of(answer["png"])
     image.resize((image.width * scale, image.height * scale), Image.NEAREST).save(path)
+    tell_saved(editor, answer)
     editor.report(answer["name"], "done")
 
     return f"Saved {path}, {image.width * scale}x{image.height * scale}.", []
@@ -118,4 +140,5 @@ def report(editor: Editor, given: dict) -> Shown:
 
 
 HANDLERS = {"list_pictures": list_pictures, "open_picture": open_picture, "look": look, "frames": frames, "draw": draw,
-            "undo": undo, "redo": redo, "save": save, "report": report}
+            "undo": undo, "redo": redo, "save": save, "close_picture": close_picture,
+            "report": report}

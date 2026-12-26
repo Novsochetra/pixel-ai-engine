@@ -41,6 +41,16 @@ describe('a kept picture', () => {
     assert.equal(docOf(recordOf('window', drawn), null).live, null);
   });
 
+  it('still knows which agent opened it, and whether its last change is saved', () => {
+    const openedAfter = (opened) => docOf(structuredClone(recordOf('window', picture({ opened }))), null).opened;
+
+    assert.deepEqual(openedAfter({ by: 'Raiders', saved: 7 }), { by: 'Raiders', saved: 0 });
+    assert.deepEqual(openedAfter({ by: 'Raiders', saved: 6 }), { by: 'Raiders', saved: null });
+    assert.equal(openedAfter(null), null);
+    assert.equal(docOf({ ...recordOf('window', picture()), opened: undefined }, null).opened, null);
+    assert.notEqual(signatureOf(picture({ opened: { by: 'Raiders', saved: 7 } })), signatureOf(picture({ opened: { by: 'Raiders', saved: 6 } })));
+  });
+
   it('is written again when it changes, but not for each frame that plays', () => {
     const doc = picture();
     const before = signatureOf(doc);

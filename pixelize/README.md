@@ -138,7 +138,7 @@ All of it stays on this computer, saved by itself (only a picture you have revie
 
 | What | Where | For how long |
 |---|---|---|
-| The open pictures, their frames and which one shows | this browser's storage, half a second after each change | until you close the picture; 30 days for a window nobody opens again |
+| The open pictures, their frames and which one shows | this browser's storage, half a second after each change | until you or the agent that opened it closes the picture; 30 days for a window nobody opens again |
 | The Agents page | `~/.pixelize/<port>/` (`PIXELIZE_HOME` for another folder) | 7 days |
 
 A reload brings a window's pictures back. So does a new window after the old one was closed. Undo
@@ -159,6 +159,7 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | `draw` | pixels, lines, rectangles, fills, colour changes, stamps, moves, copies and flips, as one undo step |
 | `undo`, `redo` | one step back or forward |
 | `save` | a PNG; it never replaces a file unless told to |
+| `close_picture` | closes a tab the agent opened itself, once its last change is saved; yours and other agents' stay open |
 | `review` | marks what to fix; it works once the reviewer is on (see "The reviewer") |
 | `report` | shows art made outside the editor on the Agents page, or that the agent waits or is stuck |
 

@@ -27,6 +27,8 @@ async function makeDoc(file) {
     tiled: false,
     // Whose art it shows as it is drawn, for a tab opened from the Agents page.
     live: null,
+    // The agent that opened it, with the version it last saved.
+    opened: null,
     layer: null,
     palette: null,
     version: 0,
@@ -116,5 +118,5 @@ export function closeDoc(id) {
   const index = state.docs.findIndex((doc) => doc.id === id);
   state.docs.splice(index, 1);
   const next = state.docs[Math.min(index, state.docs.length - 1)];
-  update({ activeId: next?.id ?? null });
+  update({ activeId: state.activeId === id ? (next?.id ?? null) : state.activeId });
 }

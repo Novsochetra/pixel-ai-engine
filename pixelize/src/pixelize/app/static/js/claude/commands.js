@@ -1,9 +1,10 @@
 import { pngUrl } from '../decode.js';
 import { remember, stepDoc, touched } from '../changes.js';
-import { openPicture } from '../documents.js';
+import { closeDoc, openPicture } from '../documents.js';
 import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
 import { changed, state } from '../store.js';
 import { showToast } from '../toast.js';
+import { checkCanClose, openedBy } from './closing.js';
 import { drawSteps } from './steps.js';
 
 const summary = (doc) => ({
@@ -11,7 +12,9 @@ const summary = (doc) => ({
   name: doc.name,
   width: doc.pixels.width,
   height: doc.pixels.height,
+  version: doc.version,
   showing: doc.id === state.activeId,
+  openedBy: doc.opened?.by ?? null,
 });
 
 const withPixels = (doc) => ({ ...summary(doc), png: pngUrl(doc.pixels) });
@@ -25,9 +28,10 @@ function docOf({ picture }) {
   return doc;
 }
 
-async function open({ name, url, settings }) {
+async function open({ name, url, settings, agent }) {
   const blob = await (await fetch(url)).blob();
   const doc = await openPicture(new File([blob], name, { type: blob.type }), { ...state.settings, ...settings });
+  doc.opened = openedBy(doc, agent);
   showToast(`Claude opened ${doc.name}`);
 
   return withPixels(doc);
@@ -80,6 +84,26 @@ function frames(command) {
   return { ...withPixels(doc), ...grid, strips };
 }
 
+// The version is the one that was read for the file, as the user may have drawn on it since.
+function saved(command) {
+  const doc = docOf(command);
+  if (doc.opened) {
+    doc.opened.saved = command.version;
+    changed();
+  }
+
+  return { picture: doc.id, name: doc.name };
+}
+
+function close(command) {
+  const doc = docOf(command);
+  checkCanClose(doc, command.agent);
+  closeDoc(doc.id);
+  showToast(`Claude closed ${doc.name}`);
+
+  return { picture: doc.id, name: doc.name };
+}
+
 const COMMANDS = {
   list: () => ({ pictures: state.docs.filter((doc) => doc.pixels).map(summary) }),
   open,
@@ -88,6 +112,8 @@ const COMMANDS = {
   frames,
   undo: step('undo'),
   redo: step('redo'),
+  saved,
+  close,
 };
 
 export async function runCommand(command) {

@@ -16,6 +16,7 @@ class Window:
         self.relay = relay
         self.picture = picture
         self.commands = []
+        self.unknown = set()
         relay.claim("window")
         threading.Thread(target=self.listen, daemon=True).start()
 
@@ -30,16 +31,28 @@ class Window:
         if command.get("picture", 1) != 1:
             return {"error": "No open picture has that number."}
 
+        if command["do"] in self.unknown:
+            return {"error": "This Pixelize window is older than the MCP. Reload it."}
+
+        if command["do"] == "list":
+            return {"pictures": [{**self.summary(), "showing": True, "openedBy": "Temple tiles"}]}
+
+        if command["do"] in ("close", "saved"):
+            return {"picture": 1, "name": "hero"}
+
         before = self.picture.copy()
         if command["do"] == "draw":
             self.picture.putpixel((3, 4), RED)
 
-        width, height = self.picture.size
         cells = {"columns": 2, "rows": 2, "strips": [{"row": 1, "frames": [[0, 16, 16, 16], [16, 16, 16, 16]]}]}
         sheet = cells if command["do"] == "frames" else {}
 
-        return {**sheet, "picture": 1, "name": "hero", "width": width, "height": height,
-                "png": png_url(self.picture), "before": png_url(before)}
+        return {**sheet, **self.summary(), "png": png_url(self.picture), "before": png_url(before)}
+
+    def summary(self) -> dict:
+        width, height = self.picture.size
+
+        return {"picture": 1, "name": "hero", "width": width, "height": height, "version": 7}
 
 
 def request(editor: Editor, method: str, params: dict) -> dict:
