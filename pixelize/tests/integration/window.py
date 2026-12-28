@@ -37,7 +37,7 @@ class Window:
         if command["do"] == "list":
             return {"pictures": [{**self.summary(), "showing": True, "openedBy": "Temple tiles"}]}
 
-        if command["do"] in ("close", "saved"):
+        if command["do"] in ("close", "saved", "reviewed"):
             return {"picture": 1, "name": "hero"}
 
         before = self.picture.copy()

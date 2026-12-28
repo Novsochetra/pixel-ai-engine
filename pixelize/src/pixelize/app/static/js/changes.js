@@ -1,10 +1,13 @@
+import { goBackTo, keepView, placeOf } from './player/sheet.js';
 import { selectionOf } from './select/selection.js';
 import { activeDoc, changed } from './store.js';
 
 // Every change to a picture's pixels: one step of undo before it, and what is drawn from them after.
 
 // Undo brings back the selection with the pixels, so a part moved by mistake can be moved again.
-export const remember = (doc) => doc.history.record(doc.pixels, selectionOf(doc));
+const shownIn = (doc) => ({ selection: selectionOf(doc), place: placeOf(doc) });
+
+export const remember = (doc) => doc.history.record(doc.pixels, shownIn(doc));
 
 // The pixels changed: what is drawn from them is made again when next needed.
 export function touched(doc) {
@@ -20,10 +23,16 @@ export function settle(doc, selection) {
   touched(doc);
 }
 
-function restore(doc, { selection, ...pixels }) {
+function restore(doc, { selection, place, ...pixels }) {
   const resized = pixels.width !== doc.pixels.width || pixels.height !== doc.pixels.height;
+  if (resized) {
+    keepView(doc, () => {
+      doc.pixels = pixels;
+      goBackTo(doc, place);
+    });
+  }
+
   doc.pixels = pixels;
-  doc.view = resized ? null : doc.view;
   settle(doc, selection && { ...selection, isNudged: false });
 }
 
@@ -43,7 +52,7 @@ export function takeBack(doc, version) {
 }
 
 export function stepDoc(doc, move) {
-  const step = doc?.pixels && doc.history[move](doc.pixels, selectionOf(doc));
+  const step = doc?.pixels && doc.history[move](doc.pixels, shownIn(doc));
   if (!step) {
     return false;
   }

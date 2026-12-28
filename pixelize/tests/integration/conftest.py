@@ -1,6 +1,7 @@
 import threading
 
 import pytest
+from claude_api import ClaudeApi
 from window import Window
 
 from pixelize.app.server import serve
@@ -43,3 +44,14 @@ def editor(server) -> Editor:
 @pytest.fixture
 def window(server, character) -> Window:
     return Window(server.RequestHandlerClass.relay, character.convert("RGBA"))
+
+
+@pytest.fixture
+def claude(monkeypatch, server):
+    page = pytest.importorskip("pixelize.reviewer.page")
+    api = ClaudeApi()
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", api.address)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "only-a-test")
+    server.RequestHandlerClass.reviewer = page
+    yield api
+    api.server.shutdown()

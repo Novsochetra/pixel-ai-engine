@@ -50,7 +50,7 @@
 
 .review-place__number {
   display: grid;
-  grid-row: 1 / 3;
+  grid-row: 1;
   place-items: center;
   block-size: 16px;
   font-size: 11px;
@@ -61,6 +61,12 @@
 
 .review-place__wrong {
   color: var(--text-strong);
+}
+
+.review-place__fix,
+.review-place__state,
+.review-pair {
+  grid-column: 2;
 }
 
 .review-place__fix {

@@ -1,6 +1,7 @@
 import { canPaste } from './select/actions.js';
 import { shownSelection } from './select/selection.js';
 import { activeDoc, state } from './store.js';
+import { beforeOf } from './work/before.js';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 const command = isMac ? '⌘' : 'Ctrl+';
@@ -9,6 +10,7 @@ const shift = isMac ? '⇧' : 'Shift+';
 const hasPicture = () => Boolean(activeDoc()?.pixels);
 const hasPart = () => Boolean(shownSelection());
 const hasFrames = () => Boolean(activeDoc()?.sheet);
+const hasBefore = () => hasPicture() && Boolean(beforeOf(activeDoc()));
 const many = () => state.docs.filter((doc) => doc.pixels).length > 1;
 
 // Every command once, with where it lives in the menus, its keys and when it can run.
@@ -47,6 +49,7 @@ export function menuGroups(actions) {
       ['Pixel art', '1', () => actions.mode('pixel'), hasPicture],
       ['Original', '2', () => actions.mode('original'), hasPicture],
       ['Split', '3', () => actions.mode('split'), hasPicture],
+      ['Before the agent, or after', 'C', actions.toggleBefore, hasBefore],
       null,
       ['Zoom in', '+', actions.zoomIn, hasPicture],
       ['Zoom out', '−', actions.zoomOut, hasPicture],
@@ -63,6 +66,8 @@ export function menuGroups(actions) {
       ['Previous frame', '←', actions.previousFrame, hasFrames],
       ['Next frame', '→', actions.nextFrame, hasFrames],
       ['Show the frame before', 'O', actions.toggleOnion, hasFrames],
+      null,
+      ['Add a frame', 'N', actions.addFrame, hasFrames],
       null,
       ['Move the drawing left', `${shift}←`, () => actions.nudgeFrame(-1, 0), hasFrames],
       ['Move the drawing right', `${shift}→`, () => actions.nudgeFrame(1, 0), hasFrames],

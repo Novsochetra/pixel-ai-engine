@@ -4,7 +4,14 @@ import { toPixel } from '../view.js';
 // A picture opened as frames has a `sheet`: its grid, the row it shows ('all' for every row) and the
 // frame in it. The pixels stay one sheet, so undo, export and Claude work on it as before.
 
-export function openSheet(doc, grid = guessGrid(inkOf(doc.pixels))) {
+export const foundGrid = (doc) => guessGrid(inkOf(doc.pixels));
+
+// A cut that was typed, or that grew by added frames, is used again: a guess could miss it.
+function lastGrid({ closed, pixels }) {
+  return closed && closed.width === pixels.width && closed.height === pixels.height ? closed.grid : null;
+}
+
+export function openSheet(doc, grid = lastGrid(doc) ?? foundGrid(doc)) {
   doc.sheet = { grid, row: 'all', index: 0, strips: null, version: null };
   const [first] = stripsIn(doc);
   doc.sheet.row = first.row;
@@ -13,6 +20,7 @@ export function openSheet(doc, grid = guessGrid(inkOf(doc.pixels))) {
 }
 
 export function closeSheet(doc) {
+  doc.closed = { grid: doc.sheet.grid, width: doc.pixels.width, height: doc.pixels.height };
   doc.sheet = null;
   doc.selection = null;
   doc.view = null;
@@ -67,6 +75,25 @@ export function showFrame(doc, index) {
 // The part of the picture on the canvas: one frame, or all of it. The view places this part.
 export function shownRect(doc) {
   return doc.sheet ? framesOf(doc)[frameIndex(doc)] : { x: 0, y: 0, width: doc.pixels.width, height: doc.pixels.height };
+}
+
+// A picture may change its size while its frames do not, and the zoom stays then.
+export function keepView(doc, change) {
+  const before = shownRect(doc);
+  change();
+  const after = shownRect(doc);
+  doc.view = before.width === after.width && before.height === after.height ? doc.view : null;
+}
+
+export const placeOf = ({ sheet }) => (sheet ? { grid: sheet.grid, row: sheet.row, index: sheet.index } : null);
+
+// For pixels of another size, which the cut that shows now does not fit.
+export function goBackTo(doc, place) {
+  if (doc.sheet && place) {
+    doc.sheet = { ...doc.sheet, ...place, strips: null, version: null };
+  } else if (doc.sheet) {
+    openSheet(doc);
+  }
 }
 
 export function pixelAt(doc, point) {

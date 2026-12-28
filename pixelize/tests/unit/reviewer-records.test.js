@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { state } from '../../src/pixelize/app/static/js/store.js';
 import { docOf, drawn, sheetOf } from './art.js';
 import { reviewerModule } from './reviewer-page.js';
 import { open } from './select-tools.js';
@@ -29,6 +28,15 @@ describe('the review of a picture', { skip: !records }, () => {
     doc.pixels = before;
     assert.equal(records.recordOf(doc).found, found);
   });
+
+  it('forgets what became of the last places when it is reviewed again', () => {
+    const doc = docOf(['rrrr']);
+    records.setRecord(doc, { found, chosen: 0, outcomes: { 1: 'fixed' }, fixed: { said: 's' } });
+    records.setFound(doc, { ...found });
+    const { chosen, outcomes, fixed } = records.recordOf(doc);
+
+    assert.deepEqual([chosen, outcomes, fixed], [null, {}, null]);
+  });
 });
 
 describe('what is reviewed', { skip: !spots }, () => {
@@ -45,27 +53,5 @@ describe('what is reviewed', { skip: !spots }, () => {
     doc.selection = { ...doc.selection, area: { x: 3, y: 0, width: 3, height: 2 }, part: drawn(['rrr', 'rrr']), version: doc.version };
 
     assert.deepEqual(spots.reviewedArea(doc), { x: 3, y: 0, width: 1, height: 2 });
-  });
-});
-
-describe('going to a place', { skip: !spots }, () => {
-  const box = { width: 100, height: 100 };
-
-  it('shows its frame, and leaves the tiles', () => {
-    const doc = open(sheetOf(['rrrrbbbb', 'rrrrbbbb'], 2));
-    doc.tiled = true;
-    state.playing = false;
-    spots.viewOfPlace(doc, { area: [5, 0, 6, 1] }, { view: doc.view, box });
-
-    assert.equal(doc.sheet.index, 1);
-    assert.equal(doc.tiled, false);
-  });
-
-  it('moves the view only when the mark is off the screen', () => {
-    const doc = open(docOf(['rrrr', 'rrrr'], { view: { zoom: 10, x: 0, y: 0 } }));
-    assert.equal(spots.viewOfPlace(doc, { area: [0, 0, 1, 1] }, { view: doc.view, box }), doc.view);
-
-    doc.view = { zoom: 10, x: -200, y: 0 };
-    assert.deepEqual(spots.viewOfPlace(doc, { area: [0, 0, 1, 1] }, { view: doc.view, box }), { zoom: 10, x: 40, y: 40 });
   });
 });

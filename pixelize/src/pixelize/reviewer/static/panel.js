@@ -1,9 +1,11 @@
 import { byId, el } from '/js/dom.js';
-import { box } from '/js/stage.js';
+import { rectOf } from '/js/select/part.js';
 import { activeDoc, changed } from '/js/store.js';
-import { moveView, viewGoal } from '/js/zoom-motion.js';
+import { goTo } from '/js/work/go-to.js';
+import { clock } from './clock.js';
+import { fixPart } from './fix-panel.js';
+import { placeRow } from './place-row.js';
 import { activeRecord, setRecord } from './records.js';
-import { viewOfPlace } from './spots.js';
 
 const INTRO = 'Claude looks at this picture beside art you like, and marks what to fix. It costs about 10 cents of your API credit and sends the picture to Anthropic.';
 
@@ -15,14 +17,14 @@ function choose(index) {
   const isChosen = chosen !== index;
   setRecord(doc, { chosen: isChosen ? index : null });
   if (isChosen) {
-    moveView(doc, viewOfPlace(doc, found.places[index], { view: viewGoal(doc), box: box() }));
+    goTo(doc, rectOf(found.places[index].area));
   }
 
   changed();
 }
 
 function clear() {
-  setRecord(activeDoc(), { found: null, chosen: null, error: '' });
+  setRecord(activeDoc(), { found: null, chosen: null, fixed: null, outcomes: {}, says: {}, error: '' });
   // The button just pressed turns off, which would drop the keyboard's place on the page.
   parts.start.focus();
   changed();
@@ -34,16 +36,10 @@ function nameIt() {
   }
 }
 
-const placeRow = (place, index, chosen) =>
-  el('li', {},
-    el('button', { class: 'review-place', type: 'button', 'aria-pressed': String(index === chosen), title: 'Show this place', onClick: () => choose(index) },
-      el('span', { class: 'review-place__number' }, String(index + 1)),
-      el('span', { class: 'review-place__wrong' }, place.wrong),
-      el('span', { class: 'review-place__fix' }, place.fix)));
-
-function resultOf({ found, chosen, error, isBusy }) {
+function resultOf(record) {
+  const { found, error, isBusy, since } = record;
   if (isBusy) {
-    return [el('p', { class: 'note' }, 'Claude looks at the picture. This takes a minute or two.')];
+    return [el('p', { class: 'review-now' }, el('span', {}, 'Claude looks at the picture'), clock(since)), el('p', { class: 'note' }, 'This takes a minute or two.')];
   }
 
   if (error) {
@@ -51,15 +47,16 @@ function resultOf({ found, chosen, error, isBusy }) {
   }
 
   if (!found) {
-    return [];
+    return fixPart(record);
   }
 
   const good = found.places.length === 0 && el('p', { class: 'note' }, 'Nothing to fix.');
 
   return [
-    good || el('ol', { class: 'review-places' }, ...found.places.map((place, index) => placeRow(place, index, chosen))),
+    ...fixPart(record),
+    good || el('ol', { class: 'review-places' }, ...found.places.map((_, index) => placeRow(activeDoc(), record, { index, onChoose: choose }))),
     el('p', { class: 'note' }, `Keep: ${found.keep}`),
-    el('p', { class: 'note' }, `Used about ${found.cents} cents. You have the last word.`),
+    el('p', { class: 'note' }, `Reviewed by ${found.by}, for about ${found.cents} cents. You have the last word.`),
   ];
 }
 
@@ -87,13 +84,13 @@ export function renderPanel() {
   const doc = activeDoc();
   const record = activeRecord();
   parts.start.disabled = !doc?.pixels;
-  parts.start.setAttribute('aria-disabled', String(record.isBusy));
-  parts.clear.disabled = !record.found && !record.error;
+  parts.start.setAttribute('aria-disabled', String(record.isBusy || Boolean(record.fixing)));
+  parts.clear.disabled = Boolean(record.fixing) || (!record.found && !record.error);
   if (parts.what.value !== record.what) {
     parts.what.value = record.what;
   }
 
-  const signature = JSON.stringify([doc?.id, record]);
+  const signature = JSON.stringify([doc?.id, doc?.version, Boolean(doc?.before), record]);
   if (shown === signature) {
     return;
   }

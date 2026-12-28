@@ -2,7 +2,7 @@ import { layerOf } from '../decode.js';
 import { byId, el, icon } from '../dom.js';
 import { activeDoc, changed, state, update } from '../store.js';
 import { drawnPart, inkOf } from './grid.js';
-import { frameIndex, framesOf, chooseRow, openSheet, showFrame, stripsIn } from './sheet.js';
+import { frameIndex, framesOf, chooseRow, foundGrid, openSheet, showFrame, stripsIn } from './sheet.js';
 import { pause } from './playback.js';
 
 const SPEEDS = [4, 6, 8, 10, 12, 15, 20, 24, 30];
@@ -112,7 +112,7 @@ function cut(grid) {
 }
 
 export function listenToTimeline(actions) {
-  const clicks = { frames: actions.toggleFrames, 'frame-previous': actions.previousFrame, 'frame-play': actions.togglePlay, 'frame-next': actions.nextFrame, 'frame-onion': actions.toggleOnion, 'frame-find': () => cut(), 'frame-close': actions.toggleFrames };
+  const clicks = { frames: actions.toggleFrames, 'frame-previous': actions.previousFrame, 'frame-play': actions.togglePlay, 'frame-next': actions.nextFrame, 'frame-onion': actions.toggleOnion, 'frame-add': actions.addFrame, 'frame-find': () => cut(foundGrid(activeDoc())), 'frame-close': actions.toggleFrames };
   for (const [id, action] of Object.entries(clicks)) {
     byId(id).addEventListener('click', action);
   }

@@ -2,6 +2,8 @@ import { pixelizeFile } from './api.js';
 import { bufferFromUrl } from './decode.js';
 import { remember, touched } from './changes.js';
 import { createHistory } from './history.js';
+import { isGrown } from './original.js';
+import { foundGrid, openSheet } from './player/sheet.js';
 import { state, update } from './store.js';
 
 // The width of art that is finished already: no pixel of it is changed.
@@ -22,6 +24,8 @@ async function makeDoc(file) {
     history: createHistory(),
     view: null,
     sheet: null,
+    // The cut it had when its frames were closed.
+    closed: null,
     selection: null,
     // Shown repeated, to see the seams of a tile.
     tiled: false,
@@ -29,6 +33,9 @@ async function makeDoc(file) {
     live: null,
     // The agent that opened it, with the version it last saved.
     opened: null,
+    // Where an agent works in it now, and how it was before that work.
+    spot: null,
+    before: null,
     layer: null,
     palette: null,
     version: 0,
@@ -69,7 +76,13 @@ export async function pixelizeDoc(doc, settings = state.settings) {
     }
 
     const resized = !doc.pixels || doc.pixels.width !== buffer.width || doc.pixels.height !== buffer.height;
+    // The file has none of the added frames, so their cut would go through its drawing.
+    const lostFrames = Boolean(doc.sheet) && isGrown(doc);
     doc.pixels = buffer;
+    if (lostFrames) {
+      openSheet(doc, foundGrid(doc));
+    }
+
     doc.info = { pixel, isAsItWas: settings.width === AS_IT_IS };
     doc.view = resized ? null : doc.view;
     touched(doc);

@@ -32,7 +32,7 @@ function linesOf({ width, height, ink }) {
   return { columns, rows };
 }
 
-const startOf = (length, count, i) => Math.round((i * length) / count);
+export const startOf = (length, count, i) => Math.round((i * length) / count);
 
 function drawnShare(lines, count) {
   const drawn = Array.from({ length: count }, (_, i) =>

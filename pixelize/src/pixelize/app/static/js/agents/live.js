@@ -2,6 +2,8 @@ import { touched } from '../changes.js';
 import { AS_IT_IS, openPicture, pixelsOf } from '../documents.js';
 import { changed, state, update } from '../store.js';
 import { showToast } from '../toast.js';
+import { dropBefore } from '../work/before.js';
+import { noteDraw } from '../work/spot.js';
 import { isLive, shownState, watchedArt } from './facts.js';
 import { addressOf } from './picture.js';
 
@@ -64,11 +66,18 @@ async function showNext(doc, art) {
 
   const isOther = doc.live.id !== art.id;
   const isResized = doc.pixels.width !== pixels.width || doc.pixels.height !== pixels.height;
+  const before = doc.pixels;
   Object.assign(doc, { name: art.name, file, original, pixels });
   Object.assign(doc.live, { id: art.id, drawn: art.drawn, version: doc.version + 1 });
   doc.sheet = isOther ? null : doc.sheet;
+  doc.closed = isOther ? null : doc.closed;
   doc.view = isOther || isResized ? null : doc.view;
   touched(doc);
+  if (isOther) {
+    dropBefore(doc);
+  } else {
+    noteDraw(doc, before, doc.live.agent);
+  }
 }
 
 // One picture at a time, so an older one can never land on a newer.

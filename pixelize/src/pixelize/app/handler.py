@@ -97,7 +97,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == f"{AGENTS}/report":
             return self.board is not None
 
-        if path == REVIEWER:
+        if path.startswith(REVIEWER):
             return self.reviewer is not None
 
         return path == "/api/pixelize" or (self.relay is not None and path.startswith(CLAUDE))
@@ -106,8 +106,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(CLAUDE):
             return claude_request(self.relay, path.removeprefix(CLAUDE), query, body)
 
-        if path == REVIEWER:
-            return self.reviewer.review_request(query, body)
+        if path.startswith(REVIEWER):
+            return self.reviewer.reviewer_request(path.removeprefix(REVIEWER), query, body)
 
         return take_report(self.board, body) if path.startswith(AGENTS) else pixelize_request(query, body)
 

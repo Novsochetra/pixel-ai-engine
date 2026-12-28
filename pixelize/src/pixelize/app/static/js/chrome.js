@@ -14,11 +14,19 @@ import { viewGoal } from './zoom-motion.js';
 
 const TOOL_NAMES = { pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill', picker: 'Pick a colour', hand: 'Move the view', select: 'Select' };
 
+function titleOfTab({ name, live, spot }) {
+  if (live) {
+    return `${name}, live from ${live.agent}`;
+  }
+
+  return spot ? `${name}: ${spot.who} works on it` : name;
+}
+
 function tab(doc) {
-  const title = doc.live ? `${doc.name}, live from ${doc.live.agent}` : doc.name;
+  const title = titleOfTab(doc);
 
   return el('div', { class: 'tab', 'aria-current': String(doc.id === state.activeId) },
-    doc.live && el('span', { class: 'agent-state', 'data-state': doc.live.state, 'aria-hidden': 'true' }),
+    (doc.live || doc.spot) && el('span', { class: 'agent-state', 'data-state': doc.live?.state ?? 'working', 'aria-hidden': 'true' }),
     el('button', { class: 'tab__name', type: 'button', title, 'aria-label': title, onClick: () => update({ activeId: doc.id }) }, doc.name),
     el('button', { class: 'tab__close', type: 'button', 'aria-label': `Close ${doc.name}`, title: `Close ${doc.name}`, onClick: () => closeDoc(doc.id) }, '×'));
 }
@@ -28,7 +36,7 @@ let shownTabs = '';
 // Built again only when a tab changes: frames that play draw the page many times a second, and a tab
 // replaced between press and release would lose the click.
 export function renderTabs() {
-  const signature = JSON.stringify([state.activeId, state.docs.map(({ id, name, live }) => [id, name, live?.agent, live?.state])]);
+  const signature = JSON.stringify([state.activeId, state.docs.map((doc) => [doc.id, titleOfTab(doc), doc.live?.state, Boolean(doc.spot)])]);
   if (shownTabs === signature) {
     return;
   }
@@ -62,7 +70,7 @@ function titleOf(doc) {
 export function renderBars() {
   const doc = activeDoc();
   const ready = Boolean(doc?.pixels);
-  pressed('[data-mode]', 'mode', state.mode);
+  pressed('[data-mode]', 'mode', state.against === 'original' || state.mode === 'pixel' ? state.mode : '');
   pressed('[data-tool]', 'tool', state.tool);
   byId('tool-name').textContent = TOOL_NAMES[state.tool];
   byId('stage').dataset.tool = state.tool;

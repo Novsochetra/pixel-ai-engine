@@ -65,7 +65,7 @@ function frameKey(event, actions) {
     return nudges[key] && (() => actions.nudgeFrame(...nudges[key]));
   }
 
-  return { p: actions.togglePlay, o: actions.toggleOnion, arrowleft: actions.previousFrame, arrowright: actions.nextFrame }[key];
+  return { p: actions.togglePlay, o: actions.toggleOnion, n: !event.repeat && actions.addFrame, arrowleft: actions.previousFrame, arrowright: actions.nextFrame }[key];
 }
 
 // An open menu has its own keys: Esc closes it, and the art under it must not move.
@@ -95,7 +95,7 @@ function plain(event, actions) {
     return () => actions.mode(MODES[key]);
   }
 
-  return { '+': actions.zoomIn, '=': actions.zoomIn, '-': actions.zoomOut, 0: actions.fit, x: actions.swapColours, d: actions.resetColours, f: actions.toggleFrames, t: actions.toggleTiles }[key];
+  return { '+': actions.zoomIn, '=': actions.zoomIn, '-': actions.zoomOut, 0: actions.fit, c: actions.toggleBefore, x: actions.swapColours, d: actions.resetColours, f: actions.toggleFrames, t: actions.toggleTiles }[key];
 }
 
 // Single letters choose tools as in other pixel editors; ⌘ or Ctrl with a letter runs a command.

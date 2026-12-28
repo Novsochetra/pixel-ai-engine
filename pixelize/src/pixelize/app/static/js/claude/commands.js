@@ -2,8 +2,10 @@ import { pngUrl } from '../decode.js';
 import { remember, stepDoc, touched } from '../changes.js';
 import { closeDoc, openPicture } from '../documents.js';
 import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
+import { rectOf } from '../select/part.js';
 import { changed, state } from '../store.js';
 import { showToast } from '../toast.js';
+import { endSpot, nameOf, noteDraw, showSpot } from '../work/spot.js';
 import { checkCanClose, openedBy } from './closing.js';
 import { drawSteps } from './steps.js';
 
@@ -19,7 +21,7 @@ const summary = (doc) => ({
 
 const withPixels = (doc) => ({ ...summary(doc), png: pngUrl(doc.pixels) });
 
-function docOf({ picture }) {
+export function docOf({ picture }) {
   const doc = state.docs.find(({ id, pixels }) => id === picture && pixels);
   if (!doc) {
     throw new Error(`No open picture has the number ${picture}. List the pictures to see their numbers.`);
@@ -37,6 +39,16 @@ async function open({ name, url, settings, agent }) {
   return withPixels(doc);
 }
 
+// An older MCP says neither who looks nor where.
+function read(command) {
+  const doc = docOf(command);
+  if (command.does) {
+    showSpot(doc, { who: nameOf(command.agent), does: command.does, area: command.area ? rectOf(command.area) : null });
+  }
+
+  return withPixels(doc);
+}
+
 function draw(command) {
   const doc = docOf(command);
   const before = doc.pixels;
@@ -45,7 +57,8 @@ function draw(command) {
     remember(doc);
     doc.pixels = drawn;
     touched(doc);
-    showToast(`Claude changed ${doc.name}`);
+    noteDraw(doc, before, command.agent);
+    showToast(`${nameOf(command.agent)} changed ${doc.name}`);
   }
 
   return { ...withPixels(doc), before: pngUrl(before) };
@@ -58,7 +71,8 @@ const step = (move) => (command) => {
     throw new Error(`There is nothing to ${move}.`);
   }
 
-  showToast(`Claude pressed ${move} on ${doc.name}`);
+  noteDraw(doc, before, command.agent);
+  showToast(`${nameOf(command.agent)} pressed ${move} on ${doc.name}`);
 
   return { ...withPixels(doc), before: pngUrl(before) };
 };
@@ -89,8 +103,14 @@ function saved(command) {
   const doc = docOf(command);
   if (doc.opened) {
     doc.opened.saved = command.version;
-    changed();
   }
+
+  if (doc.before) {
+    doc.before.isOver = true;
+  }
+
+  endSpot(doc);
+  changed();
 
   return { picture: doc.id, name: doc.name };
 }
@@ -104,10 +124,11 @@ function close(command) {
   return { picture: doc.id, name: doc.name };
 }
 
-const COMMANDS = {
+// The reviewer, which can be left out, adds its own.
+export const COMMANDS = {
   list: () => ({ pictures: state.docs.filter((doc) => doc.pixels).map(summary) }),
   open,
-  read: (command) => withPixels(docOf(command)),
+  read,
   draw,
   frames,
   undo: step('undo'),

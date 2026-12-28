@@ -71,10 +71,10 @@ def about(sent: Sent, what: str) -> str:
     return f"This last picture is the one to review.{name} {size}"
 
 
-def system() -> str:
+def system(task: str = SYSTEM) -> str:
     page = STYLE / "style.md"
     try:
-        return SYSTEM + page.read_text(encoding="utf-8")
+        return task + page.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         raise Refused(f"The reviewer cannot read its style page, {page}.") from None
 

@@ -52,8 +52,8 @@ describe('history', () => {
   it('keeps the area of a huge moved part, but not its pixels', () => {
     const history = createHistory();
     const part = { data: new Uint8ClampedArray(5_000_000) };
-    history.record(picture(1), { frame: 'frame', area: 'area', part, under: part });
-    history.record(picture(1), { frame: 'frame', area: 'area', part: picture(2), under: picture(3) });
+    history.record(picture(1), { selection: { frame: 'frame', area: 'area', part, under: part } });
+    history.record(picture(1), { selection: { frame: 'frame', area: 'area', part: picture(2), under: picture(3) } });
 
     assert.notEqual(history.undo(picture(1)).selection.part, undefined);
     assert.deepEqual(history.undo(picture(1)).selection, { frame: 'frame', area: 'area' });

@@ -1,6 +1,7 @@
 import { listenToAgents, switchAgents } from './agents/page.js';
 import { loadOptions } from './api.js';
-import { CLEAR, rgbOf } from './colour.js';
+import { listenToButtons } from './buttons.js';
+import { CLEAR } from './colour.js';
 import { listenToClaude } from './claude/link.js';
 import { redo, undo } from './changes.js';
 import { closeDoc, pixelizeAll, pixelizeDoc } from './documents.js';
@@ -15,7 +16,7 @@ import { renderPixelizePanel } from './panels/pixelize-panel.js';
 import { renderBars, renderStatus, renderTabs } from './chrome.js';
 import { paletteOf } from './pixels.js';
 import { chooseFiles, listenToOpening } from './opening.js';
-import { goFrame, nudgeFrame, toggleFrames, togglePlay } from './player/playback.js';
+import { addFrameAfter, goFrame, nudgeFrame, toggleFrames, togglePlay } from './player/playback.js';
 import { listenToTimeline, renderTimeline } from './player/timeline.js';
 import { keepWork } from './keep/keep.js';
 import { listenToPointer } from './pointer.js';
@@ -28,9 +29,10 @@ import { activeDoc, onChange, state, update } from './store.js';
 import { listenToTheme, switchTheme } from './theme.js';
 import { showToast } from './toast.js';
 import { toggleTiles } from './toggle-tiles.js';
+import { startWorkBar } from './work/bar.js';
+import { showOriginal, toggleBefore } from './work/compare.js';
 import { moveView, stepZoom, zoomAt } from './zoom-motion.js';
 
-const SCALES = [1, 2, 3, 4, 6, 8, 12, 16];
 const failed = (message) => showToast(message, 'error');
 
 function zoomBy(direction) {
@@ -49,12 +51,14 @@ const actions = {
   export: () => activeDoc()?.pixels && exportDoc(activeDoc(), state.exportScale),
   exportAll: () => exportAll(state.docs, state.exportScale),
   tool: (tool) => update({ tool }),
-  mode: (mode) => update({ mode }),
+  mode: showOriginal,
+  toggleBefore,
   toggleGrid: () => update({ grid: !state.grid }),
   toggleFrames,
   toggleTiles,
   togglePlay,
   nudgeFrame,
+  addFrame: addFrameAfter,
   previousFrame: () => goFrame(-1),
   nextFrame: () => goFrame(1),
   toggleOnion: () => update({ onion: !state.onion }),
@@ -69,22 +73,6 @@ const actions = {
   zoomOut: () => zoomBy('out'),
   fit: () => activeDoc()?.view && moveView(activeDoc(), fittedView(activeDoc())),
 };
-
-function listenToButtons() {
-  const clicks = { 'open-big': actions.open, grid: actions.toggleGrid, tiles: actions.toggleTiles, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, 'colour-swap': actions.swapColours, export: actions.export, undo, redo };
-  for (const [id, action] of Object.entries(clicks)) {
-    byId(id).addEventListener('click', action);
-  }
-
-  document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => actions.mode(button.dataset.mode)));
-  document.querySelectorAll('[data-tool]').forEach((button) => button.addEventListener('click', () => actions.tool(button.dataset.tool)));
-  byId('colour').addEventListener('input', (event) => update({ colour: rgbOf(event.target.value) }));
-  byId('colour-second').addEventListener('input', (event) => update({ second: rgbOf(event.target.value) }));
-  const scale = byId('export-scale');
-  scale.append(...SCALES.map((value) => new Option(`${value}×`, String(value))));
-  scale.value = String(state.exportScale);
-  scale.addEventListener('change', () => update({ exportScale: Number(scale.value) }));
-}
 
 // The panels are built again only when what they show changes, so a menu keeps its focus while the
 // pointer moves over the canvas.
@@ -131,7 +119,8 @@ function takeOptions(options) {
 onChange(render);
 buildMenus(actions);
 listenToTheme();
-listenToButtons();
+listenToButtons(actions);
+startWorkBar();
 listenToSelectBar();
 listenToTimeline(actions);
 listenToOpening(failed);

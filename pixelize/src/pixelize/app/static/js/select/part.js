@@ -6,6 +6,9 @@ const wordsOf = ({ data, width, height }) => new Uint32Array(data.buffer, data.b
 
 export const wholeOf = ({ width, height }) => ({ x: 0, y: 0, width, height });
 
+// Claude names an area by its corners, both ends included.
+export const rectOf = ([left, top, right, bottom]) => ({ x: left, y: top, width: right - left + 1, height: bottom - top + 1 });
+
 export const isSameArea = (one, other) =>
   one.x === other.x && one.y === other.y && one.width === other.width && one.height === other.height;
 

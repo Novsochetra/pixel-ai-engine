@@ -3,23 +3,13 @@ import io
 import json
 
 import pytest
-from claude_api import GOOD, USAGE, ClaudeApi, failure, message
+from claude_api import GOOD, failure, message
 from PIL import Image
 from web import fetch, picture_png
 from window import call, text_of
 
 pytest.importorskip("anthropic")
-page = pytest.importorskip("pixelize.reviewer.page")
-
-
-@pytest.fixture
-def claude(monkeypatch, server):
-    api = ClaudeApi()
-    monkeypatch.setenv("ANTHROPIC_BASE_URL", api.address)
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "only-a-test")
-    server.RequestHandlerClass.reviewer = page
-    yield api
-    api.server.shutdown()
+pytest.importorskip("pixelize.reviewer.page")
 
 
 def review(editor, what: str = "a%20red%20wall") -> tuple[int, dict]:
@@ -35,15 +25,14 @@ def test_a_review_names_places_in_the_pixels_of_the_art(claude, editor):
     # 512 pixels of art go out 2 times bigger.
     assert answer["places"][0]["area"] == [50, 100, 99, 149]
     assert answer["cents"] == 6.4
+    assert answer["by"] == "Opus 5.6, high effort"
 
 
 def test_claude_gets_the_liked_art_first_and_then_the_picture(claude, editor):
     review(editor)
-    headers, body = claude.asked[0]
+    body = claude.asked[0][1]
     content = body["messages"][0]["content"]
 
-    assert body["model"] == "claude-opus-5-6" and body["fallbacks"] == "default"
-    assert "server-side-fallback-2026-07-01" in headers["anthropic-beta"]
     assert "Matte and old, never plastic" in body["system"]
     assert [block["type"] for block in content] == ["image", "image", "image", "text", "image", "text"]
     assert content[3]["cache_control"] == {"type": "ephemeral"} and "a red wall" in content[5]["text"]
@@ -56,7 +45,7 @@ def test_claude_gets_the_liked_art_first_and_then_the_picture(claude, editor):
     ((402, failure("billing_error", "Payment required.")), "used up"),
     ((401, failure("authentication_error", "invalid x-api-key")), "did not accept the sign-in"),
     ((400, failure("invalid_request_error", "Odd request.")), "Odd request."),
-    ((200, message({}, "refusal")), "whole answer"),
+    ((200, message({}, "refusal")), "safety check"),
     ((200, message({}, "max_tokens")), "whole answer"),
     ((200, message({})), "whole answer"),
     ((200, message({"keep": "x", "places": [{"wrong": "no box"}]})), "whole answer"),
@@ -71,13 +60,6 @@ def test_a_review_that_fails_says_why(claude, editor, answer, told):
 
     assert status == 400 and told in found["detail"]
     assert len(claude.asked) == 1
-
-
-def test_a_try_that_was_stopped_is_counted_in_the_cost(claude, editor):
-    tried = {**USAGE, "type": "message"}
-    claude.reply = {**message(GOOD), "usage": {**USAGE, "iterations": [tried, {**tried, "output_tokens": 0}]}}
-
-    assert review(editor)[1]["cents"] == 8.8
 
 
 def test_a_lost_style_page_is_named(claude, editor, monkeypatch, tmp_path):
@@ -103,6 +85,21 @@ def test_an_agent_gets_the_places_with_a_marked_picture(claude, editor, window):
     # The part goes out 16 times bigger and starts at 8,8.
     assert "1. [14, 20, 20, 23] The edge is soft. Fix: Draw one dark pixel." in text_of(result)
     assert len(result["content"]) == 2
+
+
+def test_the_user_sees_the_places_an_agent_gets(claude, editor, window):
+    call(editor, "review", picture=1, area=[8, 8, 23, 23], what="hero", agent="Temple tiles")
+    read, reviewed = window.commands
+    where = {"agent": "Temple tiles", "area": [8, 8, 23, 23]}
+    assert {**where, "do": "read", "does": "has this reviewed"}.items() <= read.items()
+    assert {**where, "do": "reviewed", "cents": 6.4}.items() <= reviewed.items()
+    assert reviewed["places"][0]["area"] == [14, 20, 20, 23]
+
+
+def test_a_review_works_with_a_window_that_cannot_show_it(claude, editor, window):
+    window.unknown = {"reviewed"}
+
+    assert "1 to fix" in text_of(call(editor, "review", picture=1, what="hero"))
 
 
 def test_another_site_cannot_spend_the_credit(claude, editor):

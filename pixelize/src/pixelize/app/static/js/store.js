@@ -13,6 +13,8 @@ export const state = {
   // The right button's colour; clear, so it erases until another is chosen.
   second: [0, 0, 0, 0],
   mode: 'pixel',
+  // What Split and Original show beside the pixel art: 'original', or 'before' an agent's work.
+  against: 'original',
   grid: true,
   split: 0.5,
   settings: { palette: 'none', colours: 64, width: 'auto', background: 'keep' },

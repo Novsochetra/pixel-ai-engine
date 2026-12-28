@@ -34,3 +34,12 @@ def test_an_agent_reports_art_made_elsewhere_and_what_it_waits_for(server, edito
     assert "The state is one of" in text_of(call(editor, "report", art="Boss", state="asleep", agent="Me"))
     assert "shows this when it starts" in text_of(
         call(Editor("http://127.0.0.1:9", "Me"), "report", art="Boss", state="done"))
+
+
+def test_the_window_hears_who_looks_and_draws_and_where(editor, window):
+    call(editor, "look", picture=1, area=[1, 2, 3, 4], agent="Temple tiles")
+    call(editor, "draw", picture=1, steps=[{"do": "pixels"}], agent="Temple tiles")
+    look, draw = window.commands
+
+    assert {"agent": "Temple tiles", "does": "looks here", "area": [1, 2, 3, 4]}.items() <= look.items()
+    assert {"do": "draw", "agent": "Temple tiles"}.items() <= draw.items()

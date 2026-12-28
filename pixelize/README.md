@@ -121,6 +121,7 @@ wrong. The bar under the canvas has, from the left:
 |---|---|
 | Previous, Play, Next | ← , P and →. A press on the canvas stops the frames too |
 | Show the frame before | O: the last frame shows faintly behind this one, so a jump is seen |
+| Add a frame | N: puts a copy of this frame right after it, to draw the next pose on. One picture becomes a sheet this way |
 | Row, speed | the movement to play, and how many frames a second |
 | Columns × rows | how the sheet is cut; the button beside them finds the frames again |
 
@@ -172,6 +173,13 @@ answer back. All but the pictures sent to the reviewer stays on this computer, a
 refused. A server with a
 password (`PIXELIZE_PASSWORD`, so Railway too) has these tools switched off.
 
+## Before and after an agent's work
+
+When an agent draws on a picture, a mark with its name shows where it looks and what it drew last. A
+bar over the canvas counts the pixels that changed and has Before, Both and After (C changes between
+the two). Both has a line you can drag. Press the words in the bar to go to the place. Before is the
+picture as it was when the agent began, or when it was last reviewed. It is not kept through a reload.
+
 ## The reviewer
 
 Claude looks at a picture beside art you already like, marks the places to fix and says how to fix
@@ -191,14 +199,27 @@ uv run --extra reviewer pixelize-app --reviewer
 - **You** press Review (the magnifier in the options bar, or the Review panel). It reviews the
   selected part, or else the frame or picture that shows. Press a place in the panel to go to its
   mark. The marks stay while you mend the art, until you press Clear marks, review again or reload.
+- **Fix it** is above the places in the panel. Claude mends the place you chose, or all of them, and
+  you see each change as it draws. It gets only the part that was reviewed, so the other frames stay as
+  they are. Stop ends it; Undo takes the whole fix back in one step. It never starts by itself, and
+  stops at about 100 cents. One small place costs about 5 cents, a long list 50 or more.
+- **While Claude fixes**, a mark on the canvas shows the place it works on, and the view goes there. The
+  panel says what it does, in its own words, with a clock, and gives each place its state. A place that
+  changed shows small before and after pictures.
+- **Many at once:** up to 4 places of one picture are fixed at the same time, each by a Claude of its own;
+  places that touch go to the same one, so no two draw on the same pixels. Each picture has its own fix,
+  so start one, go to the next tab and start that one too. All pictures together have 8 at work, and the
+  rest waits. A tab with a blinking mark has an agent at work.
 - **Agents** call `review` when they think their art is done, at most 3 times for one art.
 - **What it knows** is in `src/pixelize/reviewer/style/`: `style.md` holds the rules, and each PNG
   there is art you like. Change the words, or put in and take out pictures; the next review uses them.
-- **What goes out:** the reviewed picture, what it is called and that folder go to Anthropic, which
-  keeps them up to 30 days. Nothing goes out without a review.
+- **Which model:** always Claude Opus 5.6 with high effort (`src/pixelize/reviewer/claude.py`); the panel
+  names it after each review. No other model steps in: if its safety check stops a review by mistake,
+  the panel says so.
+- **What goes out:** the reviewed or mended picture, what it is called and that folder go to Anthropic, which
+  keeps them up to 30 days. Nothing goes out unless a review or a fix is asked for.
 - **Limits:** a picture past about 1800 pixels a side is reviewed a part at a time. A server with a
-  password never reviews. If Claude's safety check stops a review by mistake, another Claude model
-  does it.
+  password never reviews.
 
 When the credit is used up, a review says so and the rest works as before. To turn it off, start
 Pixelize without `--reviewer`. To remove it for good, delete `src/pixelize/reviewer/`: nothing else

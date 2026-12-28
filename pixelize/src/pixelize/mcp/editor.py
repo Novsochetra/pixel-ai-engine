@@ -52,6 +52,13 @@ class Editor:
 
         return answer
 
+    # Only shows the user something, so a window older than this program can do without it.
+    def tell(self, command: dict) -> None:
+        try:
+            self.ask(command)
+        except Problem:
+            pass
+
     # Only a refused call is sent again: one that broke off may already have drawn.
     def send(self, request: urllib.request.Request) -> dict:
         until = time.monotonic() + self.restart_wait

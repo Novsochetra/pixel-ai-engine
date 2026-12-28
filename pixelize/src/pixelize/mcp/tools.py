@@ -75,24 +75,22 @@ def changed(answer: dict) -> Shown:
 
 
 def draw(editor: Editor, given: dict) -> Shown:
-    return changed(editor.ask({"do": "draw", "picture": given["picture"], "steps": given["steps"]}))
+    command = {"do": "draw", "picture": given["picture"], "steps": given["steps"], "agent": editor.agent}
+
+    return changed(editor.ask(command))
 
 
 def undo(editor: Editor, given: dict) -> Shown:
-    return changed(editor.ask({"do": "undo", "picture": given["picture"]}))
+    return changed(editor.ask({"do": "undo", "picture": given["picture"], "agent": editor.agent}))
 
 
 def redo(editor: Editor, given: dict) -> Shown:
-    return changed(editor.ask({"do": "redo", "picture": given["picture"]}))
+    return changed(editor.ask({"do": "redo", "picture": given["picture"], "agent": editor.agent}))
 
 
-# A window older than this program does not know the command. The file is written by then, so the save
-# still worked.
+# The file is written by then, so the save worked even when the window does not know the command.
 def tell_saved(editor: Editor, answer: dict) -> None:
-    try:
-        editor.ask({"do": "saved", "picture": answer["picture"], "version": answer.get("version")})
-    except Problem:
-        pass
+    editor.tell({"do": "saved", "picture": answer["picture"], "version": answer.get("version")})
 
 
 def close_picture(editor: Editor, given: dict) -> Shown:

@@ -31,7 +31,8 @@ def seams(part: Image.Image) -> Shown:
 
 
 def look(editor: Editor, given: dict) -> Shown:
-    answer = editor.ask({"do": "read", "picture": given["picture"]})
+    answer = editor.ask({"do": "read", "picture": given["picture"], "agent": editor.agent, "does": "looks here",
+                         "area": given.get("area")})
     image = image_of(answer["png"])
     box = area_in(image, given.get("area"))
     part = image.crop(box)

@@ -34,18 +34,6 @@ export const movedPlaces = (places, { x, y }) =>
     return { ...place, area: [left + x, top + y, right + x, bottom + y] };
   });
 
-// The view stays when the mark is on the screen already; else the mark comes to the middle.
-export function viewOn([left, top, right, bottom], { shown, view, box }) {
-  const { zoom } = view;
-  const x = (left - shown.x) * zoom;
-  const y = (top - shown.y) * zoom;
-  const width = (right + 1 - left) * zoom;
-  const height = (bottom + 1 - top) * zoom;
-  const isSeen = view.x + x >= 0 && view.y + y >= 0 && view.x + x + width <= box.width && view.y + y + height <= box.height;
-
-  return isSeen ? view : { zoom, x: Math.round((box.width - width) / 2 - x), y: Math.round((box.height - height) / 2 - y) };
-}
-
 function drawMark(context, mark, { colour, ink, isChosen }) {
   const { x, y, width, height } = mark;
   context.lineWidth = isChosen ? 5 : 4;

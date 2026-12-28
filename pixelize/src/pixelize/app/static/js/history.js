@@ -18,16 +18,16 @@ const lightOf = (selection) => (partBytes(selection) > MOST_PART ? { frame: sele
 
 const tooMuch = (steps) => steps.length > LIMIT || steps.reduce((sum, step) => sum + sizeOf(step), 0) > MOST_BYTES;
 
-// A step is the pixels, with the selection made on them.
-const stepOf = (pixels, selection) => ({ ...copyBuffer(pixels), selection: lightOf(selection) });
+// A step is the pixels, with the selection made on them and the place in their frames.
+const stepOf = (pixels, { selection = null, place = null } = {}) => ({ ...copyBuffer(pixels), selection: lightOf(selection), place });
 
 export function createHistory() {
   const past = [];
   const future = [];
 
   return {
-    record(before, selection = null) {
-      past.push(stepOf(before, selection));
+    record(before, shown) {
+      past.push(stepOf(before, shown));
       while (past.length > 1 && tooMuch(past)) {
         past.shift();
       }
@@ -35,22 +35,22 @@ export function createHistory() {
       future.length = 0;
     },
 
-    undo(current, selection = null) {
+    undo(current, shown) {
       if (!past.length) {
         return null;
       }
 
-      future.push(stepOf(current, selection));
+      future.push(stepOf(current, shown));
 
       return past.pop();
     },
 
-    redo(current, selection = null) {
+    redo(current, shown) {
       if (!future.length) {
         return null;
       }
 
-      past.push(stepOf(current, selection));
+      past.push(stepOf(current, shown));
 
       return future.pop();
     },

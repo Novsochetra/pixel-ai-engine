@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/menus.css" />
     <link rel="stylesheet" href="css/bars.css" />
     <link rel="stylesheet" href="css/select.css" />
+    <link rel="stylesheet" href="css/work.css" />
     <link rel="stylesheet" href="css/dock.css" />
     <link rel="stylesheet" href="css/colours.css" />
     <link rel="stylesheet" href="css/status.css" />
@@ -50,7 +51,8 @@
       <symbol id="i-previous" viewBox="0 0 16 16"><path d="M4 3.5v9M12 3.5L6.5 8l5.5 4.5z" /></symbol>
       <symbol id="i-next" viewBox="0 0 16 16"><path d="M12 3.5v9M4 3.5L9.5 8 4 12.5z" /></symbol>
       <symbol id="i-onion" viewBox="0 0 16 16"><path d="M6 6h7.5v7.5H6z" /><path stroke-dasharray="1.6 1.6" d="M2.5 10V2.5H10" /></symbol>
-      <symbol id="i-find" viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3M8 5v6M5 8h6" /></symbol>
+      <symbol id="i-find" viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3M7.3 5a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM9 9l2.2 2.2" /></symbol>
+      <symbol id="i-add-frame" viewBox="0 0 16 16"><path d="M8.5 13.5h-6v-11h11v6M12 10.5v5M9.5 13h5" /></symbol>
       <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
       <symbol id="i-select" viewBox="0 0 16 16"><path stroke-dasharray="2.4 1.9" d="M2.5 2.5h11v11h-11z" /></symbol>
       <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" /></symbol>
@@ -165,6 +167,7 @@
           <button class="icon-button" id="frame-next" type="button" aria-label="Next frame" title="Next frame (→)"><svg class="icon"><use href="#i-next" /></svg></button>
           <output class="timeline__number" id="frame-number"></output>
           <button class="icon-button" id="frame-onion" type="button" aria-pressed="false" aria-label="Show the frame before" title="Show the frame before, faintly (O)"><svg class="icon"><use href="#i-onion" /></svg></button>
+          <button class="icon-button" id="frame-add" type="button" aria-label="Add a frame" title="Add a frame: a copy of this one, right after it (N)"><svg class="icon"><use href="#i-add-frame" /></svg></button>
           <select id="frame-row" aria-label="Row" title="The row to play"></select>
           <select id="frame-speed" aria-label="Speed" title="Frames a second"></select>
           <span class="optionsbar__spacer"></span>

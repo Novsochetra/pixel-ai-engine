@@ -15,6 +15,13 @@ def message(answer: dict, stop_reason: str = "end_turn") -> dict:
             "stop_reason": stop_reason, "stop_sequence": None, "usage": USAGE}
 
 
+def tool_call(name: str, **given) -> dict:
+    call = {"type": "tool_use", "id": f"toolu_{name}", "name": name, "input": given}
+
+    return {**message({}), "content": [{"type": "thinking", "thinking": "", "signature": "x"}, call],
+            "stop_reason": "tool_use"}
+
+
 def failure(kind: str, text: str) -> dict:
     return {"type": "error", "error": {"type": kind, "message": text}}
 

@@ -47,12 +47,16 @@ def in_picture(place: dict, box: Box) -> dict:
 
 
 def review(editor: Editor, given: dict) -> Shown:
-    answer = editor.ask({"do": "read", "picture": given["picture"]})
+    answer = editor.ask({"do": "read", "picture": given["picture"], "agent": editor.agent, "does": "has this reviewed",
+                         "area": given.get("area")})
     image = image_of(answer["png"])
     box = area_in(image, given.get("area"))
     found = send(editor, image.crop(box), given["what"])
 
     places = [in_picture(place, box) for place in found["places"]]
+    editor.tell({"do": "reviewed", "picture": given["picture"], "agent": editor.agent, "places": places,
+                 "area": [box[0], box[1], box[2] - 1, box[3] - 1],
+                 **{name: found[name] for name in ("keep", "cents", "by")}})
     lines = [line(number, place) for number, place in enumerate(places, 1)]
     count = f"{len(places)} to fix" if places else "nothing to fix"
     editor.report(answer["name"], "working", None, f"Reviewed: {count}")

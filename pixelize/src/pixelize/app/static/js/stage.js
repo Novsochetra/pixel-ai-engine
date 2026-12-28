@@ -6,6 +6,7 @@ import { drawMarquee } from './select/marquee.js';
 import { activeDoc, state } from './store.js';
 import { REPEATS, showsTiles, tileRects } from './tiles.js';
 import { centred, fitZoom } from './view.js';
+import { otherUnder } from './work/compare.js';
 
 const canvas = document.getElementById('canvas');
 const context = canvas.getContext('2d');
@@ -29,10 +30,8 @@ export function fitView(doc) {
   doc.view = fittedView(doc);
 }
 
-// `scale` is how much bigger than the pixel art its source is, as the original often is.
-function drawPart(source, part, rect, scale = { x: 1, y: 1 }) {
-  context.drawImage(source, part.x * scale.x, part.y * scale.y, part.width * scale.x, part.height * scale.y,
-    rect.x, rect.y, rect.width, rect.height);
+function drawPart(source, part, rect) {
+  context.drawImage(source, part.x, part.y, part.width, part.height, rect.x, rect.y, rect.width, rect.height);
 }
 
 // The frame before shows faintly behind a resting one, so a foot that slides or a jump is seen.
@@ -55,20 +54,19 @@ function drawArt(doc, rect) {
 
 function drawPicture(doc, rect) {
   drawArt(doc, rect);
-  if (state.mode === 'pixel') {
+  const other = state.mode === 'pixel' ? null : otherUnder(doc, rect);
+  if (!other) {
     return;
   }
 
-  const shown = shownRect(doc);
-
-  // The original is smoothed down to the same frame, so both line up pixel for pixel.
   const width = state.mode === 'split' ? rect.width * state.split : rect.width;
   context.save();
   context.beginPath();
   context.rect(rect.x, rect.y, width, rect.height);
   context.clip();
-  context.imageSmoothingEnabled = true;
-  drawPart(doc.original, shown, rect, { x: doc.original.width / doc.pixels.width, y: doc.original.height / doc.pixels.height });
+  drawChecker(context, rect);
+  context.imageSmoothingEnabled = other.isSmooth;
+  drawPart(other.source, other.part, other.rect);
   context.restore();
 }
 

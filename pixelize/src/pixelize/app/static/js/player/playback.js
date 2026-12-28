@@ -1,6 +1,8 @@
 import { remember, touched } from '../changes.js';
 import { moveArea } from '../pixels.js';
 import { activeDoc, changed, state, update } from '../store.js';
+import { showToast } from '../toast.js';
+import { addFrame } from './add-frame.js';
 import { closeSheet, openSheet, shownRect, stepFrame } from './sheet.js';
 
 let timer = 0;
@@ -64,6 +66,18 @@ export function toggleFrames() {
   }
 
   changed();
+}
+
+export function addFrameAfter() {
+  const doc = activeDoc();
+  if (!doc?.sheet) {
+    return;
+  }
+
+  pause();
+  if (!addFrame(doc)) {
+    showToast('The sheet is as wide as it can be', 'error');
+  }
 }
 
 // Moves what is drawn in the frame, not the frame: this is how a jump between two frames is mended.

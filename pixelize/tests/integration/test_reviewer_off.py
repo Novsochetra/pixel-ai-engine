@@ -38,7 +38,7 @@ def test_turning_it_on_says_what_is_missing(monkeypatch, password, missing, told
     if missing:
         monkeypatch.setitem(sys.modules, missing, None)
 
-    for name in ("page", "ask"):
+    for name in ("page", "ask", "answer", "claude", "fixing"):
         monkeypatch.delitem(sys.modules, f"pixelize.reviewer.{name}", raising=False)
 
     if missing == "anthropic":
