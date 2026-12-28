@@ -1,0 +1,43 @@
+@media (width < 768px) {
+  body {
+    grid-template: auto minmax(0, 1fr) minmax(0, 42%) / minmax(0, 1fr);
+    grid-template-areas: "bar" "stage" "panel";
+  }
+
+  .bar__name,
+  #theme {
+    display: none;
+  }
+
+  .bar__space {
+    display: none;
+  }
+
+  .bar {
+    padding: 6px 8px;
+  }
+
+  .bar select {
+    flex: 1;
+  }
+
+  .panel {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .tools {
+    inset: auto 8px 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 44px;
+  }
+
+  .segmented button {
+    min-inline-size: 44px;
+    block-size: 44px;
+  }
+}

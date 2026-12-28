@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Scene checker</title>
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem('scene-checker-theme') ??
+        (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    </script>
+    <link rel="stylesheet" href="/shared/css/fonts.css" />
+    <link rel="stylesheet" href="/shared/css/themes.css" />
+    <link rel="stylesheet" href="css/page.css" />
+    <link rel="stylesheet" href="css/controls.css" />
+    <link rel="stylesheet" href="css/stage.css" />
+    <link rel="stylesheet" href="css/list.css" />
+    <link rel="stylesheet" href="css/narrow.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <h1 class="bar__name">Scene checker</h1>
+      <select id="scans" aria-label="Scan"></select>
+      <select id="zones" aria-label="Zone"></select>
+      <span class="bar__space"></span>
+      <button id="theme" class="button" type="button" title="Light or dark">Theme</button>
+      <button id="circle" class="button button--main" type="button" aria-pressed="false" title="Key C">Circle a spot</button>
+    </header>
+
+    <main id="stage" class="stage" tabindex="-1" aria-label="The scene">
+      <div id="world" class="world"></div>
+      <div id="marks" class="marks"></div>
+      <div id="drawn" class="drawn" hidden></div>
+      <p id="hint" class="hint" hidden>Drag round the spot. Esc stops.</p>
+      <form id="note" class="note" hidden>
+        <label for="words">What is wrong here?</label>
+        <input id="words" type="text" maxlength="200" autocomplete="off" placeholder="The root touches nothing" />
+        <div class="note__buttons">
+          <button id="cancel" class="button" type="button">Cancel</button>
+          <button class="button button--main" type="submit">Save</button>
+        </div>
+      </form>
+      <div class="tools">
+        <div id="kinds" class="segmented" role="group" aria-label="What to show"></div>
+        <div class="segmented" role="group" aria-label="Zoom">
+          <button id="smaller" type="button" aria-label="Smaller" title="Key −">−</button>
+          <output id="zoom">1×</output>
+          <button id="larger" type="button" aria-label="Larger" title="Key +">+</button>
+          <button id="fit" type="button" title="Key 0">Whole zone</button>
+        </div>
+      </div>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </main>
+
+    <aside class="panel" aria-label="Marks">
+      <div class="panel__head">
+        <h2 id="count" class="panel__count"></h2>
+        <div id="shown" class="segmented" role="group" aria-label="Which marks">
+          <button type="button" data-shown="open" aria-pressed="true">Open</button>
+          <button type="button" data-shown="done" aria-pressed="false">Done</button>
+        </div>
+      </div>
+      <ol id="list" class="list"></ol>
+      <details id="unchecked" class="unchecked"></details>
+    </aside>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

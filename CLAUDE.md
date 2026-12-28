@@ -1,7 +1,8 @@
 # Project rules
 
 A local pixel art engine: `dataset/` (data), `training/` (models), `pixelize/` (any picture to real
-pixel art), `server/` (FastAPI), `ui/` (React dashboard). See `README.md` and `docs/dashboard-plan.md`.
+pixel art), `scene-checker/` (the weird spots in a game's scene), `server/` (FastAPI), `ui/` (React
+dashboard). See `README.md` and `docs/dashboard-plan.md`.
 
 You and every subagent follow the four rule files below with care. Hand each subagent this file.
 
@@ -12,8 +13,8 @@ You and every subagent follow the four rule files below with care. Hand each sub
 | `npm run dev` | `ui/` | the server on http://127.0.0.1:8780 and Vite on http://localhost:5180, both reloading |
 | `npm run check` | `ui/` | ESLint, Stylelint, Prettier, types, every test and the build; run it before done |
 | `uv run ruff check` | `server/` | the Python lint |
-| `uv run pytest` | `server/`, `dataset/`, `training/`, `pixelize/` | the Python tests |
-| `npm test` | `pixelize/` | the Pixelize editor's JavaScript tests (Node's own runner, nothing to install) |
+| `uv run pytest` | `server/`, `dataset/`, `training/`, `pixelize/`, `scene-checker/` | the Python tests |
+| `npm test` | `pixelize/`, `scene-checker/` | the JavaScript tests of their pages (Node's own runner, nothing to install) |
 
 ## Coding
 
@@ -39,13 +40,15 @@ You and every subagent follow the four rule files below with care. Hand each sub
 
 - `ui/` tests live in `ui/test/unit/`, `ui/test/integration/` and `ui/test/regression/` (Vitest).
 - `server/` tests live in `server/tests/unit/`, `server/tests/integration/` and
-  `server/tests/regression/` (pytest); `pixelize/` tests the same way under `pixelize/tests/`.
+  `server/tests/regression/` (pytest); `pixelize/` and `scene-checker/` test the same way
+  under their own `tests/`.
 
 ## Versions
 
 @docs/versioning.md
 
 - Each part has its own version: `ui/package.json`, `server/pyproject.toml`,
-  `dataset/pyproject.toml`, `training/pyproject.toml`, `pixelize/pyproject.toml`.
+  `dataset/pyproject.toml`, `training/pyproject.toml`, `pixelize/pyproject.toml`,
+  `scene-checker/pyproject.toml`.
 - Raise it in the part users see change. A new screen, tool or API route is minor; fixes and polish
   are patch; breaking saved data (`dataset/data/`) or an API the UI calls is major.

@@ -1,0 +1,9 @@
+{
+  "name": "scene-checker-page",
+  "private": true,
+  "type": "module",
+  "description": "The scene checker's page; its tests run on Node's own test runner, with nothing to install",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js"
+  }
+}

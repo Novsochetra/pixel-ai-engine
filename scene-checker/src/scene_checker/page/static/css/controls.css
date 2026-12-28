@@ -1,0 +1,83 @@
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.button {
+  block-size: var(--control);
+  padding: 0 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: none;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--hover);
+}
+
+.button--main {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+}
+
+.button--main:hover {
+  background: var(--text);
+}
+
+.button--main[aria-pressed="true"] {
+  color: #000;
+  background: var(--mark);
+  border-color: var(--mark);
+}
+
+select {
+  min-inline-size: 0;
+  max-inline-size: 260px;
+  block-size: var(--control);
+  padding: 0 8px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+}
+
+.segmented button {
+  min-inline-size: 30px;
+  block-size: 30px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.segmented button:hover {
+  background: var(--hover);
+}
+
+.segmented button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--text-strong);
+}
+
+.segmented output {
+  min-inline-size: 40px;
+  text-align: center;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 1px;
+}
