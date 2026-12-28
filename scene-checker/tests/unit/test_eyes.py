@@ -1,9 +1,12 @@
+import pytest
 from scenes import SIZE, shot, stone
 
 from scene_checker.book.fitting import examples_for, good_fit, known_pages
 from scene_checker.book.store import Page, add_page
 from scene_checker.boxes import Box, shared_area
 from scene_checker.eyes.looks import close_ups, places, screens
+from scene_checker.eyes.package import looks_at, tasks_for
+from scene_checker.reading import BadScan
 
 GREEN = [(40, 90 + shade * 10, 40) for shade in range(12)]
 
@@ -32,6 +35,26 @@ def test_two_shots_of_one_place_are_looked_at_once(scan_of):
 
     assert len(close_ups(twice, "0")) == len(close_ups(once, "0"))
     assert len(screens(twice, "0")) == 1
+
+
+def test_no_strip_between_two_shots_is_left_out(scan_of):
+    shots = [shot(f"{x}.png", stone(), x=x) for x in (0, 320, 448, 470, 700)]
+    boxes = [look.box for look in close_ups(scan_of(*shots), "0")]
+    seen = [any(shared_area(Box(x, y, 1, 1), box) for box in boxes)
+            for x in range(0, 700 + SIZE[0], 5) for y in range(0, SIZE[1], 5)]
+
+    assert sum(seen) / len(seen) > 0.99
+
+
+def test_no_agent_is_left_with_one_picture(scan_of):
+    looks = close_ups(scan_of(*(shot(f"{at}.png", stone(), x=at * SIZE[0]) for at in range(4))), "0")[:13]
+
+    assert [len(part) for _, part in tasks_for(looks, 12)] == [6, 7, 6, 7]
+
+
+def test_a_zone_that_is_not_there_is_told(scan_of):
+    with pytest.raises(BadScan, match="no zone 7; the zones are 0"):
+        looks_at(scan_of(), ["0", "7"])
 
 
 def test_the_good_picture_has_like_colours_and_the_same_material_wins():

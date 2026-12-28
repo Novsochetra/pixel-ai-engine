@@ -17,6 +17,7 @@ cd scene-checker && uv sync
 uv run scene-checker check <scan>                   # look by code, and write marks.json
 uv run scene-checker check <scan> --zone 2          # one zone again; the marks of the others stay
 uv run scene-checker eyes <scan> <new folder>       # close-ups and tasks for fresh agents
+uv run scene-checker eyes <scan> <new folder> --zone 0 --zone 1    # of these zones only
 uv run scene-checker answers <scan> <that folder>   # put what they saw into marks.json
 uv run scene-checker page <scan> [<scan> ...]       # look at it all on http://127.0.0.1:8796
 uv run scene-checker state <scan> <mark id> fine    # answer a mark: open, fixed or fine
@@ -75,7 +76,7 @@ you get one.
 ## The eyes
 
 Code cannot see that a thing is odd. `eyes` makes a folder for agents that did not make the art:
-close-ups at 3x with rulers, a good picture of a like material beside each, and a few bad examples
+close-ups at 3x or more with rulers, a good picture of a like material under each, and a few bad examples
 from the book. Give each `task-*.md` to its own fresh agent (a Claude Code subagent; Sonnet is good
 enough), with only this:
 
@@ -84,6 +85,15 @@ enough), with only this:
 There are two kinds of task. `places` asks what holds a thing up and where the edges meet. `stuff`
 asks what a thing is made of. One agent that was asked both forgot the second. Then run `answers`:
 it drops what makes no sense and says so, and makes one mark of two for the same spot.
+
+One copied thing in many places (`repeat` or `plastic`, with like colours, in one zone) is one mark,
+and its words say where the others are. Call it fine, and the others are fine too.
+
+An agent reads about 59,000 tokens of its own before the first picture; 12 pictures add only about
+30,000. So few agents with many pictures cost least: make one package for all the zones you want
+(`--zone 0 --zone 1`), not one for each. Six zones of one mission need 13 agents, about 1.3 million
+tokens; with 12 pictures each and a package for each zone it was 28 agents and 2.8 million. An agent type with only the tools to read and to write
+should start with less; we have not measured it.
 
 ## The book
 
@@ -136,6 +146,14 @@ On three real missions code makes 9, 5 and 15 marks, in about 2.5 seconds each. 
 flooded them. We looked at its wrong marks and changed the rules for `gap`, `mess`, `walk-line`,
 `apart`, `loose` and `plastic`, so these three missions are no blind test. Nearly all `plastic` marks
 there are still wrong (stone edges, water). In one zone the eyes made 7 marks, about 5 of them fair.
+
+The first blind test, on a fourth mission (91 pictures): code made 12 marks, and none was a fault a
+player sees. Four of them were piers with their feet in water, and that is repaired. In one zone four
+agents made 16 marks, about 12 of them fair; that is 11 marks now that one copied thing is one mark.
+
+In that zone two agents, each alone with 25 pictures, both found the three holes that the small batches
+had found. Neither found a loose rope and a dark block on a waterfall, which the small batches had
+marked "not sure". For the most finds, use `--per-agent 12`.
 
 What these numbers do not prove:
 

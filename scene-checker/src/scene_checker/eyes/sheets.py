@@ -64,6 +64,19 @@ def side_by_side(pictures: list[tuple[str, Image.Image]]) -> Image.Image:
     return canvas
 
 
+# Side by side would be wider than an agent's tool shows without making it smaller.
+def one_over_another(pictures: list[tuple[str, Image.Image]]) -> Image.Image:
+    parts = [side_by_side([one]) for one in pictures]
+    height = sum(part.height for part in parts) + GAP * (len(parts) - 1)
+    canvas = Image.new("RGB", (max(part.width for part in parts), height), PAPER)
+    top = 0
+    for part in parts:
+        canvas.paste(part, (0, top))
+        top += part.height + GAP
+
+    return canvas
+
+
 def look_sheet(look: Look, good: Fit | None) -> Image.Image:
     scene = with_rulers(cut(look.shot, look.box), look.box, look.zoom)
     if good is None:
@@ -72,8 +85,8 @@ def look_sheet(look: Look, good: Fit | None) -> Image.Image:
     shown = picture("good", good.page).crop((good.box.x, good.box.y, good.box.right, good.box.bottom))
     zoom = max(1, min(look.box.width * look.zoom // shown.width, look.box.height * look.zoom // shown.height))
 
-    return side_by_side([("THE SCENE. LOOK HERE.", scene),
-                         ("A GOOD PICTURE, only to compare. Do not mark it.", enlarged(shown, zoom))])
+    return one_over_another([("THE SCENE. LOOK HERE.", scene),
+                             ("A GOOD PICTURE, only to compare. Do not mark it.", enlarged(shown, zoom))])
 
 
 def example_sheet(page: Page) -> Image.Image:

@@ -7,6 +7,7 @@ from scene_checker.marks import Mark, Report, marks_file, merged, named, read_re
 from scene_checker.memory import absorb, with_memory
 from scene_checker.quiet import quiet
 from scene_checker.reading import BadScan, read_scan
+from scene_checker.same_thing import one_for_each
 from scene_checker.scan import Scan
 
 EYES = "eyes"
@@ -26,7 +27,7 @@ def settled(scan: Scan, marks: Iterable[Mark]) -> list[Mark]:
 
     found = [mark for of_space in spaces.values() for mark in merged(of_space)]
 
-    return quiet(named(with_memory(scan, named(found))))
+    return quiet(one_for_each(scan, named(with_memory(scan, named(found)))))
 
 
 # The reasons, each with the names of the zones it holds for when it does not hold for all.

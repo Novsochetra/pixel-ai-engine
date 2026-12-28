@@ -1,4 +1,4 @@
-from scene_checker.boxes import shared_area
+from scene_checker.boxes import Box, shared_area
 from scene_checker.checks.reason import CannotCheck, PartlyChecked
 from scene_checker.checks.support import REACH, blocks, line_boxes, others, over, spans_share, under
 from scene_checker.marks import Mark, mark_on
@@ -14,10 +14,19 @@ WORDS = {
 }
 
 
+# The legs of a pier go down to a bed under the water, which no solid block shows.
+def is_foot_in_water(scan: Scan, thing: Thing) -> bool:
+    foot = Box(thing.box.x, thing.box.bottom - 1, thing.box.width, 1)
+
+    return spans_share(foot, scan.water or []) >= ENOUGH_FOOT
+
+
 def is_held(scan: Scan, thing: Thing) -> bool:
     solid, near = blocks(scan), others(scan, thing)
     if thing.stands == "ground":
-        return spans_share(under(thing.box), [*solid, *line_boxes(scan), *near]) >= ENOUGH_FOOT
+        stands_on = [*solid, *line_boxes(scan), *near]
+
+        return spans_share(under(thing.box), stands_on) >= ENOUGH_FOOT or is_foot_in_water(scan, thing)
 
     if thing.stands == "hangs":
         return spans_share(over(thing.box), [*solid, *near]) > 0

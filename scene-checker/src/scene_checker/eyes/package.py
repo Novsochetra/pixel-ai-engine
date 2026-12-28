@@ -23,16 +23,23 @@ EXAMPLES = 4
 
 @dataclass(frozen=True)
 class Wanted:
-    zone: str | None = None
+    zones: list[str] = field(default_factory=list)
     # The book must not show an agent the very place it looks at, when one tests the checker.
     left_out: list[str] = field(default_factory=list)
-    per_agent: int = 12
+    # An agent reads about 59,000 tokens of its own before the first picture, and 12 pictures are
+    # 30,000 more. Few agents with many pictures cost least.
+    per_agent: int = 24
 
 
-def looks_at(scan: Scan, zone: str | None) -> list[Look]:
-    zones = [known.id for known in scan.zones if zone in (None, known.id)]
+def looks_at(scan: Scan, wanted: list[str]) -> list[Look]:
+    zones = [known.id for known in scan.zones]
+    unknown = [zone for zone in wanted if zone not in zones]
+    if unknown:
+        raise BadScan(f"there is no zone {', '.join(unknown)}; the zones are {', '.join(zones)}")
 
-    return [look for one in zones for look in [*screens(scan, one), *close_ups(scan, one)]]
+    chosen = [zone for zone in zones if zone in wanted or not wanted]
+
+    return [look for one in chosen for look in [*screens(scan, one), *close_ups(scan, one)]]
 
 
 def at_drawn_size(look: Look) -> Image.Image:
@@ -66,14 +73,20 @@ def write_task(folder: Path, name: str, looks: list[Look], left_out: list[str]) 
     return task
 
 
+# Even parts: a last agent with one picture costs as much as the others.
+def even_parts(looks: list[Look], most: int) -> list[list[Look]]:
+    count = -(-len(looks) // max(1, most))
+    ends = [round(at * len(looks) / count) for at in range(count + 1)] if count else []
+
+    return [looks[start:end] for start, end in zip(ends, ends[1:], strict=False)]
+
+
 # One agent asked for everything looks for holes and forgets the plastic, so each kind has its own.
 def tasks_for(looks: list[Look], per_agent: int) -> list[tuple[str, list[Look]]]:
-    size = max(1, per_agent)
     tasks = []
     for look_for in TEACHES:
         wanted = [look for look in looks if look_for == "places" or "-screen-" not in look.name]
-        tasks += [(f"{start // size + 1}-{look_for}", wanted[start:start + size])
-                  for start in range(0, len(wanted), size)]
+        tasks += [(f"{at}-{look_for}", part) for at, part in enumerate(even_parts(wanted, per_agent), 1)]
 
     return tasks
 
@@ -83,7 +96,7 @@ def write_package(scan_folder: Path, folder: Path, wanted: Wanted) -> list[Path]
         raise BadScan(f"{folder} is not empty; old answers in it would count again")
 
     scan = read_scan(scan_folder)
-    looks = looks_at(scan, wanted.zone)
+    looks = looks_at(scan, wanted.zones)
     if not looks:
         raise BadScan("there is no full or plain picture to look at")
 

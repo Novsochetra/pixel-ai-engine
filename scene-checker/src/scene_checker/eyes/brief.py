@@ -13,7 +13,7 @@ FAULTS = {
     "odd": "anything else that looks wrong",
 }
 
-PLACES = """In a close-up, the left part is the scene. The right part, if there is one, is a good picture of a like
+PLACES = """In a close-up, the upper part is the scene. The lower part, if there is one, is a good picture of a like
 material: ask how the scene is different from it. In each close-up go through these, one after the other:
 
 1. Follow each edge where two materials meet: wall and ceiling, wall and floor, stone and earth, land and water.
@@ -26,7 +26,7 @@ In a picture with `screen` in its name, ask only this: can one see the hero, the
 in one second? If not, mark the screen as `mess`."""
 
 STUFF = """Another agent looks for holes and lost things. You look only at what things are made of. In a close-up, the
-left part is the scene. The right part, if there is one, is a good picture of a like material.
+upper part is the scene. The lower part, if there is one, is a good picture of a like material.
 In each close-up, name to yourself each material: stone, brick, wood, earth, leaves, cloth. Then ask of each one:
 
 1. Would you believe that it is this material, if you saw only this part? Or is it plastic, rubber or a pipe?
@@ -51,7 +51,8 @@ TASK = """# Find what looks wrong
 You look at close-ups of a scene from a 2D pixel-art game. You did not make this art, and you do not know who did.
 Agents miss faults because they look at the whole and trust it. So look at one close-up at a time, slowly.
 
-Open only the files named here. Do not search for other files; do not run any program.
+Open only the files named here. Do not search for other files. Run no program, except one to see that your own
+answer is whole JSON. Open up to six pictures in one step: it saves much time. Still judge each one alone.
 
 ## 1. Learn from these examples first
 

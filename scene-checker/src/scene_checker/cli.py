@@ -20,8 +20,8 @@ from scene_checker.reading import BadScan
 def add_eyes(commands) -> None:
     eyes = scan_folder(commands.add_parser("eyes", help="make close-ups and tasks for fresh agents"), run_eyes)
     eyes.add_argument("out", type=Path, help="a new folder for the package")
-    eyes.add_argument("--zone", help="only this zone")
-    eyes.add_argument("--per-agent", type=int, default=12, help="pictures for one agent (12)")
+    eyes.add_argument("--zone", action="append", help="only this zone; give it again for one more")
+    eyes.add_argument("--per-agent", type=int, default=24, help="the most pictures for one agent (24)")
     eyes.add_argument("--leave-out", action="append", default=[], metavar="GAME/SCENE",
                       help="show nothing of this place from the book; to test the checker")
 

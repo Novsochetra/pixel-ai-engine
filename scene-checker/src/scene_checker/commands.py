@@ -27,7 +27,7 @@ def run_check(args: argparse.Namespace) -> None:
 
 
 def run_eyes(args: argparse.Namespace) -> None:
-    tasks = write_package(args.scan, args.out, Wanted(args.zone, args.leave_out, args.per_agent))
+    tasks = write_package(args.scan, args.out, Wanted(args.zone or [], args.leave_out, args.per_agent))
     print("Give each file to a fresh agent that did not make the art:")
     print("\n".join(str(task) for task in tasks))
 
