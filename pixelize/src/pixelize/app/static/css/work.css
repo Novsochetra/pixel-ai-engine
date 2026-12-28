@@ -40,6 +40,10 @@
   flex: none;
 }
 
+.stage[data-tool][data-grip="split"]:not([data-panning="true"]) canvas {
+  cursor: ew-resize;
+}
+
 @media (hover: hover) {
   .work-bar__text:hover:not(:disabled) {
     text-decoration: underline;

@@ -31,9 +31,12 @@ function startStroke(event, doc, pixel) {
 }
 
 function gestureAt(event, doc, point) {
-  // A finger is wider than the line, so it grabs the line from further away.
-  if (nearSplit(doc, point, event.pointerType === 'touch' ? 22 : 8)) {
+  if (nearSplit(doc, point, event)) {
     return { kind: 'split' };
+  }
+
+  if (state.tool === 'hand') {
+    return { kind: 'pan', last: point };
   }
 
   if (!onPixelArt(doc, point)) {

@@ -3,6 +3,7 @@ import { cancelGesture, endGesture, moveGesture, startGesture } from './gestures
 import { pause } from './player/playback.js';
 import { pixelAt, within } from './player/sheet.js';
 import { shownSelection } from './select/selection.js';
+import { nearSplit } from './split.js';
 import { activeDoc, changed, state, update } from './store.js';
 import { listenToWheel, touchDown, touchMove, touchUp } from './zoom-gestures.js';
 import { settlePinch, settleView } from './zoom-motion.js';
@@ -34,13 +35,19 @@ function onDown(event) {
     return;
   }
 
-  const isPan = event.button === 1 || state.tool === 'hand' || spaceHeld;
+  const isPan = event.button === 1 || spaceHeld;
   gesture ??= startGesture(event, doc, { point, isPan });
   stage.dataset.panning = String(gesture?.kind === 'pan');
 }
 
-// The pointer says what a press would do: move the selection, or draw a new one.
-function showGrip(event) {
+// The pointer says what a press would do: drag the split line, move the selection, or draw a new one.
+function showGrip(event, doc, point) {
+  if (nearSplit(doc, point, event)) {
+    stage.dataset.grip = 'split';
+
+    return;
+  }
+
   const area = shownSelection()?.area;
   const isOver = area && state.hover && within(area, state.hover.x, state.hover.y);
   stage.dataset.grip = isOver ? (event.altKey ? 'copy' : 'move') : '';
@@ -70,7 +77,7 @@ function onMove(event) {
   if (gesture) {
     moveGesture(gesture, point);
   } else {
-    showGrip(event);
+    showGrip(event, doc, point);
   }
 
   changed();
