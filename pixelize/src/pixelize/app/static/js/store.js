@@ -17,7 +17,7 @@ export const state = {
   against: 'original',
   grid: true,
   split: 0.5,
-  settings: { palette: 'none', colours: 64, width: 'auto', background: 'keep' },
+  settings: { palette: 'none', colours: 64, free: 0, width: 'auto', background: 'keep' },
   exportScale: 4,
   busy: '',
   hover: null,

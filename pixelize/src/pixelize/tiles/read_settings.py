@@ -1,7 +1,8 @@
 import re
 from dataclasses import asdict, replace
 
-from pixelize.app.api import MOST_COLOURS, Refused
+from pixelize.app.api import MOST_COLOURS, MOST_FREE, Refused, colours_named
+from pixelize.own_palettes import OwnPalettes
 from pixelize.palettes import FEWEST_COLOURS
 from pixelize.tiles.painting import ORDER
 from pixelize.tiles.settings import KINDS, TILES, Settings
@@ -9,7 +10,7 @@ from pixelize.tiles.settings import KINDS, TILES, Settings
 CODE = re.compile(r"#[0-9a-fA-F]{6}")
 SHARES = {"wall_grey": (0, 1), "wall_light": (0.2, 2), "middle_dark": (0, 1),
           "edge_grey": (0, 1), "edge_light": (0.2, 2)}
-WHOLES = {"colours": (FEWEST_COLOURS, MOST_COLOURS), "wall_from": (0, 2048)}
+WHOLES = {"colours": (FEWEST_COLOURS, MOST_COLOURS), "wall_from": (0, 2048), "free": (0, MOST_FREE)}
 
 
 def number(value: object, low: float, high: float, name: str) -> float:
@@ -59,7 +60,8 @@ def read_one(name: str, value: object) -> object:
 
     choices = {"kind": tuple(KINDS), "tile": TILES}.get(name)
     if choices is None:
-        raise Refused(f"There is no setting {name}. The settings: {', '.join(asdict(Settings()))}.")
+        raise Refused(f"There is no setting {name}. The settings: "
+                      f"{', '.join(name for name in asdict(Settings()) if name != 'own')}.")
 
     if value not in choices:
         raise Refused(f"{name} must be one of: {', '.join(map(str, choices))}.")
@@ -67,9 +69,20 @@ def read_one(name: str, value: object) -> object:
     return value
 
 
+# A set that was removed since stays in the tiles made from it.
+def palette_in(settings: Settings, name: object, own: OwnPalettes) -> dict:
+    if name == settings.palette and own.codes(name) is None:
+        return {}
+
+    return {"palette": name, "own": colours_named(own, str(name), settings.colours).own}
+
+
 # Only what is given changes.
-def changed_settings(settings: Settings, given: object) -> Settings:
+def changed_settings(settings: Settings, given: object, own: OwnPalettes) -> Settings:
     if not isinstance(given, dict):
         raise Refused("Send the settings as an object.")
 
-    return replace(settings, **{name: read_one(name, value) for name, value in given.items()})
+    palette = palette_in(settings, given["palette"], own) if "palette" in given else {}
+    rest = {name: read_one(name, value) for name, value in given.items() if name != "palette"}
+
+    return replace(settings, **rest, **palette)

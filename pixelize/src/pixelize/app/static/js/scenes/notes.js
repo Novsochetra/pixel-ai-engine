@@ -2,6 +2,7 @@ import { byId, el } from '../dom.js';
 import { goToBox, stageBox } from './camera.js';
 import { model, scenesChanged } from './model.js';
 import { edit } from './requests.js';
+import { closeScroll, openScroll } from './scroll-view.js';
 
 // What looks wrong, and where: marked by the user, by agents or by the reviewer.
 
@@ -11,6 +12,13 @@ const boxOfNote = ([left, top, right, bottom]) => ({ left, top, right, bottom })
 
 function goTo(note) {
   scenesChanged({ note: note.id });
+  if (note.scroll !== null) {
+    openScroll(note.scroll);
+
+    return;
+  }
+
+  closeScroll();
   goToBox(boxOfNote(note.box));
 }
 

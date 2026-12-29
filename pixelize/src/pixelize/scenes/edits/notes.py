@@ -1,6 +1,6 @@
 from pixelize.app.agents import LONGEST_NOTE, words
 from pixelize.app.api import Refused
-from pixelize.scenes.edits.work import Work, spot, yes_or_no
+from pixelize.scenes.edits.work import Work, spot, whole_number, yes_or_no
 from pixelize.scenes.records import NOTES
 
 # The reviewer says exactly which pixels to set, which takes more words than a remark.
@@ -18,13 +18,18 @@ def box_in(value: object) -> list[int]:
     return [min(left, right), min(top, bottom), max(left, right), max(top, bottom)]
 
 
+# Where the game's screen was when it looked wrong, for a spot that shows only while the scene scrolls.
+def scroll_at(given: dict) -> int | None:
+    return None if given.get("scroll") is None else whole_number(given["scroll"], "scroll")
+
+
 def keep_note(work: Work, given: dict, is_review: bool) -> None:
     text = words(given.get("words"), LONGEST_NOTE)
     if not text:
         raise Refused("Say in words what looks wrong there.")
 
     row = {"words": text, "fix": words(given.get("fix"), LONGEST_FIX), "answer": "", "is_done": False,
-           "box": box_in(given.get("box")), "by": work.who, "is_review": is_review}
+           "box": box_in(given.get("box")), "by": work.who, "is_review": is_review, "scroll": scroll_at(given)}
     work.made.append(work.add(NOTES, row))
 
 
@@ -42,11 +47,12 @@ def review(work: Work, given: dict) -> None:
 
     for number, row in list(work.tables[NOTES].items()):
         across, down = (row["box"][0] + row["box"][2]) / 2, (row["box"][1] + row["box"][3]) / 2
-        if row["is_review"] and not row["is_done"] and left <= across <= right and top <= down <= bottom:
+        is_open = row["is_review"] and not row["is_done"] and row["scroll"] == scroll_at(given)
+        if is_open and left <= across <= right and top <= down <= bottom:
             del work.tables[NOTES][number]
 
     for place in places:
-        keep_note(work, place, is_review=True)
+        keep_note(work, {**place, "scroll": scroll_at(given)}, is_review=True)
 
 
 def answer_note(work: Work, given: dict) -> None:

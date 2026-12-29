@@ -1,4 +1,4 @@
-from pixelize.mcp.catalog import AREA, tool
+from pixelize.mcp.catalog import AREA, FREE, PALETTE, tool
 from pixelize.palettes import FEWEST_COLOURS
 from pixelize.tiles.cutting import PAINTINGS
 from pixelize.tiles.making import EXTRA_FILES, FILES
@@ -22,6 +22,8 @@ SETTINGS = {
         "kind": {"enum": list(KINDS), "description": "stone is cut along its joints, earth along a winding line"},
         "tile": {"enum": list(TILES)},
         "colours": {"type": "integer", "minimum": FEWEST_COLOURS, "description": "For all pieces together"},
+        "palette": {**PALETTE, "description": PALETTE["description"] + ". Choose it before single pixels are mended: a "
+                    "set made again with other colours loses them"}, "free": FREE,
         "middle_dark": {**SHARE, "maximum": 1, "description": "How dark and calm the middle of a painted wall is"},
         "wall_grey": SHARE, "wall_light": SHARE, "edge_grey": SHARE, "edge_light": SHARE,
         "wall_from": {"type": "integer", "description": "The wall is cut from this painted row on"},

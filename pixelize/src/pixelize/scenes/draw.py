@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 from pixelize.scenes.order import layers_in_order
 from pixelize.scenes.records import GROUPS, LAYERS, PICTURES, Scene
+from pixelize.scenes.scroll import Span, lay_of, places_of
 
 Box = tuple[int, int, int, int]
 CLEAR = (0, 0, 0, 0)
@@ -18,6 +19,8 @@ class Wanted:
     only: frozenset[int] | None = None
     has_guides: bool = True
     has_frame: bool = False
+    # Where the screen's left edge is, to see each layer where the game would show it then.
+    scroll: int | None = None
 
 
 def is_shown(scene: Scene, number: int, wanted: Wanted) -> bool:
@@ -37,13 +40,14 @@ def box_of(scene: Scene, number: int) -> Box:
     return row["x"], row["y"], row["x"] + picture["width"], row["y"] + picture["height"]
 
 
-def meet(one: Box, other: Box) -> bool:
-    return one[0] < other[2] and other[0] < one[2] and one[1] < other[3] and other[1] < one[3]
-
-
-def in_view(scene: Scene, wanted: Wanted) -> list[int]:
-    return [number for number in layers_in_order(scene.tables)
-            if is_shown(scene, number, wanted) and meet(box_of(scene, number), wanted.box)]
+# Lays it with its corner there, but only between the columns of the span. alpha_composite refuses a place left of or
+# above the canvas, so the picture is cut to what is inside.
+def lay_picture(canvas: Image.Image, picture: Image.Image, corner: tuple[int, int], span: Span) -> None:
+    x, y = corner
+    left, top = max(x, span[0], 0), max(y, 0)
+    right, bottom = min(x + picture.width, span[1], canvas.width), min(y + picture.height, canvas.height)
+    if left < right and top < bottom:
+        canvas.alpha_composite(picture, (left, top), (left - x, top - y, right - x, bottom - y))
 
 
 def draw_frame(canvas: Image.Image, scene: Scene, box: Box) -> None:
@@ -56,15 +60,22 @@ def draw_frame(canvas: Image.Image, scene: Scene, box: Box) -> None:
 def drawn(scene: Scene, wanted: Wanted, look: Callable[[int, str], Image.Image]) -> Image.Image:
     left, top, right, bottom = wanted.box
     canvas = Image.new("RGBA", (right - left, bottom - top), CLEAR)
-    for number in in_view(scene, wanted):
+    lay = lay_of(scene, wanted.scroll)
+    for number in layers_in_order(scene.tables):
         row = scene.tables[LAYERS][number]
-        picture = look(scene.number, scene.tables[PICTURES][row["picture"]]["look"])
-        picture = ImageOps.mirror(picture) if row["is_mirrored"] else picture
-        # Only the part inside: alpha_composite refuses a place left of or above the canvas.
-        at = max(row["x"], left), max(row["y"], top)
-        canvas.alpha_composite(picture, (at[0] - left, at[1] - top), (at[0] - row["x"], at[1] - row["y"]))
+        facts = scene.tables[PICTURES][row["picture"]]
+        is_level = row["y"] < bottom and row["y"] + facts["height"] > top
+        places = places_of(row, facts["width"], (left, right), lay) if is_level else []
+        if not places or not is_shown(scene, number, wanted):
+            continue
 
-    if wanted.has_frame and scene.facts["is_frame_shown"]:
+        picture = look(scene.number, facts["look"])
+        picture = ImageOps.mirror(picture) if row["is_mirrored"] else picture
+        for place in places:
+            span = place.span[0] - left, place.span[1] - left
+            lay_picture(canvas, picture, (place.x - left, row["y"] - top), span)
+
+    if wanted.has_frame and wanted.scroll is None and scene.facts["is_frame_shown"]:
         draw_frame(canvas, scene, wanted.box)
 
     return canvas

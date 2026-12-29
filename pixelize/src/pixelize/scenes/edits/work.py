@@ -1,9 +1,11 @@
 from collections.abc import Callable
+from typing import NamedTuple
 
 from PIL import Image
 
 from pixelize.app.agents import LONGEST_NAME, words
 from pixelize.app.api import Refused
+from pixelize.own_palettes import OwnPalettes
 from pixelize.scenes.order import layers_in
 from pixelize.scenes.pictures import Keep
 from pixelize.scenes.records import FARTHEST, GROUPS, LAYERS, PICTURES, Entity, Scene, copied
@@ -11,13 +13,19 @@ from pixelize.scenes.records import FARTHEST, GROUPS, LAYERS, PICTURES, Entity, 
 Box = tuple[int, int, int, int]
 
 
+class Tools(NamedTuple):
+    keep: Keep
+    open_look: Callable[[str], Image.Image]
+    own: OwnPalettes
+
+
 # A copy of a scene's tables that the edits of one step change. The scene takes it when all of them went well.
 class Work:
-    def __init__(self, scene: Scene, who: str, keep: Keep, open_look: Callable[[str], Image.Image]) -> None:
+    def __init__(self, scene: Scene, who: str, tools: Tools) -> None:
         self.who = who
         self.tables = copied(scene.tables)
         self.next_id = scene.next_id
-        self.keep, self.open_look = keep, open_look
+        self.keep, self.open_look, self.own = tools
         # The layers and groups the step made, and those it changed, for whoever asked.
         self.made: list[int] = []
         self.touched: set[int] = set()

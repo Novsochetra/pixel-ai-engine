@@ -35,17 +35,16 @@ MAX_COLOURS = 64
 class Colours:
     palette: str = NO_PALETTE
     most: int = MOST_COLOURS
+    # The user's own set of colours, used whole, and how many more a picture may add that the set has nothing like.
+    own: tuple[str, ...] = ()
+    free: int = 0
 
 
 def rgb(code: str) -> tuple[int, int, int]:
     return int(code[0:2], 16), int(code[2:4], 16), int(code[4:6], 16)
 
 
-def palette_image(name: str) -> Image.Image | None:
-    if name == NO_PALETTE:
-        return None
-
-    colors = [rgb(code) for code in PALETTES[name]]
+def palette_image(colors: list[tuple[int, int, int]]) -> Image.Image:
     flat = [channel for color in colors for channel in color]
     image = Image.new("P", (1, 1))
     # Pillow fills a short palette with black, which would join in as a colour no palette chose.

@@ -1,6 +1,7 @@
-from pixelize.mcp.catalog import AREA, POINT, tool
-from pixelize.palettes import FEWEST_COLOURS, PALETTES
+from pixelize.mcp.catalog import AREA, FREE, PALETTE, POINT, tool
+from pixelize.palettes import FEWEST_COLOURS
 from pixelize.scenes.edits.every import FOR_AGENTS
+from pixelize.scenes.edits.ways import FASTEST
 
 WHOLE, TEXT, YES = {"type": "integer"}, {"type": "string"}, {"type": "boolean"}
 SCENE = {"type": "integer", "description": "The scene's number, from list_scenes or new_scene"}
@@ -27,6 +28,12 @@ EDIT = {
         "hidden": YES, "locked": YES, "mirrored": YES,
         "guide": {"type": "boolean", "description": "set, add: only to judge sizes by, such as the hero, and never "
                   "exported"},
+        "speed": {"type": "number", "minimum": 0, "maximum": FASTEST, "description": "set, add: how fast it goes by "
+                  "when the game's screen moves. 1 with the ground, 0.13 far trees, 0.03 sky, 1.2 plants in front"},
+        "start": {"type": "integer", "description": "set, add: where the screen's left edge is when the layer lies "
+                  "just as laid here, so where its zone begins. It shows until the next start. 0 if left out"},
+        "repeated": {"type": "boolean", "description": "set, add: the picture goes on sideways, so lay a far "
+                     "strip once"},
         "to": {"enum": ["front", "back", "forward", "backward"], "description": "order, add: forward and backward pass "
                "the next one it touches"},
         "in_front_of": {"type": "integer", "description": "order, add: a layer or group"},
@@ -37,14 +44,19 @@ EDIT = {
         "note": WHOLE, "answer": {"type": "string", "description": "answer_note: what you did"}, "done": YES,
         "words": {"type": "string", "description": "note: what looks wrong"}, "fix": TEXT,
         "box": {**AREA, "description": "note: [left, top, right, bottom] in the scene"},
-        "colours": {"type": "integer", "minimum": FEWEST_COLOURS, "maximum": 256}, "palette": {"enum": list(PALETTES)},
+        "scroll": {"type": "integer", "description": "note: where the screen's left edge was, for a fault seen with "
+                   "scroll"},
+        "colours": {"type": "integer", "minimum": FEWEST_COLOURS, "maximum": 256}, "palette": PALETTE, "free": FREE,
         "clear_background": YES,
     },
 }
 EDITS_HELP = """Change a scene, and see the changed part. The edits of one call are one undo step: all happen or none.
 add lays pictures. swap shows another picture on layers, on the same foot. separate gives layers a copy of their
 picture, to change it without the others. paint puts a file in a picture's place. pixelize makes a painting pixel art
-(colours, palette, width, clear_background). set changes name, x, y, hidden, locked, mirrored and guide.
+(colours, palette, free, width, clear_background). recolour puts finished art of the layers on one colour set
+(palette, free) and moves no pixel: do it when a zone uses too many colours.
+set changes name, x, y, hidden, locked, mirrored, guide, and
+how it scrolls: speed, start, repeated. Give every far and front layer its speed, then look with scroll.
 move, copy, remove. order changes what is in front: to, in_front_of, behind or into. group, ungroup.
 canvas changes the scene's name, folder, size and the game's screen (frame_). mark names a place along the scene, such
 as where a zone begins. note says what looks wrong at a box, answer_note answers one and marks it done, and remove_note
@@ -68,6 +80,9 @@ TOOLS = [
              "only": {"type": "array", "items": WHOLE, "description": "Show only these layers or groups, hidden "
                       "ones too"},
              "frame": {"type": "boolean", "description": "False: without the box of the game's screen"},
+             "scroll": {"type": "integer", "description": "In place of area: the game's screen with its left edge "
+                        "there, each layer moved by its own speed, as in the game. Look at a few places along the "
+                        "scene: gaps and bad overlaps show only so"},
          }, ["scene"]),
     tool("change_scene", EDITS_HELP, {"scene": SCENE, "edits": {"type": "array", "items": EDIT, "minItems": 1}},
          ["scene", "edits"]),

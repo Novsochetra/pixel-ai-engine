@@ -21,9 +21,15 @@
 }
 
 .scenes__choose {
-  max-inline-size: 180px;
+  justify-content: start;
+  max-inline-size: 200px;
   overflow: hidden;
   white-space: nowrap;
+}
+
+.scenes__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .scenes__tools,

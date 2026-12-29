@@ -13,6 +13,11 @@ ONLY = 0
 LARGEST_WIDTH, LARGEST_HEIGHT = 100_000, 10_000
 FARTHEST = 200_000
 FRAME = {"frame_x": 0, "frame_y": 0, "frame_width": 384, "frame_height": 216, "is_frame_shown": True}
+# How a layer moves in the game: its speed beside the ground's, where the screen is when it lies as laid here, and
+# whether its picture goes on sideways.
+SCROLL = {"speed": 1, "start": 0, "is_repeated": False}
+# What rows say that were kept before Pixelize knew of it.
+MISSING = {LAYERS: SCROLL, NOTES: {"scroll": None}}
 
 
 # Its rows are never changed in place: a new row takes the old one's place, so a copy of the tables is cheap.
@@ -51,6 +56,6 @@ def kept(scene: Scene) -> dict:
 
 
 def read_scene(given: dict) -> Scene:
-    tables = {name: {row.pop("id"): row for row in given[name]} for name in NAMES}
+    tables = {name: {row.pop("id"): {**MISSING.get(name, {}), **row} for row in given[name]} for name in NAMES}
 
     return Scene(given["number"], given["agent"], tables, given["next_id"], given["changed"])

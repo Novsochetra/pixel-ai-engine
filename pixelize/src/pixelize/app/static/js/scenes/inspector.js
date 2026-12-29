@@ -4,6 +4,7 @@ import { act } from './acts.js';
 import { model } from './model.js';
 import { edit } from './requests.js';
 import { openMakePixelArt } from './settings.js';
+import { wayFields } from './way-fields.js';
 
 // Under the list: the facts of the chosen layer, and what is needed only now and then.
 
@@ -48,5 +49,5 @@ export function renderInspector() {
   const part = byId('scenes-chosen');
   part.hidden = layers.length === 0;
   const title = layers.length === 1 ? layers[0].name : `${layers.length} layers`;
-  part.replaceChildren(...(layers.length ? [el('strong', { class: 'tile-part__title' }, title), ...(layers.length === 1 ? partsOfOne(layers[0]) : []), guideField(layers)].filter(Boolean) : []));
+  part.replaceChildren(...(layers.length ? [el('strong', { class: 'tile-part__title' }, title), ...(layers.length === 1 ? partsOfOne(layers[0]) : []), wayFields(layers), guideField(layers)].filter(Boolean) : []));
 }

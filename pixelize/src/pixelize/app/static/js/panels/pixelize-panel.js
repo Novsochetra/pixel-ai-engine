@@ -1,7 +1,9 @@
+import { isOwnSet } from '../colour-sets.js';
 import { byId, el } from '../dom.js';
 import { AS_IT_IS } from '../documents.js';
 import { activeDoc, state, update } from '../store.js';
 
+const FREE = [0, 4, 8, 16, 32];
 const COLOUR_STEPS = [2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256];
 
 const change = (next) => update({ settings: { ...state.settings, ...next } });
@@ -60,7 +62,7 @@ export function renderPixelizePanel(actions) {
   const widths = [['auto', 'Its own pixels'], [AS_IT_IS, 'As it is (finished art)'], ...options.widths.map((width) => [String(width), `${width} px wide`])];
   byId('pixelize-panel').replaceChildren(
     row('Palette', select(settings.palette, palettes, (palette) => change({ palette }), 'Palette')),
-    row('Max colours', select(String(settings.colours), steps.map((count) => [String(count), String(count)]), (colours) => change({ colours: Number(colours) }), 'Max colours')),
+    isOwnSet(options, settings.palette) ? row('Extra colours', select(String(settings.free), FREE.map((count) => [String(count), String(count)]), (free) => change({ free: Number(free) }), 'Colours a picture may add that the set has nothing like')) : row('Max colours', select(String(settings.colours), steps.map((count) => [String(count), String(count)]), (colours) => change({ colours: Number(colours) }), 'Max colours')),
     row('Width', select(settings.width, widths, (width) => change({ width }), 'Width')),
     backgroundRow(),
     el('div', { class: 'actions' },

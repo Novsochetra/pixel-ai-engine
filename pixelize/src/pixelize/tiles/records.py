@@ -79,8 +79,9 @@ class TileSet:
 
 def read_set(kept: dict) -> TileSet:
     given = {name: value for name, value in kept.items() if name != "tile"}
-    ends = given["settings"]["ends"]
-    given["settings"] = Settings(**{**given["settings"], "ends": tuple(ends) if ends else None})
+    settings = given["settings"]
+    ends, own = settings["ends"], settings.get("own", ())
+    given["settings"] = Settings(**{**settings, "ends": tuple(ends) if ends else None, "own": tuple(own)})
     given["marks"] = [Mark(**mark) for mark in given["marks"]]
     given["placed"] = [Placed(**item) for item in given.get("placed", [])]
     given["notes"] = [Note(**note) for note in given["notes"]]

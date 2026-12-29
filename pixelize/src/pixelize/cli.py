@@ -1,13 +1,19 @@
 import argparse
+import os
+from dataclasses import replace
 from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
 
 from pixelize.convert import DEFAULT_COLOURS, DEFAULT_WIDTH, Options, Pixelized
+from pixelize.home import home
+from pixelize.own_palettes import FOLDER, OwnPalettes, codes_in
 from pixelize.palettes import FEWEST_COLOURS, NO_PALETTE, PALETTES, Colours
+from pixelize.report import PORT
 from pixelize.watched import pixelize
 
 MOST_COLOURS = 256
+MOST_FREE = 32
 
 
 def colour_count(text: str) -> int:
@@ -26,6 +32,20 @@ def positive(text: str) -> int:
     return number
 
 
+# A classic palette by its name, a set kept by the editor on this computer, or a file.
+def palette(text: str) -> Colours:
+    if text == NO_PALETTE or text in PALETTES:
+        return Colours(text)
+
+    own = OwnPalettes(home(int(os.environ.get("PIXELIZE_PORT") or PORT)) / FOLDER)
+    path = Path(text).expanduser()
+    codes = own.codes(text) or (codes_in(path.read_text(errors="replace")) if path.is_file() else None)
+    if not codes:
+        raise argparse.ArgumentTypeError(f"no such palette, colour set or .hex file. The sets: {own.names()}")
+
+    return Colours(text, own=codes)
+
+
 DESCRIPTION = "Turn any picture into real pixel art: AI pixel art onto its own pixels, any other picture to a width."
 
 
@@ -35,8 +55,11 @@ def add_options(parser: argparse.ArgumentParser) -> None:
                         help=f"pixels across (default: the picture's own pixels; {DEFAULT_WIDTH} if it has none)")
     parser.add_argument("--colours", type=colour_count, default=DEFAULT_COLOURS,
                         help=f"the most colours, {FEWEST_COLOURS} to {MOST_COLOURS} (default: {DEFAULT_COLOURS})")
-    parser.add_argument("--palette", choices=[NO_PALETTE, *PALETTES], default=NO_PALETTE,
-                        help="use only this palette's colours")
+    parser.add_argument("--palette", type=palette, default=Colours(NO_PALETTE),
+                        help=f"use only these colours: {', '.join(PALETTES)}, a colour set you made in Pixelize, or a "
+                             ".hex or .gpl file")
+    parser.add_argument("--free", type=int, choices=range(MOST_FREE + 1), default=0, metavar=f"0-{MOST_FREE}",
+                        help="with a set or file: how many colours each picture may add that the set has nothing like")
     parser.add_argument("--clear-background", action="store_true",
                         help="make the background that touches the border transparent, for sprites")
     parser.add_argument("--scale", type=positive, default=1, help="also save a copy this many times bigger, to look at")
@@ -73,7 +96,7 @@ def opened(picture: Path) -> Image.Image:
 
 
 def run(args: argparse.Namespace) -> None:
-    options = Options(args.width, Colours(args.palette, args.colours), args.clear_background)
+    options = Options(args.width, replace(args.palette, most=args.colours, free=args.free), args.clear_background)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
 

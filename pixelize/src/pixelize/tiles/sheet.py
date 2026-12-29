@@ -1,7 +1,7 @@
 from PIL import Image
 
 from pixelize.convert import Options, pixelize
-from pixelize.palettes import NO_PALETTE, Colours
+from pixelize.palettes import Colours
 from pixelize.tiles.art import empty
 
 # A painted outline is under half a game pixel wide, and Pixelize reads only the middle of a pixel, so it
@@ -40,5 +40,5 @@ def one_sheet(pieces: dict[str, Image.Image], shrink: int) -> tuple[Image.Image,
     return sheet, dict(zip(pieces, boxes, strict=True))
 
 
-def pixel_sheet(sheet: Image.Image, colours: int) -> Image.Image:
-    return pixelize(sheet, Options(sheet.width // SPOTS, Colours(NO_PALETTE, colours))).image
+def pixel_sheet(sheet: Image.Image, colours: Colours) -> Image.Image:
+    return pixelize(sheet, Options(sheet.width // SPOTS, colours)).image

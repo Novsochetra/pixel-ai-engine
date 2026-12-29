@@ -1,9 +1,10 @@
 import { answer } from '../api.js';
+import { refreshSets } from '../colour-sets.js';
 import { byId, el } from '../dom.js';
 import { showToast } from '../toast.js';
 import { tilesChanged } from './model.js';
 import { askTiles } from './requests.js';
-import { coloursRow, kindRow, paintingRow, paintingsIn, row, settingsIn, tileRow } from './settings-form.js';
+import { coloursRow, kindRow, paintingRow, paintingsIn, row, setRows, settingsIn, tileRow } from './settings-form.js';
 
 const isEnough = ({ pattern, wall, edges }) => Boolean(pattern || (wall && edges));
 
@@ -45,12 +46,13 @@ function formParts(close) {
     paintingRow('decor', 'Decor, if any'),
     el('details', {}, el('summary', {}, 'Or a wall and its edges'), paintingRow('wall', 'Wall'), paintingRow('edges', 'Edges'), paintingRow('cover', 'Grass or cover'),
       el('p', { class: 'note' }, 'Edges: a long top, a long underside, a left end and a right end on flat magenta.')),
-    kindRow('earth'), tileRow(16), coloursRow(48),
+    kindRow('earth'), tileRow(16), coloursRow(48), ...setRows({ palette: 'none', free: 0 }),
     el('div', { class: 'actions' }, el('button', { class: 'secondary-button', type: 'button', onClick: close }, 'Cancel'), el('button', { class: 'primary-button', type: 'submit' }, 'Make tiles')),
   ];
 }
 
-export function openNewSet() {
+export async function openNewSet() {
+  await refreshSets().catch(() => {});
   const dialog = byId('tiles-new-dialog');
   dialog.replaceChildren(el('form', { class: 'tile-form', onSubmit: make }, ...formParts(() => dialog.close())));
   dialog.showModal();

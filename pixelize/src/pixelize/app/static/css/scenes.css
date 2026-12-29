@@ -57,6 +57,33 @@ body[data-page="scenes"] :is(.menus, .sheet-toggle) {
   cursor: grab;
 }
 
+.scenes__stage canvas[data-scroll="true"] {
+  cursor: ew-resize;
+}
+
+.scenes__scroll {
+  position: absolute;
+  inset: 8px auto auto 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  inline-size: min(480px, 100% - 16px);
+  padding: 4px 8px;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+}
+
+.scenes__scroll input {
+  flex: 1;
+  min-inline-size: 0;
+  accent-color: var(--accent);
+}
+
+.scenes__scroll output {
+  min-inline-size: 48px;
+  font-variant-numeric: tabular-nums;
+}
+
 .scenes .tile-note-form {
   z-index: 1;
 }

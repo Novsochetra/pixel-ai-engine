@@ -3,6 +3,7 @@ from collections.abc import Callable
 from threading import Condition, RLock
 
 from pixelize.app.api import Refused
+from pixelize.own_palettes import OwnPalettes
 from pixelize.tiles.records import TileSet
 from pixelize.tiles.shelf import Shelf
 
@@ -11,9 +12,9 @@ PAGE_WAIT = 25.0
 
 # Every set, as it is now. The page waits here for the next change, so it shows each step as it happens.
 class Board:
-    def __init__(self, shelf: Shelf, tell: Callable[[TileSet], None] = lambda tiles: None) -> None:
+    def __init__(self, shelf: Shelf, tell: Callable[[TileSet], None], own: OwnPalettes) -> None:
         self.changed = Condition()
-        self.shelf, self.tell = shelf, tell
+        self.shelf, self.tell, self.own = shelf, tell, own
         self.sets = {tiles.number: tiles for tiles in shelf.load()}
         self.works: dict[int, RLock] = {}
         # What polishing knows about a set, kept as it takes a moment to work out.

@@ -1,4 +1,6 @@
+import { ownSets } from '../colour-sets.js';
 import { el } from '../dom.js';
+import { state } from '../store.js';
 import { KINDS } from './facts.js';
 import { askTiles, paintingFrom } from './requests.js';
 
@@ -27,6 +29,16 @@ const picker = (name) => el('input', { type: 'file', name, accept: 'image/png,im
 export const kindRow = (value) => row('Material', choice('kind', KINDS, value));
 export const tileRow = (value) => row('Tile', choice('tile', [[16, '16 px, as the game'], [32, '32 px']], value));
 export const coloursRow = (value) => row('Colours', count('colours', value, { min: 2, max: 256 }));
+// Nothing to choose until there is a set.
+export function setRows({ palette, free }) {
+  const names = [...new Set([...ownSets(state.options).map(({ value }) => value), ...(palette === 'none' ? [] : [palette])])];
+  if (!names.length) {
+    return [];
+  }
+
+  return [row('Colour set', choice('palette', [['none', 'None'], ...names.map((name) => [name, name])], palette)), row('Extra colours', count('free', free, { min: 0, max: 32 }))];
+}
+
 export const paintingRow = (name, title) => row(title, picker(name));
 
 const PERCENTS = ['wall_grey', 'wall_light', 'middle_dark', 'edge_grey', 'edge_light'];
@@ -37,7 +49,7 @@ export function settingsIn(form) {
   const given = Object.fromEntries([...new FormData(form)].filter(([, value]) => typeof value === 'string'));
 
   return Object.fromEntries(Object.entries(given).map(([name, value]) => {
-    if (name === 'kind' || name === 'name') {
+    if (['kind', 'name', 'palette'].includes(name)) {
       return [name, value];
     }
 
@@ -62,7 +74,7 @@ export function settingsForm(set) {
 
   return el('section', { class: 'tile-part' },
     el('form', { class: 'tile-form', onSubmit: (event) => makeAgain(event, set) },
-      kindRow(settings.kind), tileRow(settings.tile), coloursRow(settings.colours),
+      kindRow(settings.kind), tileRow(settings.tile), coloursRow(settings.colours), ...setRows(settings),
       row('Wall starts at', count('wall_from', settings.wall_from, { min: 0, max: 2048 })),
       percentRow(settings, 'wall_grey', 'Wall grey %'), percentRow(settings, 'wall_light', 'Wall light %'),
       percentRow(settings, 'middle_dark', 'Dark middle %'),

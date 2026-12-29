@@ -301,9 +301,10 @@
         <div class="scenes__stage" id="scenes-stage">
           <canvas id="scenes-canvas" aria-label="The scene"></canvas>
           <form class="tile-note-form" id="scenes-draft" hidden></form>
+          <div class="scenes__scroll" id="scenes-scroll" role="group" aria-label="Scroll view" hidden></div>
           <aside class="scenes__side" id="scenes-side" aria-label="Layers and notes">
             <div class="scenes__part" id="scenes-layers-side">
-              <div class="scenes__head"><h2 class="tile-part__title">Layers</h2><label class="scenes__check" id="scenes-only"></label></div>
+              <div class="scenes__head"><h2 class="tile-part__title">Layers</h2><span class="note" id="scenes-colours"></span><label class="scenes__check" id="scenes-only"></label></div>
               <ul class="layers" id="scenes-layers"></ul>
               <p class="note scenes__none" id="scenes-no-layers">Drop pictures on the scene. Each one is a layer here, the front one on top.</p>
               <div class="scenes__chosen" id="scenes-chosen" hidden></div>

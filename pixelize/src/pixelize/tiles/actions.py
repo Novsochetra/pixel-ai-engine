@@ -37,7 +37,7 @@ def read_paintings(given: object) -> dict[str, tuple[str, bytes]]:
 
 def new_set(board: Board, given: dict, asker: Asker) -> dict:
     name, paintings = words(given.get("name"), LONGEST_NAME), read_paintings(given.get("paintings", {}))
-    settings = changed_settings(Settings(), given.get("settings", {}))
+    settings = changed_settings(Settings(), given.get("settings", {}), board.own)
     if not name or not is_enough(set(paintings)):
         raise Refused("A new set needs a name, and a pattern painting or both a wall and an edges painting.")
 
@@ -49,8 +49,8 @@ def new_set(board: Board, given: dict, asker: Asker) -> dict:
 
 def change(board: Board, given: dict, asker: Asker) -> dict:
     tiles = own_set(board, given, asker)
-    settings, paintings = changed_settings(tiles.settings, given.get("settings", {})), given.get("paintings", {})
-    make(board, tiles, settings, read_paintings(paintings))
+    settings = changed_settings(tiles.settings, given.get("settings", {}), board.own)
+    make(board, tiles, settings, read_paintings(given.get("paintings", {})))
 
     return tiles.summary()
 

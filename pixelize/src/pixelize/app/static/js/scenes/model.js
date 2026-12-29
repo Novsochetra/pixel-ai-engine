@@ -25,6 +25,8 @@ export const model = {
   folded: new Set(),
   // A person's hand on the zone or the game's screen: { id, x, y } until the server has it.
   pulled: null,
+  // The scene as the game shows it: where the screen's left edge is, and whether it walks by itself.
+  scroll: null,
 };
 
 export function scenesChanged(patch = {}) {

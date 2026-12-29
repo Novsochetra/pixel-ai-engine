@@ -12,10 +12,13 @@ from pixelize.app.api import Refused
 from pixelize.app.board import Agent, Board
 from pixelize.app.handler import Handler
 from pixelize.app.listener import Listener
+from pixelize.app.palettes import Shelves
 from pixelize.app.relay import Relay
 from pixelize.app.shelf import Shelf
 from pixelize.guest import reviewer_part
 from pixelize.home import home
+from pixelize.own_palettes import FOLDER as PALETTES
+from pixelize.own_palettes import OwnPalettes
 from pixelize.report import PORT
 from pixelize.scenes.board import Board as ScenesBoard
 from pixelize.scenes.shelf import Shelf as ScenesShelf
@@ -47,31 +50,33 @@ def kept_board(folder: Path) -> Board:
 
 
 # Without a folder of its own (a server on trial) the sets go when the computer clears its temporary files.
-def kept_tiles(folder: Path | None, board: Board) -> TilesBoard:
+def kept_tiles(folder: Path | None, board: Board, own: OwnPalettes) -> TilesBoard:
     place = folder / "tiles" if folder else Path(tempfile.mkdtemp(prefix="pixelize-tiles-"))
     shelf = TilesShelf(place)
 
-    return TilesBoard(shelf, lambda tiles: tell_agents_page(board, shelf, tiles))
+    return TilesBoard(shelf, lambda tiles: tell_agents_page(board, shelf, tiles), own)
 
 
-def kept_scenes(folder: Path | None, board: Board) -> ScenesBoard:
+def kept_scenes(folder: Path | None, board: Board, own: OwnPalettes) -> ScenesBoard:
     place = folder / "scenes" if folder else Path(tempfile.mkdtemp(prefix="pixelize-scenes-"))
     shelf = ScenesShelf(place)
 
-    return ScenesBoard(shelf, lambda scene: tell_of_scene(board, shelf, scene))
+    return ScenesBoard(shelf, lambda scene: tell_of_scene(board, shelf, scene), own)
 
 
 # Each server gets its own handler class, so two servers in one process keep their own passwords.
 # A server with a password can hold other people's windows, so Claude's commands, the Agents page,
 # the tile sets and the scenes are off there.
 def serve(port: int, host: str = "127.0.0.1", password: str = "", folder: Path | None = None) -> Listener:
-    shared = {"relay": None, "board": None, "tiles": None, "scenes": None}
+    own = OwnPalettes(folder / PALETTES if folder else None)
+    shared = {"relay": None, "board": None, "tiles": None, "scenes": None, "palettes": None}
     if not password:
         board = kept_board(folder) if folder else Board()
-        shared = {"relay": Relay(), "board": board, "tiles": kept_tiles(folder, board),
-                  "scenes": kept_scenes(folder, board)}
+        tiles, scenes = kept_tiles(folder, board, own), kept_scenes(folder, board, own)
+        shared = {"relay": Relay(), "board": board, "tiles": tiles, "scenes": scenes,
+                  "palettes": Shelves(own, scenes, tiles)}
 
-    handler = type("PixelizeHandler", (Handler,), {"password": password, **shared})
+    handler = type("PixelizeHandler", (Handler,), {"password": password, "own": own, **shared})
 
     return Listener((host, port), handler)
 

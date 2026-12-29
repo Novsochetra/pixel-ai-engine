@@ -4,6 +4,7 @@ import { stageBox } from '/js/scenes/camera.js';
 import { boxInView, canvasOf, meet } from '/js/scenes/facts.js';
 import { model, onScenesChange, scenesChanged } from '/js/scenes/model.js';
 import { send } from '/js/scenes/requests.js';
+import { screenAt } from '/js/scenes/screen-view.js';
 import { tip } from '/js/tips.js';
 import { showToast } from '/js/toast.js';
 import { askClaude } from './jobs.js';
@@ -13,8 +14,8 @@ import { countOf, listOf, notesOf, partToReview } from './scene-part.js';
 
 let isBusy = false;
 
-const lookAt = ({ number }, area) =>
-  fetch(`/api/scenes/look?scene=${number}&box=${listOf(area)}&guides=0`).then((reply) => (reply.ok ? reply.blob() : answer(reply)));
+const lookAt = ({ number }, area, scroll) =>
+  fetch(`/api/scenes/look?scene=${number}&${scroll === null ? `box=${listOf(area)}` : `scroll=${scroll}`}&guides=0`).then((reply) => (reply.ok ? reply.blob() : answer(reply)));
 
 function partInView() {
   const view = model.view && boxInView(model.view, stageBox());
@@ -28,13 +29,14 @@ function partInView() {
 
 async function ask() {
   const { scene } = model;
-  const area = partInView();
-  const found = await askClaude('review', { query: { what: scene.name, kind: 'scene' }, body: await lookAt(scene, area) });
+  const scroll = model.scroll?.at ?? null;
+  const area = scroll === null ? partInView() : screenAt(scene, scroll);
+  const found = await askClaude('review', { query: { what: scene.name, kind: 'scene' }, body: await lookAt(scene, area, scroll) });
   if (model.chosen !== scene.number) {
     throw new Error(`You left ${scene.name} while Claude looked at it, so its notes are not kept.`);
   }
 
-  await send([{ do: 'review', box: [area.left, area.top, area.right - 1, area.bottom - 1], places: notesOf(found.places, area) }]);
+  await send([{ do: 'review', scroll, box: [area.left, area.top, area.right - 1, area.bottom - 1], places: notesOf(found.places, area) }]);
   scenesChanged({ side: 'notes', isSideShown: true });
   showToast(`${countOf(found.places)} About ${found.cents} cents.`);
 }

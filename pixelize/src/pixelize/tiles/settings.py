@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 
+from pixelize.palettes import NO_PALETTE, Colours
+
 STONE, EARTH = "stone", "earth"
 KINDS = {STONE: "Cut stone", EARTH: "Earth or rock"}
 # The game's tiles are 16 pixels; the paintings hold four of their own pixels for each of those.
@@ -14,6 +16,11 @@ class Settings:
     tile: int = GAME_TILE
     # With fewer, moss and small lights lose their colour to dots.
     colours: int = 48
+    # A colour set by its name, with its colours as they were then, to use in place of colours of its own; and how
+    # many more it may add that the set has nothing like.
+    palette: str = NO_PALETTE
+    own: tuple[str, ...] = ()
+    free: int = 0
     # Rows of the wall painting to leave out at its top, where it shows grass.
     wall_from: int = 0
     wall_grey: float = 0
@@ -30,6 +37,10 @@ class Settings:
     back: str | None = None
     # A piece taken from the other side, turned round: {"right": "left"}.
     turned: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def chosen_colours(self) -> Colours:
+        return Colours(self.palette, self.colours, self.own, self.free)
 
     @property
     def unit(self) -> int:

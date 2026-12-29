@@ -27,6 +27,12 @@ def scene_of(editor: Editor, number: int) -> dict:
     return json.loads(editor.fetch(f"/api/scenes/one?{query}"))
 
 
+def screen_of(scene: dict, scroll: int | None = None) -> Box:
+    left, top = scene["frame_x"] if scroll is None else scroll, scene["frame_y"]
+
+    return left, top, left + scene["frame_width"], top + scene["frame_height"]
+
+
 def drawn(editor: Editor, scene: dict, box: Box, more: dict) -> Image.Image:
     query = urlencode({"scene": scene["number"], "box": ",".join(map(str, box)), **more})
 
@@ -51,7 +57,7 @@ def shown_parts(image: Image.Image, box: Box) -> tuple[str, list[Image.Image]]:
 def seen(editor: Editor, scene: dict, box: Box, more: dict) -> Shown:
     words, pictures = shown_parts(drawn(editor, scene, box, more), box)
 
-    return told(scene, box) + words, pictures
+    return told(scene, box, more.get("scroll")) + words, pictures
 
 
 def changed_box(scene: dict) -> Box | None:

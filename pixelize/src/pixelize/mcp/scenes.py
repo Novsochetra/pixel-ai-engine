@@ -9,7 +9,7 @@ from pixelize.mcp.editor import Editor, Problem, Shown, image_of, title
 from pixelize.mcp.files import write_files
 from pixelize.mcp.letters import palette_text
 from pixelize.mcp.preview import close_up, whole_box, zoom_for
-from pixelize.mcp.scenes_seen import after_change, ask, scene_of, seen
+from pixelize.mcp.scenes_seen import after_change, ask, scene_of, screen_of, seen
 from pixelize.mcp.scenes_text import listed
 from pixelize.mcp.tools import full_path
 
@@ -30,11 +30,13 @@ def new_scene(editor: Editor, given: dict) -> Shown:
 
 def look_at_scene(editor: Editor, given: dict) -> Shown:
     scene = scene_of(editor, given["scene"])
+    only = {"only": ",".join(map(str, given["only"]))} if "only" in given else {}
+    if "scroll" in given:
+        return seen(editor, scene, screen_of(scene, given["scroll"]), {"scroll": given["scroll"], **only})
+
     left, top, right, bottom = given.get("area", (0, 0, scene["width"] - 1, scene["height"] - 1))
     if left > right or top > bottom:
         raise Problem("The area is [left, top, right, bottom].")
-
-    only = {"only": ",".join(map(str, given["only"]))} if "only" in given else {}
 
     return seen(editor, scene, (left, top, right + 1, bottom + 1), {"frame": int(given.get("frame", True)), **only})
 

@@ -10,6 +10,8 @@ function canvasOf(width, height) {
 
 export async function bufferFromUrl(url) {
   const image = new Image();
+  // Chrome keeps plain pictures waiting while other requests are held open.
+  image.fetchPriority = 'high';
   image.src = url;
   await image.decode();
   const canvas = canvasOf(image.naturalWidth, image.naturalHeight);

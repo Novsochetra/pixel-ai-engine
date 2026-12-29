@@ -5,6 +5,7 @@ import { goToBox } from './camera.js';
 import { boxOf, isPainting, pictureOf } from './facts.js';
 import { model, scenesChanged, select } from './model.js';
 import { pictureAddress } from './requests.js';
+import { hasOwnWay } from './scroll.js';
 
 // One row of the list: a layer, or a group with its layers under it.
 
@@ -73,7 +74,7 @@ function thumbOf(layer) {
   const button = el('button', { class: 'layer__thumb', type: 'button', onClick: () => {
     select([layer.id]);
     goToBox(boxOf(model.scene, layer));
-  } }, el('img', { src: pictureAddress(model.scene, picture), alt: '', loading: 'lazy', decoding: 'async', draggable: false }));
+  } }, el('img', { fetchpriority: 'high', src: pictureAddress(model.scene, picture), alt: '', loading: 'lazy', decoding: 'async', draggable: false }));
   tip(button, { name: `Go to ${layer.name}`, words: `${picture.width} × ${picture.height} pixels` });
 
   return button;
@@ -83,6 +84,10 @@ function badgesOf(layer) {
   const badges = [];
   if (layer.is_guide) {
     badges.push(el('span', { class: 'layer__badge', title: 'Only to check sizes. It never goes to the game' }, 'guide'));
+  }
+
+  if (hasOwnWay(layer)) {
+    badges.push(el('span', { class: 'layer__badge', title: 'Its speed in the scroll view. ↔ goes on sideways' }, `${layer.speed}×${layer.is_repeated ? ' ↔' : ''}`));
   }
 
   if (isPainting(pictureOf(model.scene, layer))) {

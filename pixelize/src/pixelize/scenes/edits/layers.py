@@ -1,5 +1,6 @@
 from pixelize.app.api import Refused
 from pixelize.scenes.edits.placing import beside
+from pixelize.scenes.edits.ways import scroll_in
 from pixelize.scenes.edits.work import Work, name_in, spot, whole_number, yes_or_no
 from pixelize.scenes.order import lay, layers_in, layers_in_order
 from pixelize.scenes.records import GROUPS, LAYERS
@@ -13,7 +14,17 @@ def flags_in(given: dict) -> dict[str, bool]:
     return {field: yes_or_no(given[name], name) for name, field in FLAGS.items() if name in given}
 
 
+# A group has no way of its own: its layers take it.
+def set_scroll(work: Work, given: dict) -> None:
+    fields = scroll_in(given)
+    if fields:
+        work.check_free(work.chosen(given))
+        for number in work.chosen_layers(given):
+            work.change(LAYERS, number, **fields)
+
+
 def set_layers(work: Work, given: dict) -> None:
+    set_scroll(work, given)
     numbers, flags = work.chosen(given), flags_in(given)
     fields = {**flags, **({"name": name_in(given)} if "name" in given else {})}
     places = {name: whole_number(given[name], name) for name in ("x", "y") if name in given}

@@ -10,9 +10,14 @@ const ROUND_IT = 0.95;
 export function stageBox() {
   const { clientWidth: width, clientHeight: height } = byId('scenes-canvas');
   const side = byId('scenes-side');
-  const isBeside = !side.hidden && side.offsetHeight >= height;
+  if (side.hidden) {
+    return { width, height };
+  }
 
-  return { width: width - (isBeside ? side.offsetWidth : 0), height };
+  // On a phone the list lies under the scene, not beside it.
+  const isBeside = side.offsetHeight >= height;
+
+  return isBeside ? { width: width - side.offsetWidth, height } : { width, height: height - side.offsetHeight };
 }
 
 // The spot of the scene under a spot of the stage.

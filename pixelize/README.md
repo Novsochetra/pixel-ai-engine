@@ -15,6 +15,8 @@ uv sync
 uv run pixelize temple.png                         # its own pixels, at most 64 colours
 uv run pixelize temple.png --colours 24 --scale 4  # fewer colours, and a 4x copy to look at
 uv run pixelize temple.png --palette pico-8        # only PICO-8's colours
+uv run pixelize temple.png --palette "Zone 1"      # only the colours of a set you made in the editor
+uv run pixelize fern.png --palette zone.hex --free 6  # a file's colours, and up to 6 more it has nothing like
 uv run pixelize photo.jpg --width 96 --colours 16  # a photo, 96 pixels across
 uv run pixelize hero.png --clear-background        # a sprite, its background made transparent
 uv run pixelize *.png --out pixelized              # many at once, into one folder
@@ -38,7 +40,8 @@ A picture comes in one of two kinds, and the command tells them apart itself:
 
 Then the colours: at most `--colours` (2 to 256, 64 by default), found by merging the two that look
 most alike again and again, so a small colour unlike anything near it (an eye, a lantern) stays.
-`--palette` uses a classic palette's colours instead. A transparent picture stays transparent, and
+`--palette` uses a classic palette's colours instead, a colour set you made (see Colour sets), or a
+`.hex` or `.gpl` file. A transparent picture stays transparent, and
 `--clear-background` makes the background that touches the border transparent.
 
 Finished pixel art, already one colour per pixel, keeps its size and pixels: it has a palette's few
@@ -72,7 +75,7 @@ the Pixelize panel; change them and press Pixelize (⌘↩) to do it again, or A
 | Navigator | the whole picture small, with the part on the canvas framed; click to go there |
 | Frames (F) | plays a sheet of frames, see below |
 | Repeat as a tile (T) | shows the picture 3 by 3, see below |
-| Pixelize | palette, max colours, width, background |
+| Pixelize | palette or colour set, max colours, width, background |
 | Palette | the picture's colours, most used first: click one to draw with it, replace it everywhere, or move every other open picture onto these colours |
 | Status bar | size, colours, the picture's own pixel size, and the pixel and colour under the pointer |
 
@@ -172,9 +175,10 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | `answer_tile_note`, `export_tiles` | answers a note of yours; writes the game's files, never over others unless told to |
 | `list_scenes`, `new_scene`, `remove_scene` | the scenes (see "Scenes"); makes one; removes one the agent made itself |
 | `look_at_scene` | a scene or a part of it, enlarged, with its layers, zones and open notes |
-| `change_scene` | all you can do with layers: add, move, order, swap, copy, group, hide, lock, make pixel art, and notes and zones |
+| `change_scene` | all you can do with layers: add, move, order, swap, copy, group, hide, lock, scroll speed, make pixel art, put on a colour set, and notes and zones |
 | `open_scene_picture` | a layer's picture opened in the editor, to mend its pixels with `draw` |
 | `undo_scene`, `export_scene` | takes back its own last change; writes the files for a game |
+| `list_colour_sets`, `make_colour_set` | the colour sets; makes one from pictures, a scene or a tile set (see "Colour sets") |
 | `review_scene` | the reviewer looks at a part of a scene and leaves notes; it works once the reviewer is on |
 
 After each `draw`, `undo` and `redo` Claude gets the changed part before and after, and the whole
@@ -351,13 +355,34 @@ picture at the same place. A painting has a red tag until Make pixel art gives i
 **The game screen** is the yellow frame: what a player sees at once. Drag its name to move it, and stand your hero in it (More)
 to judge sizes. The hero is a guide: he is never exported. Zones are names along the canvas to find your way.
 
+**Scroll view** (P) shows the scene as the game does: only the game screen, big. Drag it, use the arrows, or press Space to let
+it play. Each layer moves by its own speed, which you set at the layer: 1 for the ground, about 0.1 for far trees, 0.03 for the
+sky, more than 1 for what stands in front. A layer moves on the screen by the camera's x times its speed. From x says where
+a layer begins to be the one that shows, such as the sky of the second zone. Repeat sideways lays it again and again.
+Agents set the same, and see and review the screen at any place.
+
 **Notes.** Press N and drag a box round a bad spot. Agents read it, mend it and answer. The reviewer leaves its notes there too.
 
 **Undo** takes back only what you did, also in a picture another drew on since. More has an entry to take back an agent's last
 change.
 
 **Export files** (More) gives a zip: `scene.json` with the place of every layer from the back to the front, the pictures, and
-`scene.png`. A scene is still: light, water and motion come in the game. No game reads `scene.json` by itself yet. A server with a password has no Scenes page.
+`scene.png`. Each layer has its speed, start and repeat there too. Light, water and motion come in the game. No game reads `scene.json` by itself yet. A server with a password has no Scenes page.
+
+## Colour sets
+
+A zone looks of one piece when all its art uses the same colours. The Layers list says how many a scene uses in all. To
+share them:
+
+1. **Make a set** from art you like: More > Colour sets on the Scenes page makes one from the scene. An agent can also make
+   one from picture files or a tile set. The most alike colours become one until so many are left.
+2. **Use it.** The set stands in the lists of the Pixelize panel, Make pixel art, New tile set and a tile set's settings, and in
+   `--palette`. More > Put on a colour set moves finished art of a scene onto it; no pixel moves, and Undo takes it back.
+3. **Extra colours** let one picture add a few that the set has nothing like, such as the greens of a plant in a set of stone.
+
+Each set is one file, `~/.pixelize/8791/palettes/<name>.hex`, which Aseprite and Lospec read too. A new version of a set changes
+no art already made. A tile set made again with other colours loses the pixels mended by hand, so choose the set before you
+mend. Only you can remove one. A server with a password keeps none.
 
 ## On a phone or a server
 

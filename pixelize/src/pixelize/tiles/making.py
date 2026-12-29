@@ -104,7 +104,7 @@ def make_steps(paintings: Pictures, settings: Settings) -> Iterator[Made]:
     sheet, cut = sheet_of(paintings, settings)
     yield Made({"pieces": sheet}, piece_marks(sheet, cut.boxes, cut.sides, SPOTS))
 
-    pixels = pixel_sheet(sheet, settings.colours)
+    pixels = pixel_sheet(sheet, settings.chosen_colours)
     yield Made({"pixels": pixels}, pixel_marks(sheet, pixels, settings.unit))
 
     tiles = tiles_from_pixels(pixels, cut)

@@ -3,10 +3,11 @@ from dataclasses import dataclass, field
 from PIL import Image
 
 from pixelize.background import CLEAR, clear_background
+from pixelize.colour_sets import missing_colours
 from pixelize.cuts import even_cuts, flexible_grid, read_cells
 from pixelize.merge import merged_palette
 from pixelize.native import is_finished
-from pixelize.palettes import NO_PALETTE, SHADES, Colours, limit_colours, palette_image
+from pixelize.palettes import NO_PALETTE, PALETTES, SHADES, Colours, limit_colours, palette_image, rgb
 from pixelize.repeat import pixel_size
 
 # A picture with no pixels of its own (a photo, a painting) is made this many pixels wide unless asked.
@@ -55,8 +56,11 @@ def cuts_for(image: Image.Image, width: int | None) -> tuple[list[int], list[int
 
 
 def palette_for(small: Image.Image, colours: Colours) -> Image.Image | None:
+    if colours.own:
+        return palette_image([*map(rgb, colours.own), *missing_colours(small, colours.own, colours.free)])
+
     if colours.palette != NO_PALETTE:
-        return palette_image(colours.palette)
+        return palette_image([rgb(code) for code in PALETTES[colours.palette]])
 
     opaque = [pixel[:3] for pixel in small.get_flattened_data() if pixel[3]]
     if not opaque:
@@ -68,6 +72,16 @@ def palette_for(small: Image.Image, colours: Colours) -> Image.Image | None:
     return merged_palette(strip, colours.most)
 
 
+# Pillow looks up a near colour a little coarsely, so one that is in the set already could turn into its neighbour.
+def with_exact(snapped: Image.Image, small: Image.Image, own: tuple[str, ...]) -> Image.Image:
+    known = {rgb(code) for code in own}
+    pixels = zip(snapped.get_flattened_data(), small.get_flattened_data(), strict=True)
+    exact = snapped.copy()
+    exact.putdata([(*old[:3], new[3]) if old[:3] in known else new for new, old in pixels])
+
+    return exact
+
+
 def limited(small: Image.Image, colours: Colours) -> Image.Image:
     palette = palette_for(small, colours)
     if palette is None:
@@ -76,6 +90,9 @@ def limited(small: Image.Image, colours: Colours) -> Image.Image:
     snapped = small.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGBA")
     # Transparent cells keep no colour of their own, so they do not count as one.
     snapped = Image.composite(snapped, Image.new("RGBA", small.size, CLEAR), small.getchannel("A"))
+
+    if colours.own:
+        return with_exact(snapped, small, colours.own)
 
     # A palette's colours stay as they are, so its most used ones are kept up to the limit.
     return limit_colours(snapped, colours) if colours.palette != NO_PALETTE else snapped

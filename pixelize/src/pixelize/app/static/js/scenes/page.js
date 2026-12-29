@@ -15,6 +15,7 @@ import { model, onScenesChange, scenesChanged } from './model.js';
 import { buildNotes, placeDraft, renderNotes } from './notes.js';
 import { listenToNudges } from './nudge.js';
 import { loadScene } from './requests.js';
+import { listenToScroll, renderScroll } from './scroll-view.js';
 import { openNewScene, showScene } from './settings.js';
 import { drawStage } from './stage.js';
 
@@ -45,6 +46,7 @@ function renderScene() {
 
   renderSide();
   placeDraft();
+  renderScroll();
   drawStage();
   if (shownSelection !== model.selected) {
     shownSelection = model.selected;
@@ -134,6 +136,7 @@ export function listenToScenes() {
   followScenePictures();
   byId('scenes-new').addEventListener('click', openNewScene);
   listenToAdding(isOpen);
+  listenToScroll();
   listenToGestures();
   listenToNudges();
   listenToSceneKeys(isOpen);

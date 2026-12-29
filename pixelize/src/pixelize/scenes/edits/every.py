@@ -1,5 +1,5 @@
 from pixelize.app.api import Refused
-from pixelize.scenes.edits import art, canvas, layers, notes, placing
+from pixelize.scenes.edits import art, canvas, layers, notes, placing, recolour
 from pixelize.scenes.edits.work import Work
 from pixelize.scenes.records import GROUPS, LAYERS, PICTURES, Tables
 
@@ -7,7 +7,8 @@ MOST_EDITS = 500
 EDITS = {"add": art.add, "swap": art.swap, "separate": art.separate, "paint": art.paint, "set": layers.set_layers,
          "move": layers.move, "copy": layers.copy, "remove": layers.remove, "group": layers.group,
          "ungroup": layers.ungroup, "order": placing.order, "canvas": canvas.canvas, "mark": canvas.mark,
-         "remove_mark": canvas.remove_mark, "pixelize": art.make_pixel_art, "note": notes.note,
+         "remove_mark": canvas.remove_mark, "pixelize": art.make_pixel_art,
+         "recolour": recolour.recolour, "note": notes.note,
          "answer_note": notes.answer_note, "remove_note": notes.remove_note, "review": notes.review}
 # What the reviewer found comes only from a review, not from an agent that says so.
 FOR_AGENTS = [name for name in EDITS if name != "review"]

@@ -4,8 +4,10 @@ from functools import partial
 from threading import Condition
 
 from pixelize.app.api import Refused
+from pixelize.own_palettes import OwnPalettes
+from pixelize.scenes.colours import scene_colours
 from pixelize.scenes.edits.every import carry_out, tidy
-from pixelize.scenes.edits.work import Work
+from pixelize.scenes.edits.work import Tools, Work
 from pixelize.scenes.order import layers_in_order
 from pixelize.scenes.pictures import keep_drawn, with_pixels
 from pixelize.scenes.records import FACTS, FRAME, LAYERS, NAMES, ONLY, PICTURES, Entity, Scene, Tables, rows
@@ -29,9 +31,9 @@ def layers_changed(step: Step, tables: Tables) -> list[int]:
 # Every scene as it is now. Each change says only what it changes and is made here one after the other, so two who
 # work on one scene keep each other's work. The page waits here for the next change.
 class Board:
-    def __init__(self, shelf: Shelf, tell: Callable[[Scene], None] = lambda scene: None) -> None:
+    def __init__(self, shelf: Shelf, tell: Callable[[Scene], None], own: OwnPalettes) -> None:
         self.changed = Condition()
-        self.shelf, self.tell = shelf, tell
+        self.shelf, self.tell, self.own = shelf, tell, own
         self.scenes = {scene.number: scene for scene in shelf.load()}
         self.steps = {number: Steps() for number in self.scenes}
         # A page open since before a restart must not meet the number it already has.
@@ -62,7 +64,8 @@ class Board:
         with self.changed:
             scene = self.find(number)
             shelf = self.shelf
-            work = Work(scene, who, partial(shelf.keep_look, scene.number), partial(shelf.look, scene.number))
+            keep, look = partial(shelf.keep_look, scene.number), partial(shelf.look, scene.number)
+            work = Work(scene, who, Tools(keep, look, self.own))
             carry_out(work, edits)
             step = changes(scene.tables, work.tables)
             scene.next_id = work.next_id
@@ -124,7 +127,7 @@ class Board:
             layers = [{"id": layer, **scene.tables[LAYERS][layer]} for layer in layers_in_order(scene.tables)]
 
             return {**scene.summary(), **scene.facts, **tables, "layers": layers, "last": scene.last,
-                    "steps": self.steps[scene.number].told(who)}
+                    "colours": len(scene_colours(scene, self.shelf)), "steps": self.steps[scene.number].told(who)}
 
     def wait(self, seen: int, wait: float = PAGE_WAIT) -> dict:
         with self.changed:

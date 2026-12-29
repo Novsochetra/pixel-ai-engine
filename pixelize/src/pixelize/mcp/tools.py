@@ -46,7 +46,7 @@ def open_picture(editor: Editor, given: dict) -> Shown:
     if path.stat().st_size > SIZE_LIMIT:
         raise Problem(f"Too big: open at most {SIZE_LIMIT // 1_000_000} MB.")
 
-    settings = {name: str(given[name]) for name in ("palette", "colours", "width") if name in given}
+    settings = {name: str(given[name]) for name in ("palette", "free", "colours", "width") if name in given}
     if given.get("as_it_is"):
         settings = {"width": AS_IT_IS}
 

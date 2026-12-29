@@ -1,3 +1,4 @@
+import { refreshSets } from '../colour-sets.js';
 import { showsRoom } from './facts.js';
 import { chosenSet, model, tilesChanged } from './model.js';
 import { askTiles, exportFiles } from './requests.js';
@@ -29,13 +30,19 @@ function roomEntries(set) {
   ];
 }
 
+// The form lists the colour sets, and an agent may have made one since.
+export async function openSettings() {
+  await refreshSets().catch(() => {});
+  tilesChanged({ drawer: 'about' });
+}
+
 export function moreEntries() {
   const set = chosenSet();
 
   return [
     { title: 'Fit the view', note: '0', run: showWhole },
     ...(showsRoom(set, model.step) ? roomEntries(set) : [null]),
-    { title: 'Settings and paintings', run: () => tilesChanged({ drawer: 'about' }) },
+    { title: 'Settings and paintings', run: openSettings },
     { title: 'Export files', isOff: set.state !== 'ready', run: () => exportFiles() },
     ...(set.yes_at ? [{ title: 'Take your yes back', run: () => askTiles('yes', { set: set.number, yes: false, drawn: set.drawn }) }] : []),
   ];

@@ -21,13 +21,17 @@ export_scene writes it for the game. The user and other agents can work on the s
 
 # What changes nothing, and what may replace a file.
 READS = ("list_pictures", "look", "frames", "list_tile_sets", "look_at_tiles", "tile_painting_words",
-         "list_scenes", "look_at_scene")
+         "list_scenes", "look_at_scene", "list_colour_sets")
 WRITES = ("save", "export_tiles", "export_scene", "remove_scene")
 PICTURE = {"type": "integer", "description": "The picture's number, from list_pictures or open_picture"}
 AREA = {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4,
         "description": "[left, top, right, bottom], both ends included"}
 AGENT = {"type": "string", "description": "Your name on the Agents page, such as \"Temple tiles\"; always the same. "
          "Left out, it is the project's name"}
+PALETTE = {"type": "string", "description": f"Only these colours: {', '.join(PALETTES)}, or a colour set by its name "
+           f"from list_colour_sets. {NO_PALETTE} for colours of its own"}
+FREE = {"type": "integer", "minimum": 0, "maximum": 32, "description": "With a colour set: how many colours this "
+        "picture may add that the set has nothing like, such as the greens of a plant in a set of stone"}
 POINT = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
 STEP = {
     "type": "object",
@@ -68,7 +72,7 @@ TOOLS = [
     tool("open_picture", "Open a picture file in Pixelize, turned into real pixel art, and see it. Finished pixel art "
          "keeps its pixels. Settings left out are the ones chosen in the editor.", {
              "path": {"type": "string", "description": "The whole path of a PNG, JPEG or WebP"},
-             "palette": {"enum": [NO_PALETTE, *PALETTES]},
+             "palette": PALETTE, "free": FREE,
              "colours": {"type": "integer", "minimum": FEWEST_COLOURS, "maximum": MOST_COLOURS},
              "width": {"type": "integer", "minimum": 8, "maximum": LARGEST_SIDE,
                        "description": "Pixels across; leave out for the picture's own pixels"},

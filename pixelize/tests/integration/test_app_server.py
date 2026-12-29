@@ -52,7 +52,7 @@ def test_it_serves_nothing_outside_the_editor(address):
 def test_a_refusal_says_why(address):
     status, body = fetch(address + "/api/pixelize?palette=sepia", picture_png())
 
-    assert status == 400 and json.loads(body)["detail"] == "Pick a palette from the list."
+    assert status == 400 and json.loads(body)["detail"].startswith("There is no palette sepia. Pick one of: 1-bit,")
 
 
 def test_a_locked_server_asks_for_its_password_before_anything(locked):

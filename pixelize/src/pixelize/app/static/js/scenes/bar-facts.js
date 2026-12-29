@@ -5,6 +5,7 @@ import { openPicked } from './editing.js';
 import { chosenLayers } from './facts.js';
 import { model, scenesChanged } from './model.js';
 import { edit } from './requests.js';
+import { toggleScroll } from './scroll-view.js';
 
 // Every button of the bar once: its picture, its name, its key, what it does, and when it can.
 
@@ -45,6 +46,7 @@ export const GROUPS = [
 ];
 
 export const END = [
+  { id: 'scroll', icon: 'i-play', name: 'Scroll view', key: 'P', words: 'See it as in the game: drag the screen along, and each layer moves by its own speed.', run: toggleScroll, isOn: () => model.scroll },
   { id: 'screen', icon: 'i-screen', name: 'Game screen', key: 'S', words: 'What the player sees at once. Drag its name to move it.', run: toggleScreen, isOn: () => model.scene?.is_frame_shown },
   { id: 'notes', icon: 'i-notes', name: 'Notes', key: 'O', words: 'Bad spots that you, agents or the reviewer marked.', run: showSide('notes'), isOn: () => model.isSideShown && model.side === 'notes', count: () => model.scene?.notes.filter(({ is_done: isDone }) => !isDone).length },
   { id: 'layers', icon: 'i-layers', name: 'Layers', key: 'L', words: 'Every picture, from the front to the back.', run: showSide('layers'), isOn: () => model.isSideShown && model.side === 'layers' },

@@ -1,7 +1,7 @@
 import { byId } from '../dom.js';
 import { boxOf, canvasOf, chosenLayers } from './facts.js';
 import { model } from './model.js';
-import { frameShown, placed, signsOf } from './tags.js';
+import { frameShown, isNoteShown, placed, signsOf } from './tags.js';
 
 // What lies over the art: the edge of the scene, the game's screen, the zones, the notes and what is chosen.
 
@@ -16,16 +16,15 @@ const colours = () => {
   return (name) => styles.getPropertyValue(`--scene-${name}`);
 };
 
-function rectOf({ left, top, right, bottom }) {
-  const { x, y, zoom } = model.view;
+function rectOf({ left, top, right, bottom }, { x, y, zoom } = model.view) {
   const [low, high] = [Math.round(x + left * zoom), Math.round(y + top * zoom)];
 
   return [low - 0.5, high - 0.5, Math.round(x + right * zoom) - low + 1, Math.round(y + bottom * zoom) - high + 1];
 }
 
 // A dark line beside the bright one, so it shows on any art.
-function outline(context, box, colour, dash = []) {
-  const [x, y, width, height] = rectOf(box);
+function outline(context, box, colour, { dash = [], view = model.view } = {}) {
+  const [x, y, width, height] = rectOf(box, view);
   context.setLineDash([]);
   context.strokeStyle = 'rgb(0 0 0 / 70%)';
   context.strokeRect(x - 1, y - 1, width + 2, height + 2);
@@ -66,8 +65,16 @@ function drawSigns(context, colour) {
 const noteBox = ([left, top, right, bottom]) => ({ left, top, right, bottom });
 
 function drawNotes(context, scene, colour) {
-  scene.notes.filter(({ id, is_done: isDone }) => !isDone || id === model.note)
-    .forEach(({ id, box }) => outline(context, noteBox(box), colour('note'), id === model.note ? [] : DASH));
+  scene.notes.filter((note) => isNoteShown(note, model.note))
+    .forEach(({ id, box }) => outline(context, noteBox(box), colour('note'), { dash: id === model.note ? [] : DASH }));
+}
+
+// A spot that looked wrong while the scene scrolled shows only with the screen where it was then.
+export function drawScrollNotes(context, scene, view) {
+  const colour = colours();
+  context.lineWidth = 1;
+  scene.notes.filter(({ id, scroll, is_done: isDone }) => scroll === model.scroll.at && (!isDone || id === model.note))
+    .forEach(({ box }) => outline(context, noteBox(box), colour('note'), { view }));
 }
 
 export function drawMarks(context, scene) {
@@ -85,7 +92,7 @@ export function drawMarks(context, scene) {
   drawNotes(context, scene, colour);
   drawChosen(context, scene, colour('chosen'));
   if (model.marquee ?? model.draft) {
-    outline(context, model.marquee ?? model.draft, colour(model.tool === 'note' ? 'note' : 'chosen'), DASH);
+    outline(context, model.marquee ?? model.draft, colour(model.tool === 'note' ? 'note' : 'chosen'), { dash: DASH });
   }
 
   drawSigns(context, colour);

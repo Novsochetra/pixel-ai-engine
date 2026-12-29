@@ -6,6 +6,7 @@ import { takeBackEntries } from './acts.js';
 import { chooseHero } from './adding.js';
 import { END, EVERY, GROUPS } from './bar-facts.js';
 import { lookCloser, showScreen, showWhole, stepBack } from './camera.js';
+import { openRecolour, openSets } from './colours.js';
 import { model } from './model.js';
 import { exportFiles } from './requests.js';
 import { openNewScene, openSettings, removeScene, showScene } from './settings.js';
@@ -37,6 +38,9 @@ const moreEntries = () => [
   { title: 'Show the whole scene', note: '0', run: showWhole },
   null,
   ...takeBackEntries(),
+  { title: 'Colour sets…', run: openSets },
+  { title: model.selected.size ? 'Put the chosen layers on a colour set…' : 'Put all on a colour set…', run: openRecolour },
+  null,
   { title: 'Export files for the game', run: exportFiles },
   { title: 'Remove this scene…', run: removeScene },
 ];
@@ -54,7 +58,7 @@ function buildEnd() {
     zoom('scenes-out', '−', 'Zoom out', '−', stepBack), el('output', { class: 'scenes__zoom', id: 'scenes-zoom' }), zoom('scenes-in', '+', 'Zoom in', '+', lookCloser),
     zones, ...END.map(buttonOf), more);
   tip(zones, { name: 'Zones', words: 'Jump to a zone, or name a new one.' });
-  tip(more, { name: 'More', words: 'Size, hero, files, and taking back an agent’s change.' });
+  tip(more, { name: 'More', words: 'Size, hero, colour sets, files, and taking back an agent’s change.' });
   menuUnder(zones, 'Zones', zoneEntries);
   menuUnder(more, 'More', moreEntries);
 }
@@ -67,7 +71,8 @@ export function buildBar() {
 }
 
 export function renderBar() {
-  byId('scenes-choose').textContent = model.scene?.name ?? '…';
+  byId('scenes-choose').replaceChildren(el('span', { class: 'scenes__name' }, model.scene?.name ?? '…'));
+  byId('scenes-colours').textContent = model.scene ? `${model.scene.colours} colours` : '';
   byId('scenes-zoom').textContent = model.view ? zoomText(model.view.zoom) : '';
   for (const entry of EVERY) {
     const button = byId(idOf(entry));

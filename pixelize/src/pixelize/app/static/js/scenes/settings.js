@@ -1,3 +1,6 @@
+import { coloursAsked, ownSets, refreshSets } from '../colour-sets.js';
+import { state } from '../store.js';
+import { freeField, paletteChoice } from './colours.js';
 import { choice, field, openForm, pair } from './dialog.js';
 import { model, scenesChanged } from './model.js';
 import { askScenes, edit, loadScene } from './requests.js';
@@ -25,7 +28,7 @@ export function showScene(number) {
     return;
   }
 
-  scenesChanged({ chosen: number, scene: null, view: null, selected: new Set(), drag: null, draft: null, note: null, pulled: null });
+  scenesChanged({ chosen: number, scene: null, view: null, selected: new Set(), drag: null, draft: null, note: null, pulled: null, scroll: null });
   loadScene(number).catch(() => {});
 }
 
@@ -53,17 +56,19 @@ export const openSettings = () => openForm({
 });
 
 // A painting has thousands of colours and no pixels of its own, so its size is the user's to say.
-export function openMakePixelArt(picture) {
+export async function openMakePixelArt(picture) {
+  await refreshSets().catch(() => {});
   openForm({
     title: 'Make pixel art',
     words: `${picture.name} is ${picture.width} × ${picture.height}. Give the size it has in the game.`,
     fields: [
       field('Width in the game, in pixels', { type: 'number', name: 'width', value: String(Math.min(picture.width, 128)), min: '1', max: '2048', required: true }),
-      field('Colours', { type: 'number', name: 'colours', value: '32', min: '2', max: '256', required: true }),
+      field('Most colours, when its own', { type: 'number', name: 'colours', value: '32', min: '2', max: '256', required: true }),
+      ...(ownSets(state.options).length ? [paletteChoice([['none', 'Its own']]), freeField()] : []),
       choice('Background', 'background', [['clear', 'Take it out'], ['keep', 'Keep it']], 'keep'),
     ],
     go: 'Make pixel art',
-    onGo: (form) => edit([{ do: 'pixelize', picture: picture.id, width: Number(form.get('width')), colours: Number(form.get('colours')), clear_background: form.get('background') === 'clear' }]),
+    onGo: (form) => edit([{ do: 'pixelize', picture: picture.id, width: Number(form.get('width')), colours: Number(form.get('colours')), ...coloursAsked({ palette: form.get('palette') ?? 'none', free: form.get('free') }), clear_background: form.get('background') === 'clear' }]),
   });
 }
 

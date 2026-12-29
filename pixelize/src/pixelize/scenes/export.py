@@ -33,7 +33,8 @@ def layer_facts(scene: Scene, number: int, files: dict[int, str]) -> dict:
     group = scene.tables[GROUPS].get(row["group"])
 
     return {"name": row["name"], "file": files[row["picture"]], "x": row["x"], "y": row["y"],
-            "mirrored": row["is_mirrored"], "group": group["name"] if group else None}
+            "mirrored": row["is_mirrored"], "speed": row["speed"], "start": row["start"],
+            "repeated": row["is_repeated"], "group": group["name"] if group else None}
 
 
 def is_for_game(scene: Scene, number: int) -> bool:

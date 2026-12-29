@@ -8,6 +8,7 @@ from pixelize.scenes.board import Board
 from pixelize.scenes.draw import Box, Wanted, drawn
 from pixelize.scenes.export import zipped
 from pixelize.scenes.pictures import as_png
+from pixelize.scenes.records import Scene
 
 SCENES = "/api/scenes"
 JSON, PNG = "application/json", "image/png"
@@ -36,15 +37,24 @@ def box_in(fields: dict[str, str]) -> Box | None:
     return None if (box[2] - box[0]) * (box[3] - box[1]) > MOST_PIXELS else (box[0], box[1], box[2], box[3])
 
 
+def screen_at(scene: Scene, left: int) -> Box:
+    facts = scene.facts
+
+    return left, facts["frame_y"], left + facts["frame_width"], facts["frame_y"] + facts["frame_height"]
+
+
+# With scroll, the game's screen there and each layer where its speed has brought it.
 def look(board: Board, number: int, fields: dict[str, str]) -> bytes | None:
-    box = box_in(fields)
+    scene, scroll = board.find(number), next(iter(numbers_in(fields.get("scroll", ""))), None)
+    box = box_in(fields) if scroll is None else screen_at(scene, scroll)
     if box is None:
         return None
 
     only = frozenset(numbers_in(fields["only"])) if "only" in fields else None
-    wanted = Wanted(box, only, has_guides=fields.get("guides") != "0", has_frame=fields.get("frame") == "1")
+    wanted = Wanted(box, only, has_guides=fields.get("guides") != "0", has_frame=fields.get("frame") == "1",
+                    scroll=scroll)
 
-    return as_png(drawn(board.find(number), wanted, board.shelf.look))
+    return as_png(drawn(scene, wanted, board.shelf.look))
 
 
 # The list of scenes, one whole scene, one of its pictures, a part of it drawn, or its files in a zip.

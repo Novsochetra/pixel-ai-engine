@@ -1,6 +1,7 @@
 import base64
 import binascii
 import hmac
+from urllib.parse import urlsplit
 
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
@@ -25,3 +26,11 @@ def let_in(header: str | None, password: str) -> bool:
 
     # A near miss takes as long as a far one, so the password cannot be found a letter at a time.
     return hmac.compare_digest(given.encode(), password.encode())
+
+
+# Only this page may post: another site open in the browser cannot use this server. Without a
+# password the host must be this computer too, as a site can point its own name at it.
+def is_own_page(host: str, origin: str | None, has_password: bool) -> bool:
+    own_host = has_password or urlsplit(f"//{host}").hostname in LOOPBACK
+
+    return own_host and (origin is None or urlsplit(origin).netloc == host)

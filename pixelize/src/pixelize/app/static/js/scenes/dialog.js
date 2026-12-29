@@ -29,7 +29,7 @@ export function openForm({ title, words = '', fields, go, onGo, remove = null })
   dialog.replaceChildren(el('form', { class: 'tile-form', onSubmit },
     el('h2', { class: 'tile-head__name' }, title),
     words ? el('p', { class: 'note' }, words) : null,
-    ...fields,
+    ...fields.filter(Boolean),
     el('div', { class: 'actions scene-form__end' }, removal, button('secondary', 'Cancel', { type: 'button', onClick: close }), button('primary', go, { type: 'submit' }))));
   dialog.showModal();
 }

@@ -112,7 +112,7 @@ function render() {
   const docKey = `${state.activeId}:${doc?.version}:${state.docs.length}:${state.busy}`;
   renderBars();
   renderStatus();
-  renderWhenChanged('pixelize', `${docKey}:${JSON.stringify(state.settings)}:${Boolean(state.options)}`, () => renderPixelizePanel(actions));
+  renderWhenChanged('pixelize', `${docKey}:${JSON.stringify([state.settings, state.options?.palettes])}`, () => renderPixelizePanel(actions));
   renderWhenChanged('palette', `${docKey}:${state.colour}`, renderPalettePanel);
   paint();
 }

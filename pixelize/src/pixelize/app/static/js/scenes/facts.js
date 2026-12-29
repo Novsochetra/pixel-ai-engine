@@ -1,3 +1,5 @@
+import { layOf, placesOf } from './scroll.js';
+
 // What a scene says about its layers. Nothing here touches the page.
 
 export const byNumber = (rows, id) => rows.find((row) => row.id === id) ?? null;
@@ -59,15 +61,17 @@ export function boxInView(view, { width, height }) {
 
 // The front one with a drawn pixel there. A locked layer lets the press through to what lies behind it.
 export function layerAt(scene, { x, y }, isDrawnAt) {
+  const lay = layOf(scene);
+
   return scene.layers.findLast((layer) => {
-    const box = boxOf(scene, layer);
-    const isInside = x >= box.left && x < box.right && y >= box.top && y < box.bottom;
+    const picture = pictureOf(scene, layer);
+    const [place] = placesOf(layer, picture.width, [Math.floor(x), Math.floor(x) + 1], lay);
+    const isInside = place && y >= layer.y && y < layer.y + picture.height;
     if (!isInside || isHidden(scene, layer) || isLocked(scene, layer)) {
       return false;
     }
 
-    const across = Math.floor(x) - layer.x;
-    const picture = pictureOf(scene, layer);
+    const across = Math.floor(x) - place.x;
 
     return isDrawnAt(picture, layer.is_mirrored ? picture.width - 1 - across : across, Math.floor(y) - layer.y);
   }) ?? null;

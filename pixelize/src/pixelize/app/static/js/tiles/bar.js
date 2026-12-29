@@ -3,7 +3,7 @@ import { isShown, mainAct, shortTitle, VIEWS, wrongIn } from './bar-facts.js';
 import { isStepDone, stateOf } from './facts.js';
 import { menuUnder } from './menu.js';
 import { chosenSet, model, tilesChanged } from './model.js';
-import { moreEntries } from './more.js';
+import { moreEntries, openSettings } from './more.js';
 import { openNewSet } from './new-set.js';
 import { askTiles, exportFiles } from './requests.js';
 
@@ -45,7 +45,7 @@ function renderSteps(set) {
 }
 
 const ACTS = {
-  about: () => tilesChanged({ drawer: 'about' }),
+  about: openSettings,
   next: (_, { step }) => showStep(step),
   export: (set) => exportFiles(set),
   yes: (set) => askTiles('yes', { set: set.number, yes: true, drawn: set.drawn }),

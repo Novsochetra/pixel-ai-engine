@@ -8,10 +8,11 @@ from pixelize.app.api import Refused, read_settings
 from pixelize.convert import pixelize
 from pixelize.scenes.edits.layers import flags_in, set_layers
 from pixelize.scenes.edits.placing import order
+from pixelize.scenes.edits.ways import scroll_in
 from pixelize.scenes.edits.work import Work, name_in, spot
 from pixelize.scenes.order import lay, siblings
 from pixelize.scenes.pictures import keep_drawn, read_png
-from pixelize.scenes.records import LAYERS, PICTURES
+from pixelize.scenes.records import LAYERS, PICTURES, SCROLL
 
 MOST_PLACES = 500
 CLEAR = "clear"
@@ -45,7 +46,7 @@ def add(work: Work, given: dict) -> None:
     picture, places = picture_for(work, given), places_in(given)
     name = name_in(given, work.tables[PICTURES][picture]["name"])
     row = {"name": name, "picture": picture, "group": None, "z": 0.0, "is_hidden": False, "is_locked": False,
-           "is_mirrored": False, "is_guide": False, **flags_in(given)}
+           "is_mirrored": False, "is_guide": False, **SCROLL, **flags_in(given), **scroll_in(given)}
     is_locked = row.pop("is_locked")
     made = [work.add(LAYERS, {**row, "x": x, "y": y, "is_locked": False}) for x, y in places]
     lay(work.tables, made, None, len(siblings(work.tables, None)) - len(made))
@@ -122,6 +123,6 @@ def make_pixel_art(work: Work, given: dict) -> None:
     number = given.get("picture")
     image = work.open_look(work.row(PICTURES, number)["look"])
     fields = {"background": "clear" if given.get("clear_background") else "keep"}
-    fields |= {name: str(given[name]) for name in ("palette", "colours", "width") if name in given}
+    fields |= {name: str(given[name]) for name in ("palette", "colours", "free", "width") if name in given}
 
-    show_drawn(work, number, pixelize(image, read_settings(urlencode(fields))).image)
+    show_drawn(work, number, pixelize(image, read_settings(urlencode(fields), work.own)).image)

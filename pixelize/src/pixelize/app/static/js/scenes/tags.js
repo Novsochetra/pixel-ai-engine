@@ -8,11 +8,13 @@ const PADDING = 6;
 
 const pulledTo = (pulled, id, spot) => (pulled?.id === id ? { ...spot, x: pulled.x, y: pulled.y ?? spot.y } : spot);
 
+export const isNoteShown = ({ id, is_done: isDone, scroll }, chosen) => (scroll ?? null) === null && (!isDone || id === chosen);
+
 export function signsOf(scene, { pulled, note }) {
   const frame = pulledTo(pulled, 'frame', { x: scene.frame_x, y: scene.frame_y });
   const screen = scene.is_frame_shown ? [{ kind: 'frame', id: 'frame', text: `Game screen ${scene.frame_width}×${scene.frame_height}`, ...frame }] : [];
   const marks = scene.marks.map(({ id, name, x }) => ({ kind: 'mark', id, text: name, ...pulledTo(pulled, id, { x, y: 0 }) }));
-  const notes = scene.notes.filter(({ is_done: isDone, id }) => !isDone || id === note)
+  const notes = scene.notes.filter((each) => isNoteShown(each, note))
     .map(({ id, box }) => ({ kind: 'note', id, text: '!', x: box[0], y: box[1] }));
 
   return [...screen, ...marks, ...notes];

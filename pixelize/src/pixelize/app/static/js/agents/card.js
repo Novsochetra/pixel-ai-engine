@@ -5,7 +5,7 @@ import { showArt } from './picture.js';
 const THUMB = { width: 32, height: 32 };
 
 function thumb(art, onOpen) {
-  const image = el('img', { alt: '' });
+  const image = el('img', { fetchpriority: 'high', alt: '' });
   showArt(image, art, THUMB);
 
   return el('button', { class: 'agent-thumb', type: 'button', title: art.name, 'aria-label': `Watch ${art.name} in the editor`, onClick: () => onOpen(art.id) }, image);
@@ -29,7 +29,7 @@ export function stateLine(line, art, now) {
 
 // `onOpen` gets the number of an earlier art, or nothing for the art the agent works on now.
 export function makeCard(onOpen) {
-  const image = el('img', { alt: '' });
+  const image = el('img', { fetchpriority: 'high', alt: '' });
   const frame = el('button', { class: 'agent-card__art', type: 'button', title: 'Watch it in the editor', onClick: () => onOpen() }, image);
   const name = el('h3', { class: 'agent-card__name' });
   const artName = el('p', { class: 'agent-card__art-name' });

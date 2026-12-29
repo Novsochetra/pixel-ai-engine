@@ -2,8 +2,9 @@ import pytest
 from PIL import Image
 
 from pixelize.app.api import Refused
+from pixelize.own_palettes import OwnPalettes
 from pixelize.scenes.edits.every import carry_out
-from pixelize.scenes.edits.work import Work
+from pixelize.scenes.edits.work import Tools, Work
 from pixelize.scenes.order import layers_in_order
 from pixelize.scenes.records import FACTS, GROUPS, LAYERS, NAMES, PICTURES, Scene
 
@@ -21,7 +22,7 @@ def scene_of(names: str, places: dict[str, int] | None = None) -> Scene:
 
 
 def after(scene: Scene, *edits: dict) -> str:
-    work = Work(scene, "", lambda look, png: None, lambda look: Image.new("RGBA", (10, 10)))
+    work = Work(scene, "", Tools(lambda look, png: None, lambda look: Image.new("RGBA", (10, 10)), OwnPalettes()))
     by_name = {row["name"]: number for number, row in scene.tables[LAYERS].items()}
     carry_out(work, [{**each, **{field: numbered(each[field], by_name, scene) for field in each
                                  if field in ("layers", "in_front_of", "behind")}} for each in edits])
