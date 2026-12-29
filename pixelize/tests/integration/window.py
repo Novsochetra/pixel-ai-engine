@@ -59,8 +59,9 @@ def request(editor: Editor, method: str, params: dict) -> dict:
     return reply_to(editor, json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}))
 
 
-def call(editor: Editor, name: str, **given) -> dict:
-    return request(editor, "tools/call", {"name": name, "arguments": given})["result"]
+# A tool may take a `name` of its own.
+def call(editor: Editor, tool: str, /, **given) -> dict:
+    return request(editor, "tools/call", {"name": tool, "arguments": given})["result"]
 
 
 def text_of(result: dict) -> str:

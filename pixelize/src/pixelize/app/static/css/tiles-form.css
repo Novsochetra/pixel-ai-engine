@@ -1,0 +1,44 @@
+.tile-form {
+  display: grid;
+  gap: 8px;
+}
+
+:is(.tile-form, .tile-note-form) input {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: var(--control);
+  padding: 0 8px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+
+.tile-form input[type="file"] {
+  padding: 4px 0;
+  border: 0;
+}
+
+.tiles__dialog {
+  inline-size: min(380px, calc(100vw - 32px));
+  padding: 20px;
+  color: var(--text);
+  background: var(--chrome);
+  border: 1px solid var(--border);
+}
+
+.tiles__dialog::backdrop {
+  background: var(--scrim);
+}
+
+.tiles-menu {
+  min-inline-size: 240px;
+  max-inline-size: calc(100vw - 8px);
+}
+
+.tiles-menu .menu__item {
+  gap: 16px;
+  align-items: center;
+}
+
+.tiles-menu .menu__item[aria-checked="true"] .menu__name::before {
+  content: "✓ ";
+}

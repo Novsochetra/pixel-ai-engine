@@ -1,0 +1,139 @@
+:root {
+  --block-ground: #c98b4b;
+  --block-bare: #a08a78;
+  --block-air: #8fc7ff;
+  --block-hole: #7a6a90;
+  --block-water: #3f8fb0;
+  --mark: #ff5a4d;
+  --circle: #ffd23f;
+  --on-spot: #111;
+}
+
+/* It lies over the editor, as the Agents page does. */
+.tiles {
+  position: fixed;
+  inset: var(--menubar) 0 0;
+  z-index: 8;
+  background: var(--app);
+}
+
+.tiles[hidden],
+.tiles [hidden] {
+  display: none;
+}
+
+body[data-page="tiles"] :is(.menus, .sheet-toggle) {
+  display: none;
+}
+
+/* One bar on top, and the picture has all the rest. */
+.tiles__work {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.tiles__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--chrome);
+  border-block-end: 1px solid var(--border);
+}
+
+.tiles__bar :is(button, .segmented) {
+  white-space: nowrap;
+}
+
+.tiles__bar .text-button {
+  padding-inline: 6px;
+}
+
+.tiles__set {
+  padding-inline: 8px;
+  max-inline-size: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tiles__set::after,
+#tiles-more::after {
+  margin-inline-start: 6px;
+  font-size: 9px;
+  content: "▼";
+}
+
+#tiles-more {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tiles__group {
+  display: flex;
+  gap: 0;
+  align-items: center;
+}
+
+.tiles__group--end {
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.tiles__steps {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tiles__steps button {
+  flex: none;
+  padding-inline: 7px;
+  color: var(--text);
+}
+
+.tiles__steps button + button {
+  border-inline-start: 1px solid var(--border);
+}
+
+/* The number of bad spots in a step, so none of the first four goes by unseen. */
+.tile-step__count {
+  display: inline-block;
+  min-inline-size: 16px;
+  margin-inline-start: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-spot);
+  text-align: center;
+  background: var(--mark);
+}
+
+.tile-step__count:empty {
+  display: none;
+}
+
+.tiles :is(.tiles__bar, .tiles__palette) .text-button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--text-strong);
+}
+
+/* The next step changes its words, and what is beside it must not jump. */
+.tiles__main {
+  min-inline-size: 94px;
+  padding-inline: 8px;
+}
+
+@media (width < 768px) {
+  .tiles__steps {
+    order: 1;
+    inline-size: 100%;
+  }
+
+  .tiles__set {
+    max-inline-size: 45vw;
+  }
+
+  .tiles__group:not(.tiles__group--end) {
+    order: 2;
+  }
+}

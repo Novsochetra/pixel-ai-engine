@@ -60,6 +60,7 @@ export function menuGroups(actions) {
       ['Repeat as a tile', 'T', actions.toggleTiles, hasPicture],
       ['Light or dark theme', '', actions.switchTheme],
       ['Agents', '', actions.switchAgents],
+      ['Tiles', '', actions.switchTilesPage],
     ]],
     ['Frame', [
       ['Play or pause', 'P', actions.togglePlay, hasFrames],

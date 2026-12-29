@@ -1,0 +1,31 @@
+.tiles__palette {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 10px;
+  overflow-x: auto;
+  background: var(--chrome);
+  border-block-end: 1px solid var(--border);
+}
+
+.tile-pick {
+  flex: none;
+  padding: 3px;
+  line-height: 0;
+  background: none;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.tile-pick canvas {
+  image-rendering: pixelated;
+}
+
+.tile-pick[aria-pressed="true"] {
+  outline: 2px solid var(--text-strong);
+  outline-offset: -2px;
+}
+
+.tiles__palette .text-button {
+  flex: none;
+}

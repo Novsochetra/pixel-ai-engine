@@ -1,0 +1,106 @@
+.tiles__stage {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.tiles__stage canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.tiles__stage canvas[data-tool="move"] {
+  cursor: grab;
+}
+
+/* Only a spot's number takes a press, so a circle can begin on top of a mark. */
+.tiles__overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tile-spot {
+  position: absolute;
+  inset: 0 auto auto 0;
+  min-inline-size: 8px;
+  min-block-size: 8px;
+  padding: 0;
+  background: none;
+  border: 2px solid var(--mark);
+  outline: 1px solid var(--on-spot);
+}
+
+.tile-spot--note {
+  border-color: var(--circle);
+  border-radius: 50%;
+}
+
+.tile-spot[data-done="true"] {
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+.tile-spot[aria-pressed="true"] {
+  border-width: 3px;
+  box-shadow: 0 0 0 3px var(--text-strong);
+}
+
+.tile-spot__label {
+  position: absolute;
+  inset: auto auto 100% -2px;
+  min-inline-size: 18px;
+  padding: 1px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-spot);
+  background: var(--mark);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tile-spot--note .tile-spot__label {
+  background: var(--circle);
+}
+
+.tile-spot__label:empty {
+  display: none;
+}
+
+.tile-note-form {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  background: var(--chrome);
+  border: 1px solid var(--text-strong);
+  pointer-events: auto;
+}
+
+.tile-note-form input {
+  inline-size: 220px;
+}
+
+.tiles__as-game {
+  position: absolute;
+  inset: 10px auto auto 10px;
+  background: var(--chrome);
+}
+
+.tiles__hint {
+  position: absolute;
+  inset: auto auto 10px 10px;
+  max-inline-size: min(420px, calc(100% - 20px));
+  padding: 6px 10px;
+  margin: 0;
+  color: var(--text);
+  background: var(--chrome);
+  border: 1px solid var(--border);
+  pointer-events: none;
+}

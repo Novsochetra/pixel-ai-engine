@@ -26,6 +26,11 @@
     <link rel="stylesheet" href="css/agents.css" />
     <link rel="stylesheet" href="css/agent-card.css" />
     <link rel="stylesheet" href="css/agent-state.css" />
+    <link rel="stylesheet" href="css/tiles.css" />
+    <link rel="stylesheet" href="css/tiles-stage.css" />
+    <link rel="stylesheet" href="css/tiles-panel.css" />
+    <link rel="stylesheet" href="css/tiles-palette.css" />
+    <link rel="stylesheet" href="css/tiles-form.css" />
     <link rel="stylesheet" href="css/touch.css" />
     <link rel="stylesheet" href="css/narrow.css" />
   </head>
@@ -74,6 +79,9 @@
       <div class="menubar__end">
         <button class="menu-button agents-toggle" id="agents-toggle" type="button" aria-pressed="false" aria-label="Agents" title="See what each agent works on">
           <svg class="icon"><use href="#i-agents" /></svg><span class="agents-toggle__name">Agents</span><span class="agents-toggle__count" id="agents-count"></span>
+        </button>
+        <button class="menu-button agents-toggle" id="tiles-toggle" type="button" aria-pressed="false" aria-label="Tiles" title="Make tile sets and try them in a test room">
+          <svg class="icon"><use href="#i-grid" /></svg><span class="agents-toggle__name">Tiles</span><span class="agents-toggle__count" id="tiles-count"></span>
         </button>
         <button class="menu-button sheet-toggle" id="sheet-toggle" type="button" aria-controls="dock" aria-expanded="false">Panels</button>
         <button class="icon-button menubar__theme" id="theme" type="button" title="Light or dark theme"></button>
@@ -214,6 +222,41 @@
       </div>
       <p class="agents__hint">Press an art to watch it live in the editor.</p>
       <div id="agents-list"></div>
+    </section>
+
+    <section class="tiles" id="tiles-page" aria-label="Tiles" hidden>
+      <div class="welcome" id="tiles-empty">
+        <p class="welcome__title">No tile sets yet</p>
+        <p class="welcome__text">Give one painting of a whole block. Out comes a full tile set in a test room. Or ask Claude to make one, and watch.</p>
+        <button class="primary-button" id="tiles-new" type="button">New tile set</button>
+        <button class="text-button" id="tiles-close" type="button">Back to the editor</button>
+      </div>
+      <div class="tiles__work" id="tiles-work" hidden>
+        <div class="tiles__bar" role="toolbar" aria-label="Tile maker">
+          <button class="secondary-button tiles__set" id="tiles-set" type="button" title="Choose a tile set, or make a new one"></button>
+          <div class="segmented tiles__steps" id="tiles-steps" role="group" aria-label="Steps"></div>
+          <div class="tiles__group" role="group" aria-label="Look and mark">
+            <button class="icon-button" id="tiles-back" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button>
+            <button class="text-button" id="tiles-closer" type="button" title="Look closer (+). A press on the picture does it too">Look closer</button>
+            <button class="text-button" id="tiles-circle" type="button" aria-pressed="false" title="Circle a bad spot and say what is wrong (C)">Circle</button>
+            <button class="text-button" id="tiles-build" type="button" aria-pressed="false" title="Lay blocks and decor in the room (B)">Build</button>
+          </div>
+          <div class="tiles__group tiles__group--end">
+            <button class="text-button" id="tiles-check" type="button" aria-pressed="false" title="What looks wrong, and your notes">Notes</button>
+            <button class="text-button" id="tiles-more" type="button" title="Settings, files and more">More</button>
+            <button class="primary-button tiles__main" id="tiles-main" type="button"></button>
+          </div>
+        </div>
+        <div class="tiles__palette" id="tiles-palette" role="group" aria-label="Blocks and decor to lay" hidden></div>
+        <div class="tiles__stage">
+          <canvas id="tiles-canvas" aria-label="The step that shows"></canvas>
+          <div class="tiles__overlay" id="tiles-overlay"></div>
+          <button class="secondary-button tiles__as-game" id="tiles-as-game" type="button" title="The game lays no corner stones and no separate grass yet. Press to see the room with them" hidden>As the game now ×</button>
+          <p class="tiles__hint" id="tiles-hint" role="status" hidden></p>
+          <aside class="tiles__panel" id="tiles-panel" aria-label="About this set" hidden></aside>
+        </div>
+      </div>
+      <dialog class="tiles__dialog" id="tiles-new-dialog" aria-label="New tile set"></dialog>
     </section>
 
     <div class="sheet-scrim" id="sheet-scrim" hidden></div>

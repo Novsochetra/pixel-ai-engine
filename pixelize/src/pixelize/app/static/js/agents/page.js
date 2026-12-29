@@ -1,14 +1,13 @@
 import { byId, el } from '../dom.js';
-import { state, update } from '../store.js';
+import { openPage, switchPage, turnOffPage } from '../pages.js';
+import { onChange, state } from '../store.js';
 import { showToast } from '../toast.js';
 import { makeCard } from './card.js';
 import { currentArt, groupAgents, workingCount } from './facts.js';
-import { followAgents } from './feed.js';
+import { followServer } from './feed.js';
 import { followLive, watchArt } from './live.js';
 
-const HASH = '#agents';
 const TICK = 1000;
-const COVERED = ['.optionsbar', '.tabs', '.workspace', '.statusbar'];
 
 const cards = new Map();
 let agents = [];
@@ -16,7 +15,7 @@ let agents = [];
 function watch(agentId, artId) {
   const agent = agents.find(({ id }) => id === agentId);
   const art = agent.arts.find(({ id }) => id === artId) ?? currentArt(agent);
-  location.hash = '';
+  openPage('editor');
   watchArt(agent, art, Boolean(artId)).catch((error) => showToast(error.message, 'error'));
 }
 
@@ -75,34 +74,26 @@ function take(next) {
   render();
 }
 
-// The page has an address of its own, so Back leaves it and it can be opened straight away.
-function followAddress() {
-  const page = location.hash === HASH ? 'agents' : 'editor';
-  const isAgents = page === 'agents';
-  document.body.dataset.page = page;
-  byId('agents').hidden = !isAgents;
-  byId('agents-toggle').setAttribute('aria-pressed', String(isAgents));
-  COVERED.forEach((part) => (document.querySelector(part).inert = isAgents));
-  update({ page });
-  render();
+// The cards are drawn when the page opens; the editor's other changes are none of theirs.
+let shownPage = '';
+function renderOnOpen({ page }) {
+  if (shownPage !== page) {
+    shownPage = page;
+    render();
+  }
 }
 
-export function switchAgents() {
-  location.hash = state.page === 'agents' ? '' : HASH;
-}
-
-function turnOff() {
-  byId('agents-toggle').hidden = true;
-  location.hash = '';
-}
+export const switchAgents = () => switchPage('agents');
 
 export function listenToAgents() {
-  window.addEventListener('hashchange', followAddress);
   window.addEventListener('resize', render);
-  byId('agents-toggle').addEventListener('click', switchAgents);
-  byId('agents-close').addEventListener('click', switchAgents);
-  followAddress();
-  followAgents(take, turnOff);
+  onChange(renderOnOpen);
+  render();
+  followServer('/api/agents', {
+    onNews: ({ agents: next }) => take(next),
+    onOff: () => turnOffPage('agents'),
+    isLive: () => state.page !== 'tiles',
+  });
   setInterval(() => {
     followLive(agents);
     render();

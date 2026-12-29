@@ -1,5 +1,6 @@
 import argparse
 import os
+import tempfile
 import webbrowser
 from dataclasses import replace
 from pathlib import Path
@@ -16,6 +17,9 @@ from pixelize.app.shelf import Shelf
 from pixelize.guest import reviewer_part
 from pixelize.home import home
 from pixelize.report import PORT
+from pixelize.tiles.board import Board as TilesBoard
+from pixelize.tiles.shelf import Shelf as TilesShelf
+from pixelize.tiles.told import tell_agents_page
 from pixelize.waiting import take_waiting
 
 
@@ -39,13 +43,22 @@ def kept_board(folder: Path) -> Board:
     return board
 
 
+# Without a folder of its own (a server on trial) the sets go when the computer clears its temporary files.
+def kept_tiles(folder: Path | None, board: Board) -> TilesBoard:
+    place = folder / "tiles" if folder else Path(tempfile.mkdtemp(prefix="pixelize-tiles-"))
+    shelf = TilesShelf(place)
+
+    return TilesBoard(shelf, lambda tiles: tell_agents_page(board, shelf, tiles))
+
+
 # Each server gets its own handler class, so two servers in one process keep their own passwords.
-# A server with a password can hold other people's windows, so Claude's commands and the
-# Agents page are off there.
+# A server with a password can hold other people's windows, so Claude's commands, the Agents page and
+# the tile sets are off there.
 def serve(port: int, host: str = "127.0.0.1", password: str = "", folder: Path | None = None) -> Listener:
-    shared = {"relay": None, "board": None}
+    shared = {"relay": None, "board": None, "tiles": None}
     if not password:
-        shared = {"relay": Relay(), "board": kept_board(folder) if folder else Board()}
+        board = kept_board(folder) if folder else Board()
+        shared = {"relay": Relay(), "board": board, "tiles": kept_tiles(folder, board)}
 
     handler = type("PixelizeHandler", (Handler,), {"password": password, **shared})
 

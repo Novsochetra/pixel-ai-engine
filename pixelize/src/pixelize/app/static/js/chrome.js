@@ -62,7 +62,7 @@ function renderColours() {
 }
 
 function titleOf(doc) {
-  const shown = state.page === 'agents' ? 'Agents' : doc?.name;
+  const shown = { agents: 'Agents', tiles: 'Tiles' }[state.page] ?? doc?.name;
 
   return shown ? `${shown} — Pixelize` : 'Pixelize';
 }

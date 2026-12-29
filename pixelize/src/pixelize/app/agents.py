@@ -49,12 +49,14 @@ def number_in(query: str, name: str) -> int:
     return int(text) if text.isdecimal() else 0
 
 
-def list_agents(board: Board, query: str) -> dict:
-    return board.wait(number_in(query, "seen"))
+# The list of agents, or one art's picture.
+def agents_answer(board: Board, action: str, query: str) -> tuple[dict | bytes, str] | None:
+    if not action:
+        return board.wait(number_in(query, "seen")), "application/json"
 
+    png = board.picture(number_in(query, "art")) if action == "/picture" else None
 
-def art_picture(board: Board, query: str) -> bytes | None:
-    return board.picture(number_in(query, "art"))
+    return (png, "image/png") if png else None
 
 
 def take_report(board: Board, body: bytes) -> dict:

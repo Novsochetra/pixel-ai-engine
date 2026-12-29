@@ -1,0 +1,128 @@
+/* It opens over the picture's side only when asked for. */
+.tiles__panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  inline-size: 300px;
+  overflow-y: auto;
+  background: var(--chrome);
+  border-inline-start: 1px solid var(--border);
+}
+
+.tile-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.tile-head .note {
+  grid-column: 1 / -1;
+}
+
+.tile-row__place {
+  display: block;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.tile-head,
+.tile-part {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-block-end: 1px solid var(--border-dark);
+}
+
+.tile-head > *,
+.tile-part > * {
+  margin: 0;
+}
+
+.tile-head__name {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.tile-part__title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.tile-rows {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.tile-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  inline-size: 100%;
+  padding: 6px;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tile-row[aria-pressed="true"] {
+  background: var(--hover);
+}
+
+.tile-row__number {
+  min-inline-size: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-spot);
+  text-align: center;
+  background: var(--mark);
+}
+
+.tile-row__number--note {
+  background: var(--circle);
+}
+
+.tile-note[data-done="true"] .tile-row {
+  opacity: 0.6;
+}
+
+.tile-note__answer {
+  margin: 0 6px 4px 32px;
+  color: var(--text-strong);
+}
+
+.tile-note__buttons {
+  display: flex;
+  padding-inline-start: 24px;
+}
+
+.tile-source {
+  overflow-wrap: anywhere;
+}
+
+.tile-remove {
+  justify-self: start;
+  color: var(--danger);
+}
+
+@media (width < 768px) {
+  .tiles__panel {
+    inset: auto 0 0;
+    inline-size: auto;
+    max-block-size: 60%;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+  }
+}
+
+@media (hover: hover) {
+  .tile-row:hover {
+    background: var(--hover);
+  }
+}
