@@ -10,11 +10,11 @@ from pixelize.tiles.art import (
     mirrored,
     one_over_other,
     rows,
-    solid,
     upside_down,
 )
 from pixelize.tiles.ends import rough_columns, straight_columns
 from pixelize.tiles.joints import met, slab_ends
+from pixelize.tiles.painted import as_painted
 from pixelize.tiles.seams import Loop, cut_along_joints, cut_below_joints, looped, looped_down
 from pixelize.tiles.settings import STONE, Settings
 
@@ -48,7 +48,7 @@ class Parts:
 
 # The first row that is ground nearly all along: a hero's feet stand on it.
 def walk_row(top: Image.Image) -> int:
-    alpha = top.getchannel("A")
+    alpha = as_painted(top).getchannel("A")
     shares = (sum(1 for value in rows(alpha, y, y + 1).get_flattened_data() if value) / top.width
               for y in range(top.height))
 
@@ -57,9 +57,9 @@ def walk_row(top: Image.Image) -> int:
 
 # No hole along the walk line: a column that starts too low moves up to it.
 def levelled(top: Image.Image, walk: int) -> Image.Image:
-    out = top.copy()
+    out, paint = top.copy(), as_painted(top).load()
     for x in range(top.width):
-        first = next((y for y in range(walk, top.height) if solid(top, x, y)), walk)
+        first = next((y for y in range(walk, top.height) if paint[x, y][3]), walk)
         if first > walk:
             out.paste(empty(1, top.height - walk), (x, walk))
             out.paste(top.crop((x, first, x + 1, top.height)), (x, walk))

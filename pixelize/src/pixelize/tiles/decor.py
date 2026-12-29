@@ -4,6 +4,7 @@ from PIL import Image
 
 from pixelize.app.api import Refused
 from pixelize.tiles.art import empty, mirrored, side_by_side
+from pixelize.tiles.painted import as_painted
 from pixelize.tiles.painting import SAMPLE, groups, whole_box
 
 Box = tuple[int, int, int, int]
@@ -56,7 +57,8 @@ def decor_pieces(picture: Image.Image) -> dict[str, Image.Image]:
 
 # All decor in one row, each piece with its own height.
 def decor_sheet(pieces: list[Image.Image]) -> Image.Image:
-    tight = [piece.crop(piece.getbbox()) for piece in pieces if piece.getbbox()]
+    boxes = [as_painted(piece).getbbox() for piece in pieces]
+    tight = [piece.crop(box) for piece, box in zip(pieces, boxes, strict=True) if box]
 
     return side_by_side(*(part for piece in tight for part in (piece, empty(GAP, 1))))
 

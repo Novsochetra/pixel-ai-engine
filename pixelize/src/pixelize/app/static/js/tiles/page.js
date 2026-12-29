@@ -1,4 +1,5 @@
 import { followServer } from '../agents/feed.js';
+import { addTileCommands } from '../claude/tiles.js';
 import { byId } from '../dom.js';
 import { pageAt, turnOffPage } from '../pages.js';
 import { onChange, state } from '../store.js';
@@ -8,6 +9,8 @@ import { listenToTileKeys } from './keys.js';
 import { chosenSet, model, onTilesChange, tilesChanged } from './model.js';
 import { openNewSet } from './new-set.js';
 import { renderPanel } from './panel.js';
+import { followTiles, isPolishing } from './polish.js';
+import { startPolishBar } from './polish-bar.js';
 import { drawStage, renderStage } from './stage.js';
 import { listenToTools, renderTools } from './tools.js';
 
@@ -36,7 +39,7 @@ function render() {
 function take({ sets }) {
   const newest = sets.at(-1)?.number;
   const isNew = model.sets.length > 0 && newest > (model.sets.at(-1)?.number ?? 0);
-  model.sets = sets;
+  Object.assign(model, { sets, isLoaded: true });
   // A new set begins: the page goes to it, as the user wants to see it being made.
   tilesChanged(isNew && !model.draft ? { chosen: newest, step: null, view: null, spot: '' } : {});
 }
@@ -58,6 +61,9 @@ function renderOnOpen({ page }) {
 
 export function listenToTiles() {
   onTilesChange(render);
+  followTiles();
+  addTileCommands();
+  startPolishBar();
   onChange(renderOnOpen);
   byId('tiles-new').addEventListener('click', openNewSet);
   listenToBar();
@@ -68,6 +74,6 @@ export function listenToTiles() {
   openAddressed();
   render();
   new ResizeObserver(drawStage).observe(byId('tiles-canvas'));
-  followServer('/api/tiles', { onNews: take, onOff: () => turnOffPage('tiles'), isLive: () => state.page === 'tiles' });
+  followServer('/api/tiles', { onNews: take, onOff: () => turnOffPage('tiles'), isLive: () => state.page === 'tiles' || isPolishing() });
   setInterval(render, TICK);
 }

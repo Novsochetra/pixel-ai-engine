@@ -1,6 +1,7 @@
 from PIL import Image
 
 from pixelize.tiles.art import empty, first_solid, laid, light_of, mirrored, rows, upside_down
+from pixelize.tiles.painted import as_painted
 from pixelize.tiles.parts import Parts
 from pixelize.tiles.shades import Colour, nook
 
@@ -39,9 +40,9 @@ def corner_in(left_foot: Image.Image, unit: int) -> Image.Image:
 
 # An end that is painted lit does not look finished against a wall, so the darker one of the two runs in.
 def outline_light(left_end: Image.Image) -> float:
-    firsts = first_solid(rows(left_end, 0, left_end.height // 2))
+    firsts, paint = first_solid(rows(left_end, 0, left_end.height // 2)), as_painted(left_end).load()
 
-    return sum(light_of(left_end.getpixel((x, y))) for y, x in enumerate(firsts))
+    return sum(light_of(paint[x, y]) for y, x in enumerate(firsts))
 
 
 # The inner corners in the order of the atlas, made from the painted ends.

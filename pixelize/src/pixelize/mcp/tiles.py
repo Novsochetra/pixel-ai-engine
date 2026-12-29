@@ -6,7 +6,8 @@ from urllib.parse import urlencode
 
 from PIL import Image
 
-from pixelize.mcp.editor import Editor, Problem, Shown
+from pixelize.mcp.editor import Editor, Problem, Shown, image_of, title
+from pixelize.mcp.letters import palette_text
 from pixelize.mcp.preview import close_up, whole_box, zoom_for
 from pixelize.mcp.tiles_text import listed, told
 from pixelize.mcp.tools import full_path
@@ -94,6 +95,20 @@ def look_at_tiles(editor: Editor, given: dict) -> Shown:
     return told(tiles), [close_up(image, box, zoom_for(box))]
 
 
+# The picture opens in the editor, where draw, look and undo work on it as on any other.
+def open_tiles(editor: Editor, given: dict) -> Shown:
+    tiles = set_of(editor, given["set"])
+    if tiles["agent"] not in ("", editor.agent):
+        raise Problem(f"{tiles['name']} belongs to {tiles['agent']}. Change a set of your own, or one of the user's.")
+
+    command = {"do": "tiles", "set": given["set"], "tile": given.get("picture", "room"), "agent": editor.agent}
+    answer = editor.ask(command)
+    colours = palette_text(picture_of(editor, tiles, "pixels"))
+
+    return (f"{title(answer)} Draw on it with draw: each pixel changes in every tile that shows it and in the room. "
+            f"Keep to the set's own colours. {colours}"), parts_of(image_of(answer["png"]))
+
+
 def change_tile_room(editor: Editor, given: dict) -> Shown:
     tiles = ask(editor, "room", given)
 
@@ -130,5 +145,5 @@ def export_tiles(editor: Editor, given: dict) -> Shown:
 
 
 HANDLERS = {"list_tile_sets": list_tile_sets, "tile_painting_words": painting_words, "make_tiles": make_tiles,
-            "look_at_tiles": look_at_tiles, "change_tile_room": change_tile_room, "place_decor": place_decor,
-            "answer_tile_note": answer_tile_note, "export_tiles": export_tiles}
+            "look_at_tiles": look_at_tiles, "open_tiles": open_tiles, "change_tile_room": change_tile_room,
+            "place_decor": place_decor, "answer_tile_note": answer_tile_note, "export_tiles": export_tiles}

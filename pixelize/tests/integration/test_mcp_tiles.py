@@ -3,7 +3,7 @@ import json
 import pytest
 from PIL import Image
 from tile_art import decor, pattern
-from tiles_page import PAGE, ask
+from tiles_page import PAGE, ask, sets_at
 from window import call, text_of
 
 AGENT = {"agent": "Tile maker"}
@@ -68,3 +68,20 @@ def test_the_words_for_a_painting_come_with_no_set(editor):
 def test_a_missing_painting_is_named(editor):
     assert "nothing.png not found" in text_of(
         call(editor, "make_tiles", name="Bank", paintings={"pattern": "/nothing.png"}, **AGENT))
+
+
+def test_an_agent_opens_a_tile_picture_to_mend_its_pixels(editor, window, made):
+    opened = call(editor, "open_tiles", set=1, picture="kit", **AGENT)
+    command = window.commands[-1]
+
+    assert (command["do"], command["set"], command["tile"], command["agent"]) == ("tiles", 1, "kit", "Tile maker")
+    assert "each pixel changes in every tile" in text_of(opened) and "colours, most used first" in text_of(opened)
+    assert call(editor, "open_tiles", set=1, agent="Another")["isError"]
+
+
+def test_an_agent_reads_how_many_pixels_were_changed_by_hand(editor, server, made):
+    address = f"http://127.0.0.1:{server.server_address[1]}"
+    edition = sets_at(address)[0]["edition"]
+    ask(address, "polish", PAGE, set=1, edition=edition, picture="kit", pixels=[[40, 20, "#ff0000"]])
+
+    assert "1 pixels were changed by hand" in text_of(call(editor, "look_at_tiles", set=1))

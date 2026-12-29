@@ -59,7 +59,12 @@ class TileSet:
     placed: list[Placed] = field(default_factory=list)
     # The room as the game lays it today, which has no corner stones and no cover of its own yet.
     as_game: bool = False
-    # When the user said yes to these very tiles. Making them again takes it back.
+    # How often it was made from its paintings, how many of its pixels were touched up since, and how many touch-ups
+    # did not fit when it was made again.
+    edition: int = 0
+    polished: int = 0
+    unfit: int = 0
+    # When the user said yes to these very tiles. Another pixel takes it back.
     yes_at: float | None = None
 
     def summary(self) -> dict:

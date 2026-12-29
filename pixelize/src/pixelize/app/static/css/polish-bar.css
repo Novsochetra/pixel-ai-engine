@@ -1,0 +1,49 @@
+.polish-bar {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-start: 50%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 20px);
+  padding: 4px;
+  white-space: nowrap;
+  background: var(--chrome-high);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+  transform: translateX(-50%);
+}
+
+.polish-bar[hidden] {
+  display: none;
+}
+
+.polish-bar select {
+  min-inline-size: 0;
+  max-inline-size: 260px;
+}
+
+.polish-bar__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+}
+
+/* A message floats over the bar, not on it. */
+body:has(.polish-bar:not([hidden])) .toast {
+  inset-block-end: 84px;
+}
+
+@media (width < 768px) {
+  .polish-bar select {
+    max-inline-size: 150px;
+  }
+
+  body:has(.polish-bar:not([hidden])) .toast {
+    inset-block-end: calc(150px + env(safe-area-inset-bottom));
+  }
+}

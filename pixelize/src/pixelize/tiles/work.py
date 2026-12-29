@@ -9,6 +9,7 @@ from pixelize.tiles.checks.every_check import marks_of
 from pixelize.tiles.cutting import settings_for
 from pixelize.tiles.decor import decor_boxes, lay_decor
 from pixelize.tiles.making import EXTRA_FILES, FILES, make_steps, wear_of
+from pixelize.tiles.polish.work import polish_again
 from pixelize.tiles.records import MAKING, READY, ROOM, STEPS, STUCK, TileSet
 from pixelize.tiles.room.draw import draw_room
 from pixelize.tiles.room.grid import BARE, GROUND
@@ -42,8 +43,12 @@ def show_pictures(board: Board, tiles: TileSet, done: str, pictures: dict[str, I
     board.show(tiles, steps_done=step(done), drawn=tiles.drawn + 1)
 
 
+def worn_files(tiles: TileSet, is_plain: bool = False) -> list[str]:
+    return [*FILES, *(name for name in EXTRA_FILES if name in tiles.made and not is_plain)]
+
+
 def wear_in(board: Board, tiles: TileSet, is_plain: bool = False) -> Wear:
-    kept = [*FILES, *(name for name in EXTRA_FILES if name in tiles.made and not is_plain)]
+    kept = worn_files(tiles, is_plain)
 
     return wear_of({name: board.shelf.picture(tiles.number, name) for name in kept}, tiles.settings)
 
@@ -55,14 +60,12 @@ def with_decor(board: Board, tiles: TileSet, room: Image.Image) -> Image.Image:
     return lay_decor(room, board.shelf.picture(tiles.number, "decor"), tiles.decor, tiles.placed)
 
 
-# The blocks one paints with, as pictures, and where each decor piece is in its own.
+# The blocks one paints with, as pictures.
 def lay_palette(board: Board, tiles: TileSet) -> None:
     wear, number = wear_in(board, tiles), tiles.number
     board.shelf.save_picture(number, "block", sample(wear, GROUND))
     if wear.cover:
         board.shelf.save_picture(number, "bareblock", sample(wear, BARE))
-
-    tiles.decor = decor_boxes(board.shelf.picture(number, "decor")) if "decor" in tiles.made else []
 
 
 # Draws the room and shows it at once, then looks for what is wrong in it.
@@ -90,6 +93,8 @@ def make(board: Board, tiles: TileSet, settings: Settings, given: dict[str, tupl
                 tiles.made = list(pictures) if done == "tiles" else tiles.made
                 show_pictures(board, tiles, done, pictures)
 
+            tiles.decor = decor_boxes(pictures["decor"]) if "decor" in tiles.made else []
+            polish_again(board, tiles, paintings)
             lay_palette(board, tiles)
             lay_room(board, tiles)
         except Refused as refused:

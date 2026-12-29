@@ -1,6 +1,7 @@
 from PIL import Image
 
 from pixelize.tiles.art import CLEAR, columns, empty, laid, left_and_right, rows
+from pixelize.tiles.painted import as_painted
 from pixelize.tiles.seams import Loop, looped
 
 Tops = dict[str, Image.Image]
@@ -12,7 +13,7 @@ ENDS = ("l", "r", "one")
 
 
 def lying_row(cover: Image.Image) -> int:
-    alpha = cover.getchannel("A")
+    alpha = as_painted(cover).getchannel("A")
     shares = (sum(1 for value in rows(alpha, y, y + 1).get_flattened_data() if value) / cover.width
               for y in range(cover.height))
 

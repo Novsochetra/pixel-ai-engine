@@ -31,12 +31,14 @@ function onDown(event) {
     }
 
     gesture = { kind: 'pinch', doc };
+    state.isDrawing = true;
 
     return;
   }
 
   const isPan = event.button === 1 || spaceHeld;
   gesture ??= startGesture(event, doc, { point, isPan });
+  state.isDrawing = Boolean(gesture);
   stage.dataset.panning = String(gesture?.kind === 'pan');
 }
 
@@ -86,6 +88,7 @@ function onMove(event) {
 function finish() {
   const ended = gesture;
   gesture = null;
+  state.isDrawing = false;
   if (ended) {
     endGesture(ended);
   }

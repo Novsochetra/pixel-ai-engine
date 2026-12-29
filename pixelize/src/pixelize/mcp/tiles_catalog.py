@@ -1,6 +1,7 @@
 from pixelize.mcp.catalog import AREA, tool
 from pixelize.palettes import FEWEST_COLOURS
 from pixelize.tiles.cutting import PAINTINGS
+from pixelize.tiles.making import EXTRA_FILES, FILES
 from pixelize.tiles.room.edit import NAMES
 from pixelize.tiles.settings import KINDS, TILES
 
@@ -65,6 +66,14 @@ TOOLS = [
         "area": {**AREA, "description": "[left, top, right, bottom] of the room, in pixels"},
         "step": {"enum": ["room", "tiles", "pixels", "pieces"]},
     }, ["set"]),
+    tool("open_tiles", "Open a picture of a tile set in the editor to mend single pixels with draw, while the user can "
+         "draw on it too. A pixel changes in every tile that shows it and in the room, at once, and stays when the set "
+         "is made again. It takes the user's yes back. Make the tiles again from a better painting when more than a "
+         "few spots are wrong.", {
+             "set": SET,
+             "picture": {"enum": ["room", *FILES, *EXTRA_FILES, "decor", "pixels"], "description": "room if left out: "
+                         "draw where you see the fault. pixels has every painted piece once"},
+         }, ["set"]),
     tool("change_tile_room", "Lay blocks in a set's test room, or bring the first room back, and see it.",
          {"set": SET, "strokes": BLOCKS, "reset": {"type": "boolean"},
           "as_game": {"type": "boolean", "description": "True: as the game lays it today, with no corner stones"}},

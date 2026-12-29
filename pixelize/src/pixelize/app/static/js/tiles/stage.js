@@ -1,16 +1,15 @@
 import { drawChecker } from '../checker.js';
 import { byId } from '../dom.js';
 import { oncePerFrame } from '../frames.js';
-import { isRoomStep, picturesOf, shownStep, showsRoom, stacked } from './facts.js';
-import { drawGhost } from './ghost.js';
+import { toPixel } from '../view.js';
+import { kindOf, picturesOf, shownStep, showsRoom, stacked } from './facts.js';
+import { drawGhost, drawPainted } from './ghost.js';
 import { chosenSet, model } from './model.js';
 import { placeOverlay } from './overlay.js';
 import { pictureAt } from './pictures.js';
-import { onStage } from './places.js';
+import { nearestTo, onStage } from './places.js';
 import { pictureAddress } from './requests.js';
 import { freeBox, startView, viewOf } from './start-view.js';
-
-const kindOf = (step) => (isRoomStep(step) ? 'room' : step);
 
 // The pictures on the canvas now. New ones take their place only when they have loaded, so nothing blinks.
 let shown = null;
@@ -61,15 +60,21 @@ function aim() {
   }
 }
 
-function drawPainted(context, { tile }) {
-  const styles = getComputedStyle(document.documentElement);
-  context.globalAlpha = 0.6;
-  for (const { block, column, row } of model.painted) {
-    context.fillStyle = styles.getPropertyValue(`--block-${block}`);
-    context.fillRect(column * tile, (row * tile) / 2, tile, tile / 2);
+// The picture nearest to the middle of the stage, and where in it that middle is.
+export function atMiddle() {
+  const isThere = shown && shown.set === chosenSet()?.number;
+  // A hidden window has not drawn yet, and so has not fitted the picture.
+  if (isThere && !model.view) {
+    fitStage();
   }
 
-  context.globalAlpha = 1;
+  if (!isThere || !model.view) {
+    return null;
+  }
+
+  const { width, height } = freeBox(stageBox(), byId('tiles-panel'));
+
+  return nearestTo(shown.placed, toPixel(model.view, width / 2, height / 2));
 }
 
 function sized(canvas) {

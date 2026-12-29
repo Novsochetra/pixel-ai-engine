@@ -76,7 +76,7 @@ export function menuGroups(actions) {
       ['Move the drawing down', `${shift}↓`, () => actions.nudgeFrame(0, 1), hasFrames],
     ]],
     ['Image', [
-      ['Pixelize again', `${command}↩`, actions.pixelize, () => Boolean(activeDoc()) && !state.busy],
+      ['Pixelize again', `${command}↩`, actions.pixelize, () => Boolean(activeDoc()) && !activeDoc().ofSet && !state.busy],
       ['Pixelize all pictures', '', actions.pixelizeAll, () => state.docs.length > 1 && !state.busy],
       null,
       ['Replace colour…', '', actions.replaceColour, hasPicture],

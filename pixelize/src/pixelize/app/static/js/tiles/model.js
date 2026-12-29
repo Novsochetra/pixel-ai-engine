@@ -4,6 +4,7 @@ const listeners = new Set();
 
 export const model = {
   sets: [],
+  isLoaded: false,
   chosen: null,
   // The step picked by hand, or null to go along with the newest one.
   step: null,

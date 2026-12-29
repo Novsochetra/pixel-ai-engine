@@ -2,6 +2,8 @@ from itertools import accumulate
 
 from PIL import Image
 
+from pixelize.tiles.painted import as_painted
+
 CLEAR = (0, 0, 0, 0)
 LIGHT = (0.3, 0.59, 0.11)
 Flip = Image.Transpose
@@ -71,13 +73,9 @@ def split_down(strip: Image.Image, cell: int) -> list[Image.Image]:
     return [rows(strip, y, y + cell) for y in range(0, strip.height, cell)]
 
 
-def solid(part: Image.Image, x: int, y: int) -> bool:
-    return part.getpixel((x, y))[3] > 0
-
-
 # How many clear pixels come before the first solid one, in each row; a row with none has 0.
 def first_solid(part: Image.Image) -> list[int]:
-    alpha = part.getchannel("A")
+    alpha = as_painted(part).getchannel("A")
     found = (row_box(alpha, y) for y in range(part.height))
 
     return [box[0] if box else 0 for box in found]

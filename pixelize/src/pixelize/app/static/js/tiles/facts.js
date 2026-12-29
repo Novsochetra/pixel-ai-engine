@@ -18,6 +18,8 @@ const GAP = 12;
 const FILES = ['kit', 'mat', 'fill', 'fringe'];
 export const isRoomStep = (step) => step === 'room' || step === 'marks';
 
+export const kindOf = (step) => (isRoomStep(step) ? 'room' : step);
+
 export function picturesOf(set, step) {
   if (step === 'paintings') {
     return Object.keys(set.sources).map((name) => `painting-${name}`);

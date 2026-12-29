@@ -72,3 +72,15 @@ export function drawGhost(context, set, onLoad) {
     drawBrush(context, set);
   }
 }
+
+// Blocks just laid, until the room comes back with them.
+export function drawPainted(context, { tile }) {
+  const styles = getComputedStyle(document.documentElement);
+  context.globalAlpha = 0.6;
+  for (const { block, column, row } of model.painted) {
+    context.fillStyle = styles.getPropertyValue(`--block-${block}`);
+    context.fillRect(column * tile, (row * tile) / 2, tile, tile / 2);
+  }
+
+  context.globalAlpha = 1;
+}

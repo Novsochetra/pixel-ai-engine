@@ -3,6 +3,7 @@ from statistics import quantiles
 from PIL import Image
 
 from pixelize.tiles.art import empty, first_solid, rows
+from pixelize.tiles.painted import as_painted
 
 # In pixels of a 16 pixel tile. How deep a stone at an end may lie behind the ground's own edge, and how far out
 # earth wobbles; this many solid pixels side by side are ground, not a blade of grass.
@@ -11,8 +12,8 @@ SUNK, OUT, FIRM = 3, 1, 5
 EDGE = 34
 
 
-def ground_start(face: Image.Image, y: int, firm: int) -> int:
-    solids = [value > 0 for value in rows(face.getchannel("A"), y, y + 1).get_flattened_data()]
+def ground_start(alpha: Image.Image, y: int, firm: int) -> int:
+    solids = [value > 0 for value in rows(alpha, y, y + 1).get_flattened_data()]
 
     return next((x for x in range(len(solids) - firm) if all(solids[x:x + firm])), 0)
 
@@ -32,7 +33,8 @@ def straight_columns(face: Image.Image, cell: int, unit: int) -> Image.Image:
 # The same for earth: each row begins with its own painted outline, a little in or out, so no stone and no
 # blade of grass is cut flat. Blades that would be cut are left out.
 def rough_columns(face: Image.Image, cell: int, unit: int) -> Image.Image:
-    starts = [ground_start(face, y, FIRM * unit) for y in range(face.height)]
+    alpha = as_painted(face).getchannel("A")
+    starts = [ground_start(alpha, y, FIRM * unit) for y in range(face.height)]
     edge = int(quantiles(starts, n=100, method="inclusive")[EDGE])
     out = empty(cell, face.height)
     for y, at in enumerate(starts):

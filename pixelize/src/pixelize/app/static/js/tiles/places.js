@@ -28,3 +28,11 @@ export function onStage(placed, { picture, box }) {
 
   return [box[0] + x, box[1] + y, box[2] + x, box[3] + y];
 }
+
+// The picture that is nearest to a place on the stage, with that place in its own pixels, kept inside it.
+export function nearestTo(placed, spot) {
+  const inside = placed.map(({ image, x, y, name }) => ({ name, x: clip(spot.x - x, image.width), y: clip(spot.y - y, image.height), left: x, top: y }));
+  const far = ({ x, y, left, top }) => Math.hypot(left + x - spot.x, top + y - spot.y);
+
+  return inside.reduce((best, each) => (far(each) < far(best) ? each : best));
+}

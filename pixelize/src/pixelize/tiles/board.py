@@ -16,6 +16,8 @@ class Board:
         self.shelf, self.tell = shelf, tell
         self.sets = {tiles.number: tiles for tiles in shelf.load()}
         self.works: dict[int, RLock] = {}
+        # What polishing knows about a set, kept as it takes a moment to work out.
+        self.polishers: dict[int, object] = {}
         # A page open since before a restart must not meet the number it already has.
         self.version = round(time.time() * 1000)
 
@@ -52,6 +54,7 @@ class Board:
     def remove(self, tiles: TileSet) -> None:
         with self.changed:
             self.sets.pop(tiles.number, None)
+            self.polishers.pop(tiles.number, None)
             self.shelf.remove(tiles.number)
             self.version += 1
             self.changed.notify_all()

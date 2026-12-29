@@ -23,6 +23,14 @@ def spot(item: dict) -> str:
     return f"at {item['box']}{place}"
 
 
+# Pixels the user or an agent drew stay when a set is made again, where the same art is still there.
+def by_hand(tiles: dict) -> list[str]:
+    drawn, lost = tiles["polished"], tiles["unfit"]
+    kept = [f"{drawn} pixels were changed by hand; they stay when the set is made again."] if drawn else []
+
+    return kept + ([f"{lost} pixels changed by hand no longer fit the new art, so they are not on it."] if lost else [])
+
+
 # What an agent must know after each step: the marks, the user's notes, the room's size and the decor there is.
 def told(tiles: dict) -> str:
     room, tile = tiles["room"], tiles["tile"]
@@ -36,4 +44,4 @@ def told(tiles: dict) -> str:
               for item in tiles["placed"]]
     size = f"The room has {len(room[0])} columns of {tile} pixels and {len(room)} rows of {tile // 2}."
 
-    return "\n".join([listed(tiles), size, *marks, *notes, *decor, *placed])
+    return "\n".join([listed(tiles), size, *by_hand(tiles), *marks, *notes, *decor, *placed])

@@ -21,6 +21,8 @@ export const state = {
   exportScale: 4,
   busy: '',
   hover: null,
+  // From a press on the canvas until it is let go.
+  isDrawing: false,
   playing: false,
   fps: 12,
   onion: false,

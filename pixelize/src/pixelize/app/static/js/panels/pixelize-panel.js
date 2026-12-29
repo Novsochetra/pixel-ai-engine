@@ -32,6 +32,10 @@ function backgroundRow() {
 
 function noteText() {
   const doc = activeDoc();
+  if (doc?.ofSet) {
+    return 'Part of a tile set: what you draw goes into every tile and into the test room.';
+  }
+
   if (!doc?.info) {
     return 'Settings apply when a picture is opened, and to Pixelize again.';
   }
@@ -60,7 +64,7 @@ export function renderPixelizePanel(actions) {
     row('Width', select(settings.width, widths, (width) => change({ width }), 'Width')),
     backgroundRow(),
     el('div', { class: 'actions' },
-      el('button', { class: 'primary-button', type: 'button', disabled: !activeDoc() || Boolean(busy), title: 'Pixelize this picture again (⌘↩)', onClick: actions.pixelize }, 'Pixelize'),
+      el('button', { class: 'primary-button', type: 'button', disabled: !activeDoc() || Boolean(activeDoc().ofSet) || Boolean(busy), title: 'Pixelize this picture again (⌘↩)', onClick: actions.pixelize }, 'Pixelize'),
       el('button', { class: 'secondary-button', type: 'button', disabled: docs.length < 2 || Boolean(busy), title: 'Pixelize every open picture with these settings', onClick: actions.pixelizeAll }, 'All pictures')),
     el('p', { class: 'note', 'aria-live': 'polite' }, noteText()),
   );

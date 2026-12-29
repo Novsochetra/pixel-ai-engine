@@ -1,6 +1,7 @@
 import { byId, el } from '../dom.js';
 import { VIEWS } from './bar-facts.js';
 import { KINDS } from './facts.js';
+import { byHandWords } from './linked.js';
 import { chosenSet, model, tilesChanged } from './model.js';
 import { askTiles } from './requests.js';
 import { settingsForm } from './settings-form.js';
@@ -47,6 +48,12 @@ function notesPart(set) {
   return part(`Your notes (${set.notes.length})`, hint, el('ol', { class: 'tile-rows' }, ...set.notes.map((note) => noteRow(set, note))));
 }
 
+function byHandPart(set) {
+  const words = byHandWords(set);
+
+  return words ? part('Pixels', el('p', { class: 'note' }, `${words}. They stay when the set is made again, where the art is the same.`)) : null;
+}
+
 function removeSet(set) {
   if (window.confirm(`Remove ${set.name}? Its paintings, tiles and notes go too. This cannot be undone.`)) {
     askTiles('remove', { set: set.number });
@@ -73,7 +80,7 @@ function aboutParts(set) {
 }
 
 const DRAWERS = {
-  check: (set) => [headPart('To check'), marksPart(set), notesPart(set)],
+  check: (set) => [headPart('To check'), marksPart(set), notesPart(set), byHandPart(set)].filter(Boolean),
   about: aboutParts,
 };
 

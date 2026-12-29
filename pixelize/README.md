@@ -166,6 +166,7 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | `report` | shows art made outside the editor on the Agents page, or that the agent waits or is stuck |
 | `tile_painting_words`, `make_tiles` | the words to ask a painter with; a tile set from the paintings (see "Tiles") |
 | `list_tile_sets`, `look_at_tiles` | the sets with their marks, your notes and your yes; one step or one spot, enlarged |
+| `open_tiles` | a picture of a set opened in the editor, to mend single pixels with `draw` |
 | `change_tile_room`, `place_decor` | lays blocks in the test room, and decor over them |
 | `answer_tile_note`, `export_tiles` | answers a note of yours; writes the game's files, never over others unless told to |
 
@@ -283,8 +284,8 @@ colours are Pixelize's, with all pieces on one sheet, so they share one small se
 - **A wall and its edges**: a large wall (2048 by 900 pixels or more, or it shows where it starts again), and on magenta a long top, a long underside and two ends.
 - **Decor** (as well): plants, stones and roots, apart from each other on magenta.
 
-**The bar** has all there is to press: the set, five steps (keys 1 to 5), Look closer (+ and −), Circle (C), Build
-in the room (B), Notes, More, and one main button that goes on to the next step (⌘↩). A press on the picture looks
+**The bar** has all there is to press: the set, five steps (keys 1 to 5), closer and back (+ and −), Circle (C), Edit
+(E), Build in the room (B), Notes, More, and one main button that goes on to the next step (⌘↩). A press on the picture looks
 closer too, and ⇧ steps back. More has the settings: the material, the tile (16 or 32 pixels; 32 takes about four
 times as long), the colours and the tone.
 
@@ -302,6 +303,14 @@ change the same room.
 slant, a broken end, a stone that comes again too soon, a seam, a ruler-straight edge, a plastic look, loose pixels,
 too many colours, a walk line that is not bright. There is no score. Circle a spot in any step to leave a note; the agent
 reads it and answers. Only you can say yes, on the page, and new tiles need a new yes.
+
+**Mend single pixels** in the editor. Press Edit (E) and the picture opens as a tab at the same spot, with every tool of
+the editor and the set's own colours in the palette. Draw where you see the fault, in the test room too: Pixelize finds
+the tile pixel under it, and changes it in every tile and every place that shows it. Each stroke is saved by itself,
+undo takes it back everywhere, and Tiles goes back to the page. An agent does the same with `open_tiles` and `draw`,
+also while you draw: each sees the other's strokes at once, and undo takes back only what was drawn in that tab. The changes stay
+when the set is made again, where the same art is still there; the page says how many no longer fit. A changed set
+needs a new yes. A set made by an older Pixelize must be made again once before it can be changed.
 
 **The files** have the names and layout that Steel & Dust 2 reads for a strip kit: `kit-`, `mat-`, `fill-`
 and `fringe-<name>.png`. A pattern gives more: `bare-kit-`, `bare-mat-`, `cover-` and `corner-<name>.png`, and decor

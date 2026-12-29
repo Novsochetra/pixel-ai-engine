@@ -13,7 +13,8 @@ its own agent name in every call, and keeps it. Use report to say you wait for t
 When a picture you opened is saved and you are done with it, close it with close_picture, so tabs do not pile up.
 Ground, walls and floors of a game: make a tile set first, and have the user say yes to it in its test room,
 before trees, props and animals. tile_painting_words gives the words to ask a painter with, make_tiles cuts the
-painting, look_at_tiles shows the room with the marks and the user's notes. Only the user can say yes."""
+painting, look_at_tiles shows the room with the marks and the user's notes, and open_tiles
+opens it in the editor to mend single pixels with draw. Only the user can say yes."""
 
 # What changes nothing, and what may replace a file.
 READS = ("list_pictures", "look", "frames", "list_tile_sets", "look_at_tiles", "tile_painting_words")

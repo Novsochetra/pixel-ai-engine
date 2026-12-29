@@ -4,6 +4,7 @@ from math import inf, pi, sin
 from PIL import Image
 
 from pixelize.tiles.art import CLEAR, columns, light_of, side_by_side, turned
+from pixelize.tiles.painted import as_painted
 
 NEXT_STEP = 70
 # The winds of a winding line: how many in its length, and how wide each is, as a share.
@@ -36,7 +37,7 @@ def difference(one: tuple, other: tuple) -> int:
 def joined(left: Image.Image, right: Image.Image, overlap: int, whole: float = 0) -> Image.Image:
     edge = left.width - overlap
     old, new = columns(left, edge, left.width), columns(right, 0, overlap)
-    before, after = old.load(), new.load()
+    before, after = as_painted(old).load(), as_painted(new).load()
     cost = [[difference(before[x, y], after[x, y]) + whole * (light_of(before[x, y]) + light_of(after[x, y]))
              for x in range(overlap)] for y in range(old.height)]
     for y, at in enumerate(best_line(cost)):
@@ -91,7 +92,7 @@ def clear_past(part: Image.Image, first: int, line: list[int]) -> Image.Image:
 # Clears all past a line that runs along the painted dark joints between two columns. Where the paint has no
 # joint the line would run straight down; a wander pulls it along a winding way instead.
 def cut_along_joints(part: Image.Image, first: int, last: int, wander: float = 0) -> Image.Image:
-    pixels = part.load()
+    pixels = as_painted(part).load()
     wide = last - first
     cost = [[(light_of(pixels[x, y]) if pixels[x, y][3] else 255)
              + wander * abs(x - first - winding(y, part.height) * wide) * PAINTED_UNIT / wide

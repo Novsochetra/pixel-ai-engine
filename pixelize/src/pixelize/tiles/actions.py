@@ -9,6 +9,7 @@ from pixelize.tiles.cutting import PAINTINGS, is_enough
 from pixelize.tiles.decor_actions import change_decor
 from pixelize.tiles.notes import add_note, answer_note
 from pixelize.tiles.owners import Asker, own_set
+from pixelize.tiles.polish.actions import polish
 from pixelize.tiles.read_settings import changed_settings
 from pixelize.tiles.records import YOU
 from pixelize.tiles.room.edit import edited_room
@@ -83,4 +84,4 @@ def remove(board: Board, given: dict, asker: Asker) -> dict:
 
 
 ACTIONS = {"new": new_set, "change": change, "room": change_room, "decor": change_decor, "note": add_note,
-           "answer": answer_note, "yes": say_yes, "remove": remove}
+           "answer": answer_note, "polish": polish, "yes": say_yes, "remove": remove}

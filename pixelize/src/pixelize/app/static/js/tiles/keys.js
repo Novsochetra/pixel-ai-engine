@@ -1,3 +1,4 @@
+import { byId } from '../dom.js';
 import { state } from '../store.js';
 import { VIEWS } from './bar-facts.js';
 import { runMain, showStep } from './bar.js';
@@ -9,7 +10,7 @@ import { build, circle, letGo, lookCloser, stepBack } from './tools.js';
 const inRoom = (act) => () => showsRoom(chosenSet(), model.step) && act();
 
 const STEP_KEYS = Object.fromEntries(VIEWS.map(([name], i) => [i + 1, () => showStep(name)]));
-const KEYS = { '+': lookCloser, '=': lookCloser, '-': stepBack, 0: showWhole, h: letGo, c: circle, b: inRoom(build), escape: leave, ...STEP_KEYS };
+const KEYS = { '+': lookCloser, '=': lookCloser, '-': stepBack, 0: showWhole, h: letGo, c: circle, b: inRoom(build), e: () => byId('tiles-edit').click(), escape: leave, ...STEP_KEYS };
 
 // Esc goes back one thing at a time: the tool first, then the open side.
 function leave() {

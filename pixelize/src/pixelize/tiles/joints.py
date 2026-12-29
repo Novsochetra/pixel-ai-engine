@@ -3,6 +3,7 @@ from collections.abc import Callable
 from PIL import Image
 
 from pixelize.tiles.art import columns, light_of
+from pixelize.tiles.painted import as_painted
 from pixelize.tiles.seams import joined
 
 # A joint is a line at least this deep, against the deepest one of the top.
@@ -13,14 +14,14 @@ WHOLE = 6
 # How much darker each column of a painted top is than the ones beside it: a joint between two slabs is a
 # thin dark line down through the stone.
 def joint_depths(top: Image.Image, walk: int, tall: int) -> list[float]:
-    pixels = top.load()
+    pixels = as_painted(top).load()
     lights = [sum(light_of(pixels[x, y]) for y in range(walk, walk + tall)) / tall for x in range(top.width)]
 
     return [min(lights[max(x - 2, 0)], lights[min(x + 2, top.width - 1)]) - light for x, light in enumerate(lights)]
 
 
 def darkest_column(run: Image.Image, first: int) -> int:
-    pixels = run.load()
+    pixels = as_painted(run).load()
     lights = {x: sum(light_of(pixels[x, y]) for y in range(run.height) if pixels[x, y][3])
               for x in range(first, run.width)}
 
@@ -37,7 +38,9 @@ def met(end: Image.Image, run: Image.Image, first: int) -> Image.Image:
 
 # How much grows over the walk line there: a slab cut through a plant would leave half of it.
 def growth(top: Image.Image, walk: int, left: int, right: int) -> int:
-    return sum(1 for value in top.getchannel("A").crop((left, 0, right, walk)).get_flattened_data() if value)
+    alpha = as_painted(top).getchannel("A").crop((left, 0, right, walk))
+
+    return sum(1 for value in alpha.get_flattened_data() if value)
 
 
 # Where a slab for the left end and one for the right end begin: the left one right after a joint, the right

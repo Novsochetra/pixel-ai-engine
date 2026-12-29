@@ -46,7 +46,7 @@ const actions = {
   ...partActions,
   open: () => chooseFiles(false),
   openAsItIs: () => chooseFiles(true),
-  pixelize: () => activeDoc() && !state.busy && pixelizeDoc(activeDoc()).catch((error) => failed(error.message)),
+  pixelize: () => activeDoc() && !activeDoc().ofSet && !state.busy && pixelizeDoc(activeDoc()).catch((error) => failed(error.message)),
   pixelizeAll: () => !state.busy && pixelizeAll(failed),
   undo,
   redo,
@@ -103,7 +103,7 @@ function render() {
   }
 
   if (doc?.pixels) {
-    doc.palette ??= paletteOf(doc.pixels);
+    doc.palette ??= doc.ofSet?.colours ?? paletteOf(doc.pixels);
   }
 
   const docKey = `${state.activeId}:${doc?.version}:${state.docs.length}:${state.busy}`;
