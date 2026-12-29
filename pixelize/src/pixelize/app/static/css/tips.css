@@ -1,0 +1,30 @@
+.tip {
+  position: fixed;
+  display: none;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  max-inline-size: 240px;
+  padding: 7px 9px;
+  margin: 0;
+  color: var(--text);
+  pointer-events: none;
+  background: var(--chrome);
+  border: 1px solid var(--text-dim);
+}
+
+.tip:popover-open {
+  display: grid;
+}
+
+.tip__name {
+  color: var(--text-strong);
+}
+
+.tip__key {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.tip__words {
+  grid-column: 1 / -1;
+}

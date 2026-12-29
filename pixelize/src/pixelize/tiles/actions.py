@@ -4,11 +4,12 @@ import time
 
 from pixelize.app.agents import LONGEST_NAME, LONGEST_NOTE, words
 from pixelize.app.api import Refused, read_picture
+from pixelize.app.asker import Asker
 from pixelize.tiles.board import Board
 from pixelize.tiles.cutting import PAINTINGS, is_enough
 from pixelize.tiles.decor_actions import change_decor
 from pixelize.tiles.notes import add_note, answer_note
-from pixelize.tiles.owners import Asker, own_set
+from pixelize.tiles.owners import own_set
 from pixelize.tiles.polish.actions import polish
 from pixelize.tiles.read_settings import changed_settings
 from pixelize.tiles.records import YOU

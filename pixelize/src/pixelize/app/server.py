@@ -17,6 +17,9 @@ from pixelize.app.shelf import Shelf
 from pixelize.guest import reviewer_part
 from pixelize.home import home
 from pixelize.report import PORT
+from pixelize.scenes.board import Board as ScenesBoard
+from pixelize.scenes.shelf import Shelf as ScenesShelf
+from pixelize.scenes.told import tell_agents_page as tell_of_scene
 from pixelize.tiles.board import Board as TilesBoard
 from pixelize.tiles.shelf import Shelf as TilesShelf
 from pixelize.tiles.told import tell_agents_page
@@ -51,14 +54,22 @@ def kept_tiles(folder: Path | None, board: Board) -> TilesBoard:
     return TilesBoard(shelf, lambda tiles: tell_agents_page(board, shelf, tiles))
 
 
+def kept_scenes(folder: Path | None, board: Board) -> ScenesBoard:
+    place = folder / "scenes" if folder else Path(tempfile.mkdtemp(prefix="pixelize-scenes-"))
+    shelf = ScenesShelf(place)
+
+    return ScenesBoard(shelf, lambda scene: tell_of_scene(board, shelf, scene))
+
+
 # Each server gets its own handler class, so two servers in one process keep their own passwords.
-# A server with a password can hold other people's windows, so Claude's commands, the Agents page and
-# the tile sets are off there.
+# A server with a password can hold other people's windows, so Claude's commands, the Agents page,
+# the tile sets and the scenes are off there.
 def serve(port: int, host: str = "127.0.0.1", password: str = "", folder: Path | None = None) -> Listener:
-    shared = {"relay": None, "board": None, "tiles": None}
+    shared = {"relay": None, "board": None, "tiles": None, "scenes": None}
     if not password:
         board = kept_board(folder) if folder else Board()
-        shared = {"relay": Relay(), "board": board, "tiles": kept_tiles(folder, board)}
+        shared = {"relay": Relay(), "board": board, "tiles": kept_tiles(folder, board),
+                  "scenes": kept_scenes(folder, board)}
 
     handler = type("PixelizeHandler", (Handler,), {"password": password, **shared})
 

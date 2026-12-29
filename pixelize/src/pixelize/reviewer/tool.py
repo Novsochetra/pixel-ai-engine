@@ -26,8 +26,9 @@ REVIEW = tool("review", "Have a fresh reviewer compare a picture, or one area of
 TOOLS = [{**REVIEW, "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": True}}]
 
 
-def send(editor: Editor, art: Image.Image, what: str) -> dict:
-    request = urllib.request.Request(f"{editor.address}/api/reviewer?{urlencode({'what': what})}", data=png_of(art),
+def send(editor: Editor, art: Image.Image, what: str, kind: str = "") -> dict:
+    query = urlencode({"what": what, "kind": kind})
+    request = urllib.request.Request(f"{editor.address}/api/reviewer?{query}", data=png_of(art),
                                      headers={"Content-Type": "image/png"}, method="POST")
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as reply:

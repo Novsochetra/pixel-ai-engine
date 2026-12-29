@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 from PIL import Image
 
 from pixelize.mcp.editor import Editor, Problem, Shown, image_of, title
+from pixelize.mcp.files import write_files
 from pixelize.mcp.letters import palette_text
 from pixelize.mcp.preview import close_up, whole_box, zoom_for
 from pixelize.mcp.tiles_text import listed, told
@@ -128,20 +129,12 @@ def answer_tile_note(editor: Editor, given: dict) -> Shown:
 def export_tiles(editor: Editor, given: dict) -> Shown:
     tiles, folder = set_of(editor, given["set"]), full_path(given["folder"])
     with zipfile.ZipFile(io.BytesIO(editor.fetch(f"/api/tiles/zip?set={tiles['number']}"))) as files:
-        bodies = {folder / name: files.read(name) for name in files.namelist()}
+        bodies = {name: files.read(name) for name in files.namelist()}
 
-    there = [path.name for path in bodies if path.exists()]
-    if there and not given.get("overwrite"):
-        raise Problem(f"{folder} already has {', '.join(there)}. Choose another folder, or set overwrite if the user "
-                      "agreed.")
-
-    folder.mkdir(parents=True, exist_ok=True)
-    for path, body in bodies.items():
-        path.write_bytes(body)
-
+    write_files(folder, bodies, bool(given.get("overwrite")))
     warning = "" if tiles["yes_at"] else " The user has not said yes to these tiles yet."
 
-    return f"Wrote {', '.join(path.name for path in bodies)} to {folder}.{warning}", []
+    return f"Wrote {', '.join(bodies)} to {folder}.{warning}", []
 
 
 HANDLERS = {"list_tile_sets": list_tile_sets, "tile_painting_words": painting_words, "make_tiles": make_tiles,

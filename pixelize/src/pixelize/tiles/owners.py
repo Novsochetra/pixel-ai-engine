@@ -1,15 +1,7 @@
-from dataclasses import dataclass
-
 from pixelize.app.api import Refused
+from pixelize.app.asker import Asker
 from pixelize.tiles.board import Board
 from pixelize.tiles.records import YOU, TileSet
-
-
-# Who asks: the user at the page, or an agent by its name.
-@dataclass(frozen=True)
-class Asker:
-    agent: str
-    is_user: bool
 
 
 # An agent changes its own sets and the user's; the user changes any.

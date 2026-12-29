@@ -61,8 +61,8 @@ def rulers(canvas: Image.Image, box: Box, zoom: int) -> None:
         draw.text((2, at), str(y), INK)
 
 
-def close_up(image: Image.Image, box: Box, zoom: int) -> Image.Image:
-    part = image.crop(box)
+# The rulers show where the part lies in the whole.
+def with_rulers(part: Image.Image, box: Box, zoom: int) -> Image.Image:
     size = (part.width * zoom, part.height * zoom)
     big = part.resize(size, Image.NEAREST)
     shown = checkerboard(size, zoom)
@@ -73,6 +73,10 @@ def close_up(image: Image.Image, box: Box, zoom: int) -> Image.Image:
     rulers(canvas, box, zoom)
 
     return canvas
+
+
+def close_up(image: Image.Image, box: Box, zoom: int) -> Image.Image:
+    return with_rulers(image.crop(box), box, zoom)
 
 
 def beside(before: Image.Image, after: Image.Image) -> Image.Image:

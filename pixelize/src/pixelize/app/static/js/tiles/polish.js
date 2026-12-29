@@ -1,36 +1,22 @@
 import { touched } from '../changes.js';
 import { AS_IT_IS, openPicture } from '../documents.js';
+import { letGo, sendsSoon } from '../linked-doc.js';
 import { copyBuffer } from '../pixels.js';
 import { onChange, state, update } from '../store.js';
 import { hasUnsent, isShownBy, linkTo, titleOf } from './linked.js';
 import { model, onTilesChange } from './model.js';
 import { pictureAddress } from './requests.js';
-import { coloursOf, fetchInTurn, isNewer, letGo, sendInTurn } from './syncing.js';
+import { coloursOf, fetchInTurn, isNewer, sendInTurn } from './syncing.js';
 
 // Tile pictures in the editor, where the user and agents draw on the same tiles at the same time.
 
 const setOf = (doc) => model.sets.find(({ number }) => number === doc.ofSet?.set);
 
-let isWaiting = false;
-
-// After what drew has run to its end: an agent's stroke is then sent in its own name.
-function sendSoon() {
-  if (isWaiting || state.isDrawing || !state.docs.some(hasUnsent)) {
-    return;
-  }
-
-  isWaiting = true;
-  setTimeout(() => {
-    isWaiting = false;
-    state.docs.filter(hasUnsent).forEach(sendInTurn);
-  });
-}
-
 function follow() {
   for (const doc of state.docs.filter(({ ofSet }) => ofSet)) {
     const set = setOf(doc);
     if (!set && model.isLoaded) {
-      letGo(doc, 'its tile set is gone.');
+      letGo(doc, 'ofSet', 'its tile set is gone.');
     } else if (set?.state === 'ready' && isNewer(set, doc.ofSet)) {
       fetchInTurn(doc, set);
     }
@@ -69,7 +55,7 @@ export async function openTile(set, picture, isBehind = false) {
 export const isPolishing = () => state.docs.some(({ ofSet }) => ofSet);
 
 export function followTiles() {
-  onChange(sendSoon);
+  onChange(sendsSoon(hasUnsent, sendInTurn));
   onChange(followKeptOnes);
   onTilesChange(follow);
 }

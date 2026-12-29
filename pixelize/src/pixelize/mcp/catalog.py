@@ -14,11 +14,15 @@ When a picture you opened is saved and you are done with it, close it with close
 Ground, walls and floors of a game: make a tile set first, and have the user say yes to it in its test room,
 before trees, props and animals. tile_painting_words gives the words to ask a painter with, make_tiles cuts the
 painting, look_at_tiles shows the room with the marks and the user's notes, and open_tiles
-opens it in the editor to mend single pixels with draw. Only the user can say yes."""
+opens it in the editor to mend single pixels with draw. Only the user can say yes.
+A zone or a whole mission is designed in a scene, before it goes into the game: new_scene, then change_scene lays real
+art in layers, look_at_scene shows it with the game's screen, open_scene_picture mends a layer's pixels with draw, and
+export_scene writes it for the game. The user and other agents can work on the same scene at the same time."""
 
 # What changes nothing, and what may replace a file.
-READS = ("list_pictures", "look", "frames", "list_tile_sets", "look_at_tiles", "tile_painting_words")
-WRITES = ("save", "export_tiles")
+READS = ("list_pictures", "look", "frames", "list_tile_sets", "look_at_tiles", "tile_painting_words",
+         "list_scenes", "look_at_scene")
+WRITES = ("save", "export_tiles", "export_scene", "remove_scene")
 PICTURE = {"type": "integer", "description": "The picture's number, from list_pictures or open_picture"}
 AREA = {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4,
         "description": "[left, top, right, bottom], both ends included"}

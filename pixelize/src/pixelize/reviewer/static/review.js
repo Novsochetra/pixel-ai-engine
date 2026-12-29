@@ -16,6 +16,7 @@ import { drawMarks, marksOn, movedPlaces } from './marks.js';
 import { buildPanel, renderPanel } from './panel.js';
 import { placesInView } from './progress.js';
 import { activeRecord, recordOf, setFound, setRecord, sizeOf } from './records.js';
+import { startSceneReviews } from './scene.js';
 import { reviewedArea } from './spots.js';
 
 const ICON = '<svg class="icon" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 4 4M4.5 6.6l1.4 1.4 2.6-2.8"/></svg>';
@@ -117,6 +118,7 @@ export function startReviews() {
   buildPanel(review);
   overlays.add(drawPlaces);
   startClocks();
+  startSceneReviews(ICON);
   listenToAgentReviews();
   onChange(render);
   changed();

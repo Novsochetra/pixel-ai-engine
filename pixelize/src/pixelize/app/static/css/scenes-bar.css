@@ -1,0 +1,100 @@
+.scenes__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 4px 8px;
+  background: var(--chrome);
+  border-block-end: 1px solid var(--border);
+}
+
+.scenes__opens {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 8px;
+}
+
+.scenes__opens::after {
+  margin-inline-start: 6px;
+  font-size: 9px;
+  content: "▼";
+}
+
+.scenes__choose {
+  max-inline-size: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.scenes__tools,
+.scenes__group {
+  display: flex;
+  align-items: center;
+}
+
+.scenes__tools .scenes__group + .scenes__group {
+  padding-inline-start: 5px;
+  margin-inline-start: 5px;
+  border-inline-start: 1px solid var(--border);
+}
+
+.scenes__group--end {
+  margin-inline-start: auto;
+}
+
+.scenes__zoom {
+  min-inline-size: 36px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.scenes .icon-button {
+  position: relative;
+}
+
+.scenes__count {
+  position: absolute;
+  inset: -1px -1px auto auto;
+  min-inline-size: 12px;
+  padding-inline: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  color: var(--scene-on-sign);
+  background: var(--scene-note);
+}
+
+.scenes__count:empty {
+  display: none;
+}
+
+@media (width < 768px) {
+  .scenes__tools {
+    order: 1;
+    inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .scenes__group--end {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .scenes__bar :is(.icon-button, .scenes__opens) {
+    flex-shrink: 0;
+  }
+
+  .scenes__choose {
+    flex: 1 0 96px;
+    justify-content: start;
+    max-inline-size: max-content;
+  }
+
+  /* Two fingers zoom there. */
+  :is(#scenes-out, #scenes-in, .scenes__zoom) {
+    display: none;
+  }
+}

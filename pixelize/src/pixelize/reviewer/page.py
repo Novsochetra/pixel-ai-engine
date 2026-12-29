@@ -16,7 +16,8 @@ LONGEST_NAME = 200
 def review_request(query: str, body: bytes) -> dict:
     art = read_picture(body)
     sent = enlarged(art)
-    message = ask(sent, words(parse_qs(query).get("what", [""])[-1], LONGEST_NAME))
+    given = {name: values[-1] for name, values in parse_qs(query).items()}
+    message = ask(sent, words(given.get("what"), LONGEST_NAME), given.get("kind") == "scene")
 
     return read_answer(message, sent.zoom, art.size)
 

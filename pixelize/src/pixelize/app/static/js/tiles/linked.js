@@ -1,3 +1,5 @@
+import { isUnsent } from '../linked-doc.js';
+
 // A tab that shows a picture of a tile set: { set, picture, edition, drawn, base, version, colours, by, work }.
 // `base` is the picture as the server last had it, null until it came, and `version` the doc's own when that was
 // looked at. `colours` are those of the whole set: a room has hundreds more, all made by its shade.
@@ -39,4 +41,4 @@ export function byHandWords({ polished, unfit }) {
 
 export const isShownBy = (doc, { number }, picture) => doc.ofSet?.set === number && doc.ofSet.picture === picture;
 
-export const hasUnsent = (doc) => Boolean(doc.ofSet?.base) && doc.ofSet.version !== doc.version;
+export const hasUnsent = (doc) => isUnsent(doc, doc.ofSet);

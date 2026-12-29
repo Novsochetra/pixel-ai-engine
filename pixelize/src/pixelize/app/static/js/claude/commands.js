@@ -4,10 +4,10 @@ import { closeDoc, openPicture } from '../documents.js';
 import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
 import { rectOf } from '../select/part.js';
 import { changed, state } from '../store.js';
-import { sendFor } from '../tiles/syncing.js';
 import { showToast } from '../toast.js';
 import { endSpot, nameOf, noteDraw, showSpot } from '../work/spot.js';
 import { checkCanClose, openedBy } from './closing.js';
+import { sendLinked } from './send-linked.js';
 import { drawSteps } from './steps.js';
 
 const summary = (doc) => ({
@@ -59,7 +59,7 @@ async function draw(command) {
     doc.pixels = drawn;
     touched(doc);
     noteDraw(doc, before, command.agent);
-    await sendFor(doc, command.agent);
+    await sendLinked(doc, command.agent);
     showToast(`${nameOf(command.agent)} changed ${doc.name}`);
   }
 
@@ -74,7 +74,7 @@ const step = (move) => async (command) => {
   }
 
   noteDraw(doc, before, command.agent);
-  await sendFor(doc, command.agent);
+  await sendLinked(doc, command.agent);
   showToast(`${nameOf(command.agent)} pressed ${move} on ${doc.name}`);
 
   return { ...withPixels(doc), before: pngUrl(before) };
@@ -127,7 +127,7 @@ function close(command) {
   return { picture: doc.id, name: doc.name };
 }
 
-// The reviewer, which can be left out, and the tiles add their own.
+// The reviewer, which can be left out, the tiles and the scenes add their own.
 export const COMMANDS = {
   list: () => ({ pictures: state.docs.filter((doc) => doc.pixels).map(summary) }),
   open,

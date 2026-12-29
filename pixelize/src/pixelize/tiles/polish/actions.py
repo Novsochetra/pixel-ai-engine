@@ -1,9 +1,9 @@
 import re
 
-from pixelize.app.agents import LONGEST_NAME, words
 from pixelize.app.api import Refused
+from pixelize.app.asker import Asker, drawer_of
 from pixelize.tiles.board import Board
-from pixelize.tiles.owners import Asker, own_set
+from pixelize.tiles.owners import own_set
 from pixelize.tiles.polish.kept import keep
 from pixelize.tiles.polish.polisher import Polisher
 from pixelize.tiles.polish.room import RoomNumbers, own_colours
@@ -67,14 +67,8 @@ def drawn_on(board: Board, tiles: TileSet, polisher: Polisher, given: dict) -> d
 
 
 # The page draws for an agent too, and says for which one: then the set must be one the agent may change.
-def who_draws(given: dict, asker: Asker) -> Asker:
-    drawer = words(given.get("by"), LONGEST_NAME)
-
-    return Asker(drawer, False) if asker.is_user and drawer else asker
-
-
 def polish(board: Board, given: dict, asker: Asker) -> dict:
-    tiles = own_set(board, given, who_draws(given, asker))
+    tiles = own_set(board, given, drawer_of(given, asker))
     with board.work_on(tiles.number):
         if tiles.state != READY or given.get("edition") != tiles.edition:
             raise Refused(f"{tiles.name} was made again since you looked. Look again.")

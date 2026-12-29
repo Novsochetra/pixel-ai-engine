@@ -1,0 +1,136 @@
+.layers,
+.scenes__notes {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.layer {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 1px 4px 1px 6px;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 30px;
+}
+
+.layer[data-inside="true"] {
+  padding-inline-start: 26px;
+}
+
+.layer[data-chosen="true"] {
+  background: var(--hover);
+  box-shadow: inset 2px 0 0 var(--scene-chosen);
+}
+
+.layer[data-hidden="true"] > :is(.layer__name, .layer__thumb) {
+  opacity: 0.4;
+}
+
+.layer[data-drop="before"] {
+  box-shadow: inset 0 2px 0 var(--scene-chosen);
+}
+
+.layer[data-drop="after"] {
+  box-shadow: inset 0 -2px 0 var(--scene-chosen);
+}
+
+.layer[data-drop="into"] {
+  outline: 2px solid var(--scene-chosen);
+  outline-offset: -2px;
+}
+
+.layer__thumb {
+  flex: none;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 1px;
+  background: var(--checker-dark);
+  border: 0;
+  cursor: pointer;
+}
+
+.layer__thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.layer__name,
+.layer__rename {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 26px;
+  padding: 0 4px;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.layer--group .layer__name {
+  font-weight: 600;
+}
+
+.layer__rename {
+  background: var(--field);
+  outline: 1px solid var(--accent);
+  cursor: text;
+}
+
+.layer__fold {
+  flex: none;
+  inline-size: 18px;
+}
+
+.layer__badge {
+  flex: none;
+  padding: 0 4px;
+  font-size: 10px;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.layer__badge--bad {
+  color: var(--scene-on-sign);
+  background: var(--scene-note);
+  border-color: var(--scene-note);
+}
+
+/* A switch that is off stays quiet until the row is under the pointer. */
+.layer__switch {
+  flex: none;
+  color: var(--text-dim);
+  opacity: 0.45;
+}
+
+.layer__switch[data-on="true"],
+.layer:is(:hover, :focus-within) .layer__switch {
+  color: var(--text);
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .layer__thumb,
+  .layer__name,
+  .layer__rename {
+    block-size: 44px;
+  }
+
+  .layer__thumb,
+  .layer__fold {
+    inline-size: 44px;
+  }
+
+  .scenes__check {
+    min-block-size: 44px;
+  }
+}

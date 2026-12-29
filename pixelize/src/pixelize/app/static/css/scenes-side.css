@@ -1,0 +1,75 @@
+.scenes__side {
+  position: absolute;
+  inset: 0 0 0 auto;
+  inline-size: 264px;
+  background: var(--chrome);
+  border-inline-start: 1px solid var(--border);
+}
+
+.scenes__part {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.scenes__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-block-size: 32px;
+  padding: 0 10px;
+  border-block-end: 1px solid var(--border-dark);
+}
+
+.scenes__head h2 {
+  margin: 0;
+}
+
+.scenes__check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.scenes__check input {
+  accent-color: var(--accent);
+}
+
+.scenes__none {
+  padding: 10px;
+  margin: 0;
+}
+
+.scenes__chosen {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  padding: 10px;
+  margin-block-start: auto;
+  border-block-start: 1px solid var(--border);
+}
+
+.scenes__chosen .note {
+  margin: 0 0 4px;
+}
+
+.scenes__place {
+  display: flex;
+  gap: 12px;
+}
+
+.scenes__place .number-field {
+  inline-size: 72px;
+}
+
+@media (width < 768px) {
+  .scenes__side {
+    inset: auto 0 0;
+    inline-size: auto;
+    block-size: 45%;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+  }
+}

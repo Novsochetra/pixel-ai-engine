@@ -83,7 +83,7 @@
   opacity: 0.35;
 }
 
-#review[aria-busy="true"] .icon {
+:is(#review, #scenes-review)[aria-busy="true"] .icon {
   animation: review-wait 1.2s ease-in-out infinite alternate;
 }
 

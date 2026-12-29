@@ -1,7 +1,8 @@
 from pixelize.app.api import Refused
+from pixelize.app.asker import Asker
 from pixelize.tiles.board import Board
 from pixelize.tiles.decor import Placed
-from pixelize.tiles.owners import Asker, own_set
+from pixelize.tiles.owners import own_set
 from pixelize.tiles.records import TileSet
 from pixelize.tiles.work import lay_room
 

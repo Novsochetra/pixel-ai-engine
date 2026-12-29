@@ -38,6 +38,8 @@ async function makeDoc(file) {
     before: null,
     // The picture of a tile set it shows, whose pixels change with it.
     ofSet: null,
+    // The picture of a scene it shows, likewise.
+    ofScene: null,
     layer: null,
     palette: null,
     version: 0,
@@ -128,7 +130,7 @@ export async function openFiles(files, onError, settings) {
 }
 
 export async function pixelizeAll(onError) {
-  for (const doc of state.docs.filter(({ ofSet }) => !ofSet)) {
+  for (const doc of state.docs.filter(({ ofSet, ofScene }) => !ofSet && !ofScene)) {
     await pixelizeDoc(doc).catch((error) => onError(`${doc.name}: ${error.message}`));
   }
 }

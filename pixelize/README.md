@@ -142,6 +142,7 @@ All of it stays on this computer, saved by itself (only a picture you have revie
 | The open pictures, their frames and which one shows | this browser's storage, half a second after each change | until you or the agent that opened it closes the picture; 30 days for a window nobody opens again |
 | The Agents page | `~/.pixelize/<port>/` (`PIXELIZE_HOME` for another folder) | 7 days |
 | The tile sets | `~/.pixelize/<port>/tiles/` | until you remove them |
+| The scenes | `~/.pixelize/<port>/scenes/` | until you remove them |
 
 A reload brings a window's pictures back. So does a new window after the old one was closed. Undo
 steps are not kept. A picture here is not a file: Export makes one.
@@ -169,6 +170,12 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | `open_tiles` | a picture of a set opened in the editor, to mend single pixels with `draw` |
 | `change_tile_room`, `place_decor` | lays blocks in the test room, and decor over them |
 | `answer_tile_note`, `export_tiles` | answers a note of yours; writes the game's files, never over others unless told to |
+| `list_scenes`, `new_scene`, `remove_scene` | the scenes (see "Scenes"); makes one; removes one the agent made itself |
+| `look_at_scene` | a scene or a part of it, enlarged, with its layers, zones and open notes |
+| `change_scene` | all you can do with layers: add, move, order, swap, copy, group, hide, lock, make pixel art, and notes and zones |
+| `open_scene_picture` | a layer's picture opened in the editor, to mend its pixels with `draw` |
+| `undo_scene`, `export_scene` | takes back its own last change; writes the files for a game |
+| `review_scene` | the reviewer looks at a part of a scene and leaves notes; it works once the reviewer is on |
 
 After each `draw`, `undo` and `redo` Claude gets the changed part before and after, and the whole
 picture, so it can judge its work and fix it. With several windows open, it draws in the one used
@@ -217,6 +224,9 @@ uv run --extra reviewer pixelize-app --reviewer
   so start one, go to the next tab and start that one too. All pictures together have 8 at work, and the
   rest waits. A tab with a blinking mark has an agent at work.
 - **Agents** call `review` when they think their art is done, at most 3 times for one art.
+- **A scene** is reviewed too: press the magnifier over it. Claude looks at the part you see, and what it
+  finds becomes notes in the scene, for you and for agents (`review_scene`). Zoom to one or two game
+  screens for the best look. A new review takes the place of its own open notes there.
 - **What it knows** is in `src/pixelize/reviewer/style/`: `style.md` holds the rules, and each PNG
   there is art you like. Change the words, or put in and take out pictures; the next review uses them.
 - **Which model:** always Claude Opus 5.6 with high effort (`src/pixelize/reviewer/claude.py`); the panel
@@ -322,6 +332,32 @@ and the back walls wear the same set. The shades of deep ground are found from t
 
 An agent changes its own sets and
 yours, never another agent's. A server with a password has no Tiles page.
+
+## Scenes
+
+Press Scenes in the menu bar, or open http://127.0.0.1:8791/#scenes, to lay real game art on a canvas and see how it
+looks together, before it goes into a game. A scene is one zone, or a whole mission in one wide canvas. You and
+several agents can work on the same scene at once.
+
+**Layers.** Each picture you drop, paste or add is a layer with a name you choose. The list shows them from the front
+to the back: drag a row to change that, double press its name to rename it, and hide or lock it with the buttons
+beside it. ⌥drag copies a layer, ⌘D lays a copy right beside it, ⌘G makes a group, and arrows move by one pixel (⇧: eight).
+Every button says what it does and its key when you rest on it.
+
+**Mend a picture.** Double press a layer and its picture opens in the editor with all its tools. Each stroke shows in the
+scene at once, on every layer with that picture. Give this one its own picture parts one from the others. Swap shows another
+picture at the same place. A painting has a red tag until Make pixel art gives it its size and colours.
+
+**The game screen** is the yellow frame: what a player sees at once. Drag its name to move it, and stand your hero in it (More)
+to judge sizes. The hero is a guide: he is never exported. Zones are names along the canvas to find your way.
+
+**Notes.** Press N and drag a box round a bad spot. Agents read it, mend it and answer. The reviewer leaves its notes there too.
+
+**Undo** takes back only what you did, also in a picture another drew on since. More has an entry to take back an agent's last
+change.
+
+**Export files** (More) gives a zip: `scene.json` with the place of every layer from the back to the front, the pictures, and
+`scene.png`. A scene is still: light, water and motion come in the game. No game reads `scene.json` by itself yet. A server with a password has no Scenes page.
 
 ## On a phone or a server
 

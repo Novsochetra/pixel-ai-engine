@@ -1,0 +1,78 @@
+:root {
+  --scene-chosen: #4cc2ff;
+  --scene-frame: #ffd23f;
+  --scene-mark: #7ee08a;
+  --scene-note: #ff7a6b;
+  --scene-on-sign: #111;
+  --scene-edge: #8a8a8a;
+}
+
+/* It lies over the editor, as the Agents page does. */
+.scenes {
+  position: fixed;
+  inset: var(--menubar) 0 0;
+  z-index: 8;
+  background: var(--app);
+}
+
+.scenes[hidden],
+.scenes [hidden] {
+  display: none;
+}
+
+body[data-page="scenes"] :is(.menus, .sheet-toggle) {
+  display: none;
+}
+
+.scenes__work {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.scenes__stage {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.scenes__stage[data-dragging="true"] {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+}
+
+.scenes__stage canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+}
+
+.scenes__stage canvas[data-tool="note"] {
+  cursor: crosshair;
+}
+
+.scenes__stage canvas:is([data-tool="hand"], [data-hand="true"]) {
+  cursor: grab;
+}
+
+.scenes .tile-note-form {
+  z-index: 1;
+}
+
+.tile-field {
+  display: grid;
+  gap: 4px;
+}
+
+.scene-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: end;
+}
+
+.scene-form__end {
+  justify-content: flex-end;
+}

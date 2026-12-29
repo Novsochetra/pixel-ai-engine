@@ -11,7 +11,9 @@ from pixelize.app.board import Board
 from pixelize.app.claude import ANSWER_LIMIT, claude_request
 from pixelize.app.files import page_file
 from pixelize.app.relay import NoWindow, Relay
+from pixelize.app.scenes import SCENES, scenes_answer, scenes_request
 from pixelize.app.tiles import TILES, tiles_answer, tiles_request
+from pixelize.scenes.board import Board as ScenesBoard
 from pixelize.tiles.board import Board as TilesBoard
 
 CLAUDE = "/api/claude/"
@@ -25,6 +27,7 @@ class Handler(BaseHTTPRequestHandler):
     relay: Relay | None = None
     board: Board | None = None
     tiles: TilesBoard | None = None
+    scenes: ScenesBoard | None = None
     reviewer: ModuleType | None = None
 
     def reply(self, status: int, body: bytes, kind: str) -> None:
@@ -64,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
         if address.path == "/api/options":
             return self.reply_json(200, {**options(), "reviewer": self.reviewer is not None})
 
-        if address.path.startswith((AGENTS, TILES)):
+        if address.path.startswith((AGENTS, TILES, SCENES)):
             return self.reply_kept(address.path, address.query)
 
         target = page_file(address.path, self.reviewer)
@@ -78,10 +81,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.is_own_page():
             return self.reply_json(403, {"detail": "Only the Pixelize page can see that."})
 
-        start, board, answer_of = (AGENTS, self.board, agents_answer)
-        if path.startswith(TILES):
-            start, board, answer_of = (TILES, self.tiles, tiles_answer)
-
+        parts = ((AGENTS, self.board, agents_answer), (TILES, self.tiles, tiles_answer),
+                 (SCENES, self.scenes, scenes_answer))
+        start, board, answer_of = next(part for part in parts if path.startswith(part[0]))
         answer = answer_of(board, path.removeprefix(start), query) if board else None
         if answer is None:
             return self.reply_json(404, NOT_FOUND)
@@ -99,16 +101,11 @@ class Handler(BaseHTTPRequestHandler):
         return own_host and (origin is None or urlsplit(origin).netloc == host)
 
     def takes_post(self, path: str) -> bool:
+        parts = ((CLAUDE, self.relay), (REVIEWER, self.reviewer), (TILES, self.tiles), (SCENES, self.scenes))
         if path == f"{AGENTS}/report":
             return self.board is not None
 
-        if path.startswith(REVIEWER):
-            return self.reviewer is not None
-
-        if path.startswith(TILES):
-            return self.tiles is not None
-
-        return path == "/api/pixelize" or (self.relay is not None and path.startswith(CLAUDE))
+        return path == "/api/pixelize" or any(path.startswith(start) and part is not None for start, part in parts)
 
     def answer_for(self, path: str, query: str, body: bytes) -> dict:
         if path.startswith(CLAUDE):
@@ -117,8 +114,9 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(REVIEWER):
             return self.reviewer.reviewer_request(path.removeprefix(REVIEWER), query, body)
 
-        if path.startswith(TILES):
-            return tiles_request(self.tiles, path.removeprefix(TILES), body, self.headers.get("Sec-Fetch-Site"))
+        for start, board, request in ((TILES, self.tiles, tiles_request), (SCENES, self.scenes, scenes_request)):
+            if path.startswith(start):
+                return request(board, path.removeprefix(start), body, self.headers.get("Sec-Fetch-Site"))
 
         return take_report(self.board, body) if path.startswith(AGENTS) else pixelize_request(query, body)
 

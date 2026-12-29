@@ -1,11 +1,8 @@
+import { command, shift } from './key-names.js';
 import { canPaste } from './select/actions.js';
 import { shownSelection } from './select/selection.js';
 import { activeDoc, state } from './store.js';
 import { beforeOf } from './work/before.js';
-
-const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-const command = isMac ? '⌘' : 'Ctrl+';
-const shift = isMac ? '⇧' : 'Shift+';
 
 const hasPicture = () => Boolean(activeDoc()?.pixels);
 const hasPart = () => Boolean(shownSelection());
@@ -61,6 +58,7 @@ export function menuGroups(actions) {
       ['Light or dark theme', '', actions.switchTheme],
       ['Agents', '', actions.switchAgents],
       ['Tiles', '', actions.switchTilesPage],
+      ['Scenes', '', actions.switchScenesPage],
     ]],
     ['Frame', [
       ['Play or pause', 'P', actions.togglePlay, hasFrames],

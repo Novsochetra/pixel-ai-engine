@@ -2,28 +2,24 @@ import io
 import zipfile
 from urllib.parse import parse_qs
 
-from pixelize.app.agents import LONGEST_NAME, number_in, words
+from pixelize.app.agents import number_in
 from pixelize.app.api import Refused, read_object
-from pixelize.tiles.actions import ACTIONS, Asker
+from pixelize.app.asker import asker_of
+from pixelize.tiles.actions import ACTIONS
 from pixelize.tiles.asking import painting_words
 from pixelize.tiles.board import Board
 from pixelize.tiles.export import exported
 from pixelize.tiles.records import TileSet
 
 TILES = "/api/tiles"
-FROM_PAGE = "same-origin"
 
 
 def tiles_request(board: Board, action: str, body: bytes, site: str | None) -> dict:
     given = read_object(body)
-    # A browser says itself where a request comes from; a script on the page cannot, and an agent's tools do not.
-    asker = Asker(words(given.get("agent"), LONGEST_NAME), site == FROM_PAGE)
+    asker = asker_of(given, site)
     action = action.removeprefix("/")
     if action not in ACTIONS:
         raise Refused("Unknown request.")
-
-    if not asker.is_user and not asker.agent:
-        raise Refused("Say which agent it is.")
 
     return ACTIONS[action](board, given, asker)
 

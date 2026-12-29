@@ -2,6 +2,7 @@ import threading
 
 import pytest
 from claude_api import ClaudeApi
+from scenes_page import BLUE, PAGE, RED, added, ask, edit
 from window import Window
 
 from pixelize.app.server import serve
@@ -55,3 +56,10 @@ def claude(monkeypatch, server):
     server.RequestHandlerClass.reviewer = page
     yield api
     api.server.shutdown()
+
+
+@pytest.fixture
+def scene(address):
+    ask(address, "new", PAGE, name="Mission 1", folder="Steel & Dust 2", width=400, height=100)
+
+    return edit(address, added("Wall", BLUE, [0, 0]), added("Tree", RED, [5, 5]))

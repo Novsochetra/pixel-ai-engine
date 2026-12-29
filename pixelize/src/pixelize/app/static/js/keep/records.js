@@ -1,5 +1,6 @@
 import { isLive } from '../agents/facts.js';
 import { createHistory } from '../history.js';
+import { linkToPart } from '../scenes/linked.js';
 import { linkTo } from '../tiles/linked.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -13,20 +14,22 @@ const openedOf = ({ opened, version }) => (opened ? { by: opened.by, isSaved: op
 
 const ofSetOf = ({ ofSet }) => (ofSet ? { set: ofSet.set, picture: ofSet.picture } : null);
 
+const ofSceneOf = ({ ofScene }) => (ofScene ? { scene: ofScene.scene, picture: ofScene.picture } : null);
+
 const cutOf = ({ sheet }) => (sheet ? { grid: sheet.grid, row: sheet.row } : null);
 
 // What a kept picture depends on. The frame that shows is left out: it changes as the frames play.
-export const signatureOf = (doc) => JSON.stringify([doc.version, doc.name, cutOf(doc), liveOf(doc), Boolean(doc.tiled), openedOf(doc), ofSetOf(doc)]);
+export const signatureOf = (doc) => JSON.stringify([doc.version, doc.name, cutOf(doc), liveOf(doc), Boolean(doc.tiled), openedOf(doc), ofSetOf(doc), ofSceneOf(doc)]);
 
 // The pixels stay raw, as a canvas makes a PNG with slightly other colours where they are half clear.
 export function recordOf(windowId, doc) {
   const { id, name, file, pixels, info, tiled } = doc;
 
-  return { key: keyOf(windowId, doc), window: windowId, id, name, file, pixels, info, tiled, cut: cutOf(doc), live: liveOf(doc), opened: openedOf(doc), ofSet: ofSetOf(doc) };
+  return { key: keyOf(windowId, doc), window: windowId, id, name, file, pixels, info, tiled, cut: cutOf(doc), live: liveOf(doc), opened: openedOf(doc), ofSet: ofSetOf(doc), ofScene: ofSceneOf(doc) };
 }
 
 // Undo steps are not kept: they can be 300 MB a picture.
-export function docOf({ id, name, file, pixels, info, tiled = false, cut, live, opened = null, ofSet = null }, original) {
+export function docOf({ id, name, file, pixels, info, tiled = false, cut, live, opened = null, ofSet = null, ofScene = null }, original) {
   return {
     id,
     name,
@@ -44,6 +47,7 @@ export function docOf({ id, name, file, pixels, info, tiled = false, cut, live, 
     spot: null,
     before: null,
     ofSet: ofSet && linkTo(ofSet.set, ofSet.picture),
+    ofScene: ofScene && linkToPart(ofScene.scene, ofScene.picture),
     layer: null,
     palette: null,
     version: 0,
