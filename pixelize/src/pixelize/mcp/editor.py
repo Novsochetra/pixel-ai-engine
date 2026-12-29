@@ -33,17 +33,19 @@ class Editor:
         if self.agent:
             Reporter(self.agent, self.address).report(art, state, image, note)
 
-    def ask(self, command: dict) -> dict:
-        request = urllib.request.Request(f"{self.address}/api/claude/command", data=json.dumps(command).encode(),
-                                         headers={"Content-Type": "application/json"}, method="POST")
+    def fetch(self, path: str, body: dict | None = None) -> bytes:
+        data = None if body is None else json.dumps(body).encode()
+        request = urllib.request.Request(self.address + path, data=data, headers={"Content-Type": "application/json"})
         try:
-            answer = self.send(request)
+            return self.send(request)
         except urllib.error.HTTPError as error:
             raise Problem(self.reason(error)) from None
         except OSError:
             raise Problem(f"Pixelize is not running at {self.address}. Start it with `uv run pixelize-app` in "
                           "pixelize/, and keep its browser window open.") from None
 
+    def ask(self, command: dict) -> dict:
+        answer = json.loads(self.fetch("/api/claude/command", command))
         if "error" in answer:
             raise Problem(answer["error"])
 
@@ -60,12 +62,12 @@ class Editor:
             pass
 
     # Only a refused call is sent again: one that broke off may already have drawn.
-    def send(self, request: urllib.request.Request) -> dict:
+    def send(self, request: urllib.request.Request) -> bytes:
         until = time.monotonic() + self.restart_wait
         while True:
             try:
                 with urllib.request.urlopen(request, timeout=TIMEOUT) as reply:
-                    return json.load(reply)
+                    return reply.read()
             except urllib.error.URLError as error:
                 if not isinstance(error.reason, ConnectionRefusedError) or time.monotonic() > until:
                     raise

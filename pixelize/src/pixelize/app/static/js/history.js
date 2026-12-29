@@ -58,6 +58,11 @@ export function createHistory() {
     // A stroke that turns out to be a pinch takes back its step, leaving nothing to redo.
     cancel: () => past.pop() ?? null,
 
+    // Changes the kept steps, when others changed the picture under them.
+    revise(change) {
+      [...past, ...future].forEach(change);
+    },
+
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,
   };

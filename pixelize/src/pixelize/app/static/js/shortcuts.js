@@ -102,7 +102,7 @@ function plain(event, actions) {
 export function listenToKeys(actions) {
   window.addEventListener('keydown', (event) => {
     // The editor is covered, so a key there would change a picture nobody sees.
-    if (state.page === 'agents' || isWriting(event.target)) {
+    if (state.page !== 'editor' || isWriting(event.target)) {
       return;
     }
 

@@ -19,6 +19,7 @@ import { chooseFiles, listenToOpening } from './opening.js';
 import { addFrameAfter, goFrame, nudgeFrame, toggleFrames, togglePlay } from './player/playback.js';
 import { listenToTimeline, renderTimeline } from './player/timeline.js';
 import { keepWork } from './keep/keep.js';
+import { listenToPages, switchPage } from './pages.js';
 import { listenToPointer } from './pointer.js';
 import * as partActions from './select/actions.js';
 import { listenToSelectBar } from './select/bar.js';
@@ -27,6 +28,7 @@ import { listenToKeys } from './shortcuts.js';
 import { box, draw, fittedView, fitView } from './stage.js';
 import { activeDoc, onChange, state, update } from './store.js';
 import { listenToTheme, switchTheme } from './theme.js';
+import { listenToTiles } from './tiles/page.js';
 import { showToast } from './toast.js';
 import { toggleTiles } from './toggle-tiles.js';
 import { startWorkBar } from './work/bar.js';
@@ -44,7 +46,7 @@ const actions = {
   ...partActions,
   open: () => chooseFiles(false),
   openAsItIs: () => chooseFiles(true),
-  pixelize: () => activeDoc() && !state.busy && pixelizeDoc(activeDoc()).catch((error) => failed(error.message)),
+  pixelize: () => activeDoc() && !activeDoc().ofSet && !state.busy && pixelizeDoc(activeDoc()).catch((error) => failed(error.message)),
   pixelizeAll: () => !state.busy && pixelizeAll(failed),
   undo,
   redo,
@@ -69,6 +71,7 @@ const actions = {
   sharePalette,
   switchTheme,
   switchAgents,
+  switchTilesPage: () => switchPage('tiles'),
   zoomIn: () => zoomBy('in'),
   zoomOut: () => zoomBy('out'),
   fit: () => activeDoc()?.view && moveView(activeDoc(), fittedView(activeDoc())),
@@ -100,7 +103,7 @@ function render() {
   }
 
   if (doc?.pixels) {
-    doc.palette ??= paletteOf(doc.pixels);
+    doc.palette ??= doc.ofSet?.colours ?? paletteOf(doc.pixels);
   }
 
   const docKey = `${state.activeId}:${doc?.version}:${state.docs.length}:${state.busy}`;
@@ -127,6 +130,8 @@ listenToOpening(failed);
 listenToPointer();
 listenToKeys(actions);
 listenToSheet();
+listenToPages();
+listenToTiles();
 new ResizeObserver(() => requestAnimationFrame(draw)).observe(byId('stage'));
 loadOptions().then(takeOptions, (error) => failed(`The options did not load: ${error.message}`));
 render();

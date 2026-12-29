@@ -141,6 +141,7 @@ All of it stays on this computer, saved by itself (only a picture you have revie
 |---|---|---|
 | The open pictures, their frames and which one shows | this browser's storage, half a second after each change | until you or the agent that opened it closes the picture; 30 days for a window nobody opens again |
 | The Agents page | `~/.pixelize/<port>/` (`PIXELIZE_HOME` for another folder) | 7 days |
+| The tile sets | `~/.pixelize/<port>/tiles/` | until you remove them |
 
 A reload brings a window's pictures back. So does a new window after the old one was closed. Undo
 steps are not kept. A picture here is not a file: Export makes one.
@@ -163,6 +164,11 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | `close_picture` | closes a tab the agent opened itself, once its last change is saved; yours and other agents' stay open |
 | `review` | marks what to fix; it works once the reviewer is on (see "The reviewer") |
 | `report` | shows art made outside the editor on the Agents page, or that the agent waits or is stuck |
+| `tile_painting_words`, `make_tiles` | the words to ask a painter with; a tile set from the paintings (see "Tiles") |
+| `list_tile_sets`, `look_at_tiles` | the sets with their marks, your notes and your yes; one step or one spot, enlarged |
+| `open_tiles` | a picture of a set opened in the editor, to mend single pixels with `draw` |
+| `change_tile_room`, `place_decor` | lays blocks in the test room, and decor over them |
+| `answer_tile_note`, `export_tiles` | answers a note of yours; writes the game's files, never over others unless told to |
 
 After each `draw`, `undo` and `redo` Claude gets the changed part before and after, and the whole
 picture, so it can judge its work and fix it. With several windows open, it draws in the one used
@@ -264,6 +270,59 @@ The page keeps each agent's last 8 pictures for 7 days, through a restart too (s
 Art is never held up: with Pixelize closed, it waits on disk and shows at the next start. An app on another port needs
 `PIXELIZE_PORT`. A server with a password has no Agents page.
 
+## Tiles
+
+Press Tiles in the menu bar, or open http://127.0.0.1:8791/#tiles, to make ground tiles for a game:
+paintings go in, a full tile set comes out, and you see it at once in a test room before anything is
+built with it. The art always comes from the paintings. The code only cuts, joins and lays out; the final pixels and
+colours are Pixelize's, with all pieces on one sheet, so they share one small set of colours.
+
+**The paintings.** New tile set asks for one of these, and Copy words gives the text to ask a painter with:
+
+- **A pattern** (best): one block painted whole with its own dark outline and round corners, a square with a window
+  in it for the inner corners, and a strip of grass or other cover by itself, all on magenta.
+- **A wall and its edges**: a large wall (2048 by 900 pixels or more, or it shows where it starts again), and on magenta a long top, a long underside and two ends.
+- **Decor** (as well): plants, stones and roots, apart from each other on magenta.
+
+**The bar** has all there is to press: the set, five steps (keys 1 to 5), closer and back (+ and −), Circle (C), Edit
+(E), Build in the room (B), Notes, More, and one main button that goes on to the next step (⌘↩). A press on the picture looks
+closer too, and ⇧ steps back. More has the settings: the material, the tile (16 or 32 pixels; 32 takes about four
+times as long), the colours and the tone.
+
+**Look at the first four steps with care:** paintings, cut pieces, pixel pieces, tiles. What is lost there is lost in
+every tile. A cut runs in the dark between two stones, never through a stone. A red number on a step says how many
+spots to check: a painting that runs off its picture, a stone cut straight, pixels that are missing, pink that is
+left, or a painted colour that is lost.
+
+**The test room** has what a level has: steps of half a block and more, a cliff, a ceiling, a hole, thin and thick
+ledges, a pillar, a bridge end, water and a long wall. Build shows what to lay: a whole block of 3 by 3, a bare one
+without grass, single blocks, and each decor piece, which stands on the ground near it. You and an agent
+change the same room.
+
+**Marks** in the room show where something looks wrong, and say it in a few words: a gap at a wall, a slab that ends at a
+slant, a broken end, a stone that comes again too soon, a seam, a ruler-straight edge, a plastic look, loose pixels,
+too many colours, a walk line that is not bright. There is no score. Circle a spot in any step to leave a note; the agent
+reads it and answers. Only you can say yes, on the page, and new tiles need a new yes.
+
+**Mend single pixels** in the editor. Press Edit (E) and the picture opens as a tab at the same spot, with every tool of
+the editor and the set's own colours in the palette. Draw where you see the fault, in the test room too: Pixelize finds
+the tile pixel under it, and changes it in every tile and every place that shows it. Each stroke is saved by itself,
+undo takes it back everywhere, and Tiles goes back to the page. An agent does the same with `open_tiles` and `draw`,
+also while you draw: each sees the other's strokes at once, and undo takes back only what was drawn in that tab. The changes stay
+when the set is made again, where the same art is still there; the page says how many no longer fit. A changed set
+needs a new yes. A set made by an older Pixelize must be made again once before it can be changed.
+
+**The files** have the names and layout that Steel & Dust 2 reads for a strip kit: `kit-`, `mat-`, `fill-`
+and `fringe-<name>.png`. A pattern gives more: `bare-kit-`, `bare-mat-`, `cover-` and `corner-<name>.png`, and decor
+gives `decor-<name>.png` with a `.json` that says where each piece is and lies.
+
+**Where the room differs from the game:** the game does not lay the whole corner stones yet, upper or lower, nor lets the grass
+run in softly at a wall (As the game now shows the room without them). Water is a flat colour, and the bridge
+and the back walls wear the same set. The shades of deep ground are found from the wall unless you give them.
+
+An agent changes its own sets and
+yours, never another agent's. A server with a password has no Tiles page.
+
 ## On a phone or a server
 
 To open it on other computers, give it a password and listen on every address. Any name goes with
@@ -308,6 +367,8 @@ uv run pytest      # the pixelizer and the editor's server
 uv run --extra reviewer pytest  # the reviewer too, against a pretend Claude: no credit is spent
 npm test           # the editor's own code, on Node's test runner, with nothing to install
 ```
+
+The tile tests draw small paintings of their own (`tests/tile_art.py`), so they need no art of a game.
 
 `tests/unit/` for the plain functions, `tests/integration/` for whole pictures and the command,
 `tests/regression/` for the pictures that once came out wrong (Krea's drifting pixels, ChatGPT's

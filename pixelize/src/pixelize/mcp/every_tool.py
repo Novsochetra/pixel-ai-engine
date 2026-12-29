@@ -1,6 +1,6 @@
 from pixelize.guest import reviewer_part
-from pixelize.mcp import catalog, tools
+from pixelize.mcp import catalog, tiles, tiles_catalog, tools
 
 reviewer = reviewer_part("tool")
-TOOLS = [*catalog.TOOLS, *(reviewer.TOOLS if reviewer else [])]
-HANDLERS = {**tools.HANDLERS, **(reviewer.HANDLERS if reviewer else {})}
+TOOLS = [*catalog.TOOLS, *tiles_catalog.TOOLS, *(reviewer.TOOLS if reviewer else [])]
+HANDLERS = {**tools.HANDLERS, **tiles.HANDLERS, **(reviewer.HANDLERS if reviewer else {})}

@@ -36,6 +36,8 @@ async function makeDoc(file) {
     // Where an agent works in it now, and how it was before that work.
     spot: null,
     before: null,
+    // The picture of a tile set it shows, whose pixels change with it.
+    ofSet: null,
     layer: null,
     palette: null,
     version: 0,
@@ -68,6 +70,10 @@ async function pixelsFor(file, settings) {
 }
 
 export async function pixelizeDoc(doc, settings = state.settings) {
+  if (doc.ofSet) {
+    throw new Error(`${doc.name} is made by its tile set. Change the set on the Tiles page.`);
+  }
+
   update({ busy: `Pixelizing ${doc.name}…` });
   try {
     const { buffer, pixel } = await pixelsFor(doc.file, settings);
@@ -122,7 +128,7 @@ export async function openFiles(files, onError, settings) {
 }
 
 export async function pixelizeAll(onError) {
-  for (const doc of state.docs) {
+  for (const doc of state.docs.filter(({ ofSet }) => !ofSet)) {
     await pixelizeDoc(doc).catch((error) => onError(`${doc.name}: ${error.message}`));
   }
 }

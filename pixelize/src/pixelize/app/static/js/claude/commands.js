@@ -4,6 +4,7 @@ import { closeDoc, openPicture } from '../documents.js';
 import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
 import { rectOf } from '../select/part.js';
 import { changed, state } from '../store.js';
+import { sendFor } from '../tiles/syncing.js';
 import { showToast } from '../toast.js';
 import { endSpot, nameOf, noteDraw, showSpot } from '../work/spot.js';
 import { checkCanClose, openedBy } from './closing.js';
@@ -19,7 +20,7 @@ const summary = (doc) => ({
   openedBy: doc.opened?.by ?? null,
 });
 
-const withPixels = (doc) => ({ ...summary(doc), png: pngUrl(doc.pixels) });
+export const withPixels = (doc) => ({ ...summary(doc), png: pngUrl(doc.pixels) });
 
 export function docOf({ picture }) {
   const doc = state.docs.find(({ id, pixels }) => id === picture && pixels);
@@ -49,7 +50,7 @@ function read(command) {
   return withPixels(doc);
 }
 
-function draw(command) {
+async function draw(command) {
   const doc = docOf(command);
   const before = doc.pixels;
   const drawn = drawSteps(before, command.steps);
@@ -58,13 +59,14 @@ function draw(command) {
     doc.pixels = drawn;
     touched(doc);
     noteDraw(doc, before, command.agent);
+    await sendFor(doc, command.agent);
     showToast(`${nameOf(command.agent)} changed ${doc.name}`);
   }
 
   return { ...withPixels(doc), before: pngUrl(before) };
 }
 
-const step = (move) => (command) => {
+const step = (move) => async (command) => {
   const doc = docOf(command);
   const before = doc.pixels;
   if (!stepDoc(doc, move)) {
@@ -72,6 +74,7 @@ const step = (move) => (command) => {
   }
 
   noteDraw(doc, before, command.agent);
+  await sendFor(doc, command.agent);
   showToast(`${nameOf(command.agent)} pressed ${move} on ${doc.name}`);
 
   return { ...withPixels(doc), before: pngUrl(before) };
@@ -124,7 +127,7 @@ function close(command) {
   return { picture: doc.id, name: doc.name };
 }
 
-// The reviewer, which can be left out, adds its own.
+// The reviewer, which can be left out, and the tiles add their own.
 export const COMMANDS = {
   list: () => ({ pictures: state.docs.filter((doc) => doc.pixels).map(summary) }),
   open,

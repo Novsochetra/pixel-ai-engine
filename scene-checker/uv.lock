@@ -121,7 +121,7 @@ wheels = [
 
 [[package]]
 name = "pixelize"
-version = "0.13.1"
+version = "0.15.0"
 source = { editable = "../pixelize" }
 dependencies = [
     { name = "pillow" },

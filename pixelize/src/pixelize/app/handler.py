@@ -5,12 +5,14 @@ from types import ModuleType
 from urllib.parse import urlsplit
 
 from pixelize.app.access import LOOPBACK, let_in
-from pixelize.app.agents import art_picture, list_agents, take_report
+from pixelize.app.agents import agents_answer, take_report
 from pixelize.app.api import SIZE_LIMIT, Refused, options, pixelize_request
 from pixelize.app.board import Board
 from pixelize.app.claude import ANSWER_LIMIT, claude_request
 from pixelize.app.files import page_file
 from pixelize.app.relay import NoWindow, Relay
+from pixelize.app.tiles import TILES, tiles_answer, tiles_request
+from pixelize.tiles.board import Board as TilesBoard
 
 CLAUDE = "/api/claude/"
 AGENTS = "/api/agents"
@@ -22,6 +24,7 @@ class Handler(BaseHTTPRequestHandler):
     password = ""
     relay: Relay | None = None
     board: Board | None = None
+    tiles: TilesBoard | None = None
     reviewer: ModuleType | None = None
 
     def reply(self, status: int, body: bytes, kind: str) -> None:
@@ -61,8 +64,8 @@ class Handler(BaseHTTPRequestHandler):
         if address.path == "/api/options":
             return self.reply_json(200, {**options(), "reviewer": self.reviewer is not None})
 
-        if address.path.startswith(AGENTS):
-            return self.reply_agents(address.path, address.query)
+        if address.path.startswith((AGENTS, TILES)):
+            return self.reply_kept(address.path, address.query)
 
         target = page_file(address.path, self.reviewer)
         if target is None:
@@ -71,18 +74,20 @@ class Handler(BaseHTTPRequestHandler):
         kind = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         self.reply(200, target.read_bytes(), kind)
 
-    def reply_agents(self, path: str, query: str) -> None:
+    def reply_kept(self, path: str, query: str) -> None:
         if not self.is_own_page():
             return self.reply_json(403, {"detail": "Only the Pixelize page can see that."})
 
-        if self.board and path == AGENTS:
-            return self.reply_json(200, list_agents(self.board, query))
+        start, board, answer_of = (AGENTS, self.board, agents_answer)
+        if path.startswith(TILES):
+            start, board, answer_of = (TILES, self.tiles, tiles_answer)
 
-        png = art_picture(self.board, query) if self.board and path == f"{AGENTS}/picture" else None
-        if png is None:
+        answer = answer_of(board, path.removeprefix(start), query) if board else None
+        if answer is None:
             return self.reply_json(404, NOT_FOUND)
 
-        self.reply(200, png, "image/png")
+        body, kind = answer
+        self.reply(200, body if isinstance(body, bytes) else json.dumps(body).encode(), kind)
 
     # Only this page may post: another site open in the browser cannot use this server. Without a
     # password the host must be this computer too, as a site can point its own name at it.
@@ -100,6 +105,9 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(REVIEWER):
             return self.reviewer is not None
 
+        if path.startswith(TILES):
+            return self.tiles is not None
+
         return path == "/api/pixelize" or (self.relay is not None and path.startswith(CLAUDE))
 
     def answer_for(self, path: str, query: str, body: bytes) -> dict:
@@ -108,6 +116,9 @@ class Handler(BaseHTTPRequestHandler):
 
         if path.startswith(REVIEWER):
             return self.reviewer.reviewer_request(path.removeprefix(REVIEWER), query, body)
+
+        if path.startswith(TILES):
+            return tiles_request(self.tiles, path.removeprefix(TILES), body, self.headers.get("Sec-Fetch-Site"))
 
         return take_report(self.board, body) if path.startswith(AGENTS) else pixelize_request(query, body)
 
