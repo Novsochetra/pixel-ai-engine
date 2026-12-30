@@ -1,4 +1,5 @@
 import { isFront, page, takeFront } from '../front.js';
+import { listenToBlanks } from './blank.js';
 import { runCommand } from './commands.js';
 
 const RETRY_AFTER = 2000;
@@ -54,6 +55,7 @@ async function waitForCommands() {
 }
 
 export function listenToClaude() {
+  listenToBlanks();
   const claim = () => {
     takeFront();
 

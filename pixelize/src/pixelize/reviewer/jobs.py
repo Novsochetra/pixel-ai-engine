@@ -11,7 +11,8 @@ BROKEN = "Something went wrong in Pixelize. Its terminal says what."
 
 
 # A browser opens at most six requests to one server, and Claude can take minutes. So a page starts
-# each work with a short request, and one long request brings the answers of all of them.
+# each work with a short request, and one long request brings the answers of all of them, and what
+# each tells while it works.
 class Jobs:
     def __init__(self, most: int = MOST_AT_ONCE) -> None:
         self.hands = BoundedSemaphore(most)
@@ -33,8 +34,14 @@ class Jobs:
         except Exception:
             traceback.print_exc()
 
+        self.put(page, ended)
+
+    def teller(self, page: str, job: str) -> Callable[[dict], None]:
+        return lambda part: self.put(page, {"job": job, "part": part})
+
+    def put(self, page: str, news: dict) -> None:
         with self.changed:
-            self.done.setdefault(page, []).append(ended)
+            self.done.setdefault(page, []).append(news)
             self.changed.notify_all()
 
     def take(self, page: str, wait: float = WAIT) -> dict:

@@ -49,9 +49,8 @@ def test_claude_gets_the_liked_art_first_and_then_the_picture(claude, editor):
     ((200, message({}, "max_tokens")), "whole answer"),
     ((200, message({})), "whole answer"),
     ((200, message({"keep": "x", "places": [{"wrong": "no box"}]})), "whole answer"),
-    ((200, {**message(GOOD), "content": None}), "whole answer"),
-    ((200, {**message(GOOD), "usage": None}), "whole answer"),
-    ((200, ["not a message"]), "whole answer"),
+    ((200, {**message(GOOD), "stop_reason": None}), "whole answer"),
+    ((200, failure("overloaded_error", "Overloaded")), "Try again in a minute"),
     ((529, failure("overloaded_error", "Overloaded")), "Try again in a minute"),
 ])
 def test_a_review_that_fails_says_why(claude, editor, answer, told):

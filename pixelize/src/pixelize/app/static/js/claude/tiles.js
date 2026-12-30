@@ -2,7 +2,8 @@ import { picturesToPolish } from '../tiles/linked.js';
 import { model } from '../tiles/model.js';
 import { openTile } from '../tiles/polish.js';
 import { openedBy } from './closing.js';
-import { COMMANDS, withPixels } from './commands.js';
+import { COMMANDS } from './commands.js';
+import { withPixels } from './summary.js';
 
 // A picture of a tile set, for an agent to change its pixels. It opens behind what the user looks at.
 async function openTiles({ set: number, tile: picture, agent }) {

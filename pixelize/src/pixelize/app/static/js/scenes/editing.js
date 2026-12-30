@@ -1,6 +1,7 @@
 import { touched } from '../changes.js';
 import { openedBy } from '../claude/closing.js';
-import { COMMANDS, withPixels } from '../claude/commands.js';
+import { COMMANDS } from '../claude/commands.js';
+import { withPixels } from '../claude/summary.js';
 import { AS_IT_IS, openPicture } from '../documents.js';
 import { byId, el } from '../dom.js';
 import { answer } from '../api.js';

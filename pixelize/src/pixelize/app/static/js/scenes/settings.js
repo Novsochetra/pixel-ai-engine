@@ -1,7 +1,7 @@
 import { coloursAsked, ownSets, refreshSets } from '../colour-sets.js';
 import { state } from '../store.js';
 import { freeField, paletteChoice } from './colours.js';
-import { choice, field, openForm, pair } from './dialog.js';
+import { choice, field, openForm, pair } from '../dialog.js';
 import { model, scenesChanged } from './model.js';
 import { askScenes, edit, loadScene } from './requests.js';
 

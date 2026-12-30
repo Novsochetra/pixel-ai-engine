@@ -198,6 +198,7 @@
           <p class="welcome__title"><span class="for-mouse">Drop</span><span class="for-touch">Open</span> pictures to pixelize</p>
           <p class="welcome__text">PNG, JPEG or WebP. AI pixel art goes back onto its own pixels; any other picture is cut to a width.</p>
           <button class="primary-button" id="open-big" type="button">Open pictures… <kbd>⌘O</kbd></button>
+          <button class="text-button" id="new-big" type="button">Or start with an empty one</button>
         </div>
       </section>
 
@@ -326,9 +327,9 @@
         </div>
       </div>
       <input id="scenes-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-      <dialog class="tiles__dialog" id="scenes-dialog"></dialog>
     </section>
 
+    <dialog class="tiles__dialog" id="form-dialog"></dialog>
     <div class="sheet-scrim" id="sheet-scrim" hidden></div>
     <footer class="statusbar" id="status"></footer>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

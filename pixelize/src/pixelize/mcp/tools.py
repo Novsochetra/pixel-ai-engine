@@ -60,6 +60,13 @@ def open_picture(editor: Editor, given: dict) -> Shown:
     return f"{title(answer)} {palette_text(image)}", [close_up(image, whole_box(image), zoom_for(whole_box(image)))]
 
 
+def new_picture(editor: Editor, given: dict) -> Shown:
+    asked = {name: given[name] for name in ("name", "width", "height")}
+    answer = editor.ask({"do": "blank", **asked, "agent": editor.agent})
+
+    return f"{title(answer)} It is empty: draw on it.", []
+
+
 def changed(answer: dict) -> Shown:
     before, after = image_of(answer["before"]), image_of(answer["png"])
     if before.size != after.size:
@@ -137,6 +144,6 @@ def report(editor: Editor, given: dict) -> Shown:
     return f"The Agents page shows {given['art']} as {given['state']}.", []
 
 
-HANDLERS = {"list_pictures": list_pictures, "open_picture": open_picture, "look": look, "frames": frames, "draw": draw,
-            "undo": undo, "redo": redo, "save": save, "close_picture": close_picture,
-            "report": report}
+HANDLERS = {"list_pictures": list_pictures, "open_picture": open_picture, "new_picture": new_picture, "look": look,
+            "frames": frames, "draw": draw, "undo": undo, "redo": redo, "save": save,
+            "close_picture": close_picture, "report": report}

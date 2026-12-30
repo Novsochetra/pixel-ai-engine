@@ -1,12 +1,13 @@
 import { remember, touched } from '/js/changes.js';
-import { drawSteps } from '/js/claude/steps.js';
 import { pngUrl } from '/js/decode.js';
 import { copyBuffer } from '/js/pixels.js';
 import { partOf } from '/js/select/part.js';
 import { state } from '/js/store.js';
 import { changesBetween, patch } from '/js/work/before.js';
 import { askClaude } from './jobs.js';
+import { startLive } from './live.js';
 import { sizeOf } from './records.js';
+import { areasOf, drawIn } from './within.js';
 
 // One Claude that fixes one group of places. Several can work on a picture at once, so each has a copy
 // of its own: it sees only its own changes, and only those go into the picture.
@@ -16,11 +17,10 @@ const LIMIT = `Stopped at the limit of about ${MOST_CENTS} cents for one picture
 
 // Claude gets only the reviewed part, so it can never draw on the frame beside it. All that is drawn is
 // one undo step, unless the person drew in between: then their step must not be lost.
-export function drawFix(run, own, steps) {
+export function putIn(run, before, after) {
   const { doc, area } = run;
-  const drawn = drawSteps(own, steps);
-  if (changesBetween(own, drawn).count === 0) {
-    return drawn;
+  if (changesBetween(before, after).count === 0) {
+    return;
   }
 
   if (doc.version !== run.version) {
@@ -28,13 +28,13 @@ export function drawFix(run, own, steps) {
   }
 
   const pixels = copyBuffer(doc.pixels);
-  patch(pixels, { before: own, after: drawn, at: area });
+  patch(pixels, { before, after, at: area });
   doc.pixels = pixels;
   touched(doc);
   run.version = doc.version;
-
-  return drawn;
 }
+
+const isThere = ({ doc, size }) => state.docs.includes(doc) && sizeOf(doc) === size;
 
 function checkIsThere({ doc, size }) {
   if (!state.docs.includes(doc)) {
@@ -46,34 +46,64 @@ function checkIsThere({ doc, size }) {
   }
 }
 
-const nextTurn = ({ signal }, own, asked) =>
-  askClaude('fix', { body: JSON.stringify({ ...asked, png: pngUrl(own) }), signal });
-
 // `spent` is what all that work on this picture have cost so far.
-function askNext(run, own, asked) {
+function askNext(run, asked, onPart) {
   if (run.spent() >= MOST_CENTS) {
     throw new Error(LIMIT);
   }
 
-  return nextTurn(run, own, asked);
+  return askClaude('fix', { body: JSON.stringify(asked), signal: run.signal, onPart });
 }
 
-export async function fixGroup(run, places, onTurn) {
-  let own = partOf(run.doc.pixels, run.area);
-  let turn = await askNext(run, own, { places, keep: run.keep, what: run.what });
-  while (!turn.done) {
+// A wrong step draws nothing at all, and Claude hears why.
+function drawnBy(own, steps, draw) {
+  try {
+    return { drawn: draw(own, steps), error: '' };
+  } catch (wrong) {
+    return { drawn: own, error: wrong.message };
+  }
+}
+
+// A drawing that is cut off half way is worse than none, so it goes back to the last whole one.
+async function takeTurn(run, own, { asked, onPart, draw }) {
+  const put = (before, after) => {
     checkIsThere(run);
-    let error = '';
-    try {
-      own = drawFix(run, own, turn.steps);
-    } catch (wrong) {
-      error = wrong.message;
+    putIn(run, before, after);
+  };
+  const live = startLive(own, { put, draw });
+  try {
+    const turn = await askNext(run, { ...asked, png: pngUrl(own) }, (part) => {
+      live.draw(part.steps ?? []);
+      onPart(part);
+    });
+    const { drawn, error } = drawnBy(own, turn.steps ?? [], draw);
+    await live.end(drawn);
+    checkIsThere(run);
+    run.signal.throwIfAborted();
+
+    return { turn, drawn, error };
+  } catch (wrong) {
+    if (isThere(run)) {
+      live.putBack();
+    }
+
+    throw wrong;
+  }
+}
+
+export async function fixGroup(run, places, { onPart, onTurn }) {
+  const areas = areasOf(places);
+  const draw = (buffer, steps) => drawIn(buffer, steps, areas);
+  let own = partOf(run.doc.pixels, run.area);
+  let asked = { places, keep: run.keep, what: run.what };
+  for (;;) {
+    const { turn, drawn, error } = await takeTurn(run, own, { asked, onPart, draw });
+    if (turn.done) {
+      return turn;
     }
 
     onTurn(turn);
-
-    turn = await askNext(run, own, { number: turn.number, error });
+    own = drawn;
+    asked = { number: turn.number, error };
   }
-
-  return turn;
 }

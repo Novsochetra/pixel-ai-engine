@@ -2,6 +2,7 @@ import { layerOf } from '/js/decode.js';
 import { el } from '/js/dom.js';
 import { overlapOf, partOf, rectOf, wholeOf } from '/js/select/part.js';
 import { beforeOf, changesBetween } from '/js/work/before.js';
+import { wordsOf } from './asked.js';
 import { clock } from './clock.js';
 import { handAt, stateOf } from './progress.js';
 
@@ -41,8 +42,8 @@ export function placeRow(doc, record, { index, onChoose }) {
   return el('li', {},
     el('button', { class: 'review-place', type: 'button', 'aria-pressed': String(index === record.chosen), 'data-working': String(Boolean(hand)), title: 'Show this place', onClick: () => onChoose(index) },
       el('span', { class: 'review-place__number' }, String(index + 1)),
-      el('span', { class: 'review-place__wrong' }, place.wrong),
-      el('span', { class: 'review-place__fix' }, place.fix),
+      el('span', { class: 'review-place__wrong' }, wordsOf(place)),
+      place.fix ? el('span', { class: 'review-place__fix' }, place.fix) : null,
       state ? stateLine(state, hand) : null,
       say ? sayLine(say) : null,
       isChanged ? pairOf(before, doc.pixels, area) : null));

@@ -36,10 +36,15 @@ function nameIt() {
   }
 }
 
+// Parts the user marked themself come without a review.
+function reviewNotes({ keep, by, cents }) {
+  return by ? [el('p', { class: 'note' }, `Keep: ${keep}`), el('p', { class: 'note' }, `Reviewed by ${by}, for about ${cents} cents. You have the last word.`)] : [];
+}
+
 function resultOf(record) {
-  const { found, error, isBusy, since } = record;
+  const { found, error, isBusy, since, title } = record;
   if (isBusy) {
-    return [el('p', { class: 'review-now' }, el('span', {}, 'Claude looks at the picture'), clock(since)), el('p', { class: 'note' }, 'This takes a minute or two.')];
+    return [el('p', { class: 'review-now' }, el('span', {}, 'Claude looks at the picture'), clock(since)), el('p', { class: 'note' }, title ? `“${title}”` : 'This takes a minute or two.')];
   }
 
   if (error) {
@@ -55,8 +60,7 @@ function resultOf(record) {
   return [
     ...fixPart(record),
     good || el('ol', { class: 'review-places' }, ...found.places.map((_, index) => placeRow(activeDoc(), record, { index, onChoose: choose }))),
-    el('p', { class: 'note' }, `Keep: ${found.keep}`),
-    el('p', { class: 'note' }, `Reviewed by ${found.by}, for about ${found.cents} cents. You have the last word.`),
+    ...reviewNotes(found),
   ];
 }
 
@@ -90,8 +94,11 @@ export function renderPanel() {
     parts.what.value = record.what;
   }
 
-  const signature = JSON.stringify([doc?.id, doc?.version, Boolean(doc?.before), record]);
-  if (shown === signature) {
+  // While Claude draws, the pixels change many times a second; its turns are often enough here.
+  const version = record.fixing ? null : doc?.version;
+  const signature = JSON.stringify([doc?.id, version, Boolean(doc?.before), record]);
+  // A button replaced between press and release would lose the click.
+  if (shown === signature || parts.result.matches(':active')) {
     return;
   }
 

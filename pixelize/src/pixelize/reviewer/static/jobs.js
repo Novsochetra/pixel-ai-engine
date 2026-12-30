@@ -2,6 +2,7 @@ import { answer } from '/js/api.js';
 
 // Asks Claude for a review or a turn of a fix. Any number can run at once: one request waits for the
 // answers of all, as the browser opens only six to a server and the rest of the page needs some.
+// `onPart` gets what Claude tells before the answer is whole.
 
 const page = crypto.randomUUID();
 const waiting = new Map();
@@ -16,8 +17,14 @@ async function post(action, query, options = {}) {
   return answer(reply);
 }
 
-function settle({ job, answer: given, error }) {
+function settle({ job, answer: given, error, part }) {
   const asked = waiting.get(job);
+  if (part) {
+    asked?.onPart(part);
+
+    return;
+  }
+
   waiting.delete(job);
   if (error) {
     asked?.reject(new Error(error));
@@ -40,7 +47,7 @@ async function listen() {
   isListening = false;
 }
 
-export function askClaude(what, { query, body, signal }) {
+export function askClaude(what, { query, body, signal, onPart = () => {} }) {
   const job = crypto.randomUUID();
 
   return new Promise((resolve, reject) => {
@@ -49,7 +56,7 @@ export function askClaude(what, { query, body, signal }) {
       reject(error);
     };
 
-    waiting.set(job, { resolve, reject });
+    waiting.set(job, { resolve, reject, onPart });
     signal?.addEventListener('abort', () => fail(signal.reason));
     post('start', { ...query, do: what, job }, { body, signal }).catch(fail);
     if (!isListening) {

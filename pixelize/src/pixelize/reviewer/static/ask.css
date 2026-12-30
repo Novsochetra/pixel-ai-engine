@@ -1,0 +1,23 @@
+.ask-part {
+  white-space: nowrap;
+}
+
+.ask-form {
+  inline-size: min(320px, calc(100vw - 8px));
+  padding: 12px;
+}
+
+.ask-form:popover-open {
+  display: grid;
+  gap: 8px;
+}
+
+.ask-form__field {
+  display: grid;
+  gap: 6px;
+}
+
+.ask-form__title {
+  font-weight: 600;
+  color: var(--text-strong);
+}

@@ -3,7 +3,7 @@ import { activeDoc } from '/js/store.js';
 import { fix, stopFix } from './fix.js';
 import { centsOf, doneCount, workText } from './progress.js';
 
-const PRICE = 'Claude draws on the picture, and you see each change. It fixes up to 4 places at once. One small place costs about 5 cents, a long list 50 or more. It stops by itself at about 100.';
+const PRICE = 'Claude draws on the picture, and you see each stroke. It fixes up to 4 places at once. One small place costs about 5 cents, a long list 50 or more. It stops by itself at about 100.';
 
 export function fixLabel({ found, chosen }) {
   if (found.places.length === 1) {

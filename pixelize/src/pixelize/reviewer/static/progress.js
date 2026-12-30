@@ -12,8 +12,26 @@ export const handsAtWork = ({ hands }) => Object.values(hands).filter(({ isOver 
 export const centsOf = ({ hands }) => Math.round(Object.values(hands).reduce((sum, { cents }) => sum + cents, 0) * 10) / 10;
 
 // Claude can leave out the place, or name one that is not in its list: then it is still at the last one.
+const placeNow = (hand, { place }) => (hand.numbers.includes(place) ? place : hand.place);
+
+// What Claude tells while it works: what it thinks about, or where it goes and what it does there.
+export function nextPart(hand, part, now) {
+  if (part.title) {
+    return { ...hand, say: part.title };
+  }
+
+  if (part.say === undefined) {
+    return hand;
+  }
+
+  const place = placeNow(hand, part);
+  const seen = hand.seen.includes(place) ? hand.seen : [...hand.seen, place];
+
+  return { ...hand, place, seen, does: part.draws ? 'draws here' : 'looks here', say: part.say, since: now };
+}
+
 export function nextStep(hand, turn, now) {
-  const place = hand.numbers.includes(turn.place) ? turn.place : hand.place;
+  const place = placeNow(hand, turn);
 
   return {
     ...hand,

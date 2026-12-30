@@ -5,22 +5,12 @@ import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
 import { rectOf } from '../select/part.js';
 import { changed, state } from '../store.js';
 import { showToast } from '../toast.js';
+import { reveal } from '../work/reveal.js';
 import { endSpot, nameOf, noteDraw, showSpot } from '../work/spot.js';
 import { checkCanClose, openedBy } from './closing.js';
 import { sendLinked } from './send-linked.js';
 import { drawSteps } from './steps.js';
-
-const summary = (doc) => ({
-  picture: doc.id,
-  name: doc.name,
-  width: doc.pixels.width,
-  height: doc.pixels.height,
-  version: doc.version,
-  showing: doc.id === state.activeId,
-  openedBy: doc.opened?.by ?? null,
-});
-
-export const withPixels = (doc) => ({ ...summary(doc), png: pngUrl(doc.pixels) });
+import { summary, withPixels } from './summary.js';
 
 export function docOf({ picture }) {
   const doc = state.docs.find(({ id, pixels }) => id === picture && pixels);
@@ -59,6 +49,7 @@ async function draw(command) {
     doc.pixels = drawn;
     touched(doc);
     noteDraw(doc, before, command.agent);
+    reveal(doc, before);
     await sendLinked(doc, command.agent);
     showToast(`${nameOf(command.agent)} changed ${doc.name}`);
   }

@@ -49,6 +49,19 @@ describe('many fixes at once', { skip: !jobs }, () => {
     assert.equal(server.most, 1);
   });
 
+  it('tell what they do before they end', async () => {
+    const parts = [];
+    const asked = jobs.askClaude('fix', { onPart: (part) => parts.push(part) });
+    await settled();
+    const [job] = server.started;
+    server.finish([{ job, part: { title: 'Looking' } }, { job: 'stopped', part: { title: 'late' } }, { job, part: { steps: [1] } }]);
+    await settled();
+    server.finish([{ job, answer: { done: true } }]);
+
+    assert.deepEqual(await asked, { done: true });
+    assert.deepEqual(parts, [{ title: 'Looking' }, { steps: [1] }]);
+  });
+
   it('fail alone', async () => {
     const [bad, good] = [jobs.askClaude('fix', {}), jobs.askClaude('fix', {})];
     await settled();

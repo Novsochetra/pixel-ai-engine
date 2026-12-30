@@ -17,6 +17,15 @@ describe('how far a fix is', { skip: !progress }, () => {
     assert.equal(progress.nextStep(next, turn({ place: 3, steps: [{}] }), 3000).does, 'changed it, now checks');
   });
 
+  it('says what Claude thinks about, then where it draws', () => {
+    const thinks = progress.nextPart(hand, { title: 'Looking at the edge' }, 2000);
+    const draws = progress.nextPart(thinks, { place: 3, say: 'I make it dark', draws: true }, 3000);
+
+    assert.deepEqual([thinks.say, thinks.place, thinks.since], ['Looking at the edge', 1, 1000]);
+    assert.deepEqual([draws.does, draws.say, draws.place, draws.since], ['draws here', 'I make it dark', 3, 3000]);
+    assert.equal(progress.nextPart(draws, { steps: [{}] }, 4000), draws);
+  });
+
   it('stays at the last place when Claude names none, or one that is not in its list', () => {
     const next = progress.nextStep(hand, turn({ place: 3 }), 0);
 

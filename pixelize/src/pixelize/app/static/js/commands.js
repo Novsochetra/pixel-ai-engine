@@ -15,6 +15,7 @@ const many = () => state.docs.filter((doc) => doc.pixels).length > 1;
 export function menuGroups(actions) {
   return [
     ['File', [
+      ['New picture…', '', actions.newPicture],
       ['Open pictures…', `${command}O`, actions.open],
       ['Open as it is…', '', actions.openAsItIs],
       null,

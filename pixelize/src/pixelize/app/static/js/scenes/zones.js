@@ -1,5 +1,5 @@
 import { goToMark, middlePoint } from './camera.js';
-import { field, openForm } from './dialog.js';
+import { field, openForm } from '../dialog.js';
 import { byNumber } from './facts.js';
 import { model } from './model.js';
 import { edit } from './requests.js';

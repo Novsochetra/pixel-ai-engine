@@ -52,6 +52,13 @@ def test_opening_sends_the_picture_and_only_the_settings_given(editor, window, c
     assert window.commands[0]["name"] == "hero.png"
 
 
+def test_an_empty_picture_is_started_with_its_name_and_size(editor, window):
+    result = call(editor, "new_picture", name="Stone lamp", width=32, height=48, agent="Temple tiles")
+
+    wanted = {"do": "blank", "name": "Stone lamp", "width": 32, "height": 48, "agent": "Temple tiles"}
+    assert wanted.items() <= window.commands[0].items() and "empty" in text_of(result)
+
+
 def test_finished_art_is_opened_with_no_other_setting(editor, window, character, tmp_path):
     character.save(tmp_path / "hero.png")
 

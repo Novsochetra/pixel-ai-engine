@@ -3,7 +3,7 @@ import { activeDoc } from '/js/store.js';
 // What each open picture's review is at. It goes with the picture: closing one forgets its review.
 const records = new WeakMap();
 
-const EMPTY = { what: '', isBusy: false, error: '', found: null, chosen: null, fixing: null, fixed: null, outcomes: {}, says: {}, since: 0 };
+const EMPTY = { what: '', isBusy: false, title: '', error: '', found: null, chosen: null, fixing: null, fixed: null, outcomes: {}, says: {}, since: 0 };
 
 export const sizeOf = ({ pixels }) => (pixels ? `${pixels.width}x${pixels.height}` : '');
 

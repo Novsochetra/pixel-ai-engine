@@ -9,6 +9,7 @@ import { showToast } from '/js/toast.js';
 import { startBefore } from '/js/work/before.js';
 import { goTo } from '/js/work/go-to.js';
 import { endSpot, setSpot } from '/js/work/spot.js';
+import { startAsking } from './ask-part.js';
 import { startClocks } from './clock.js';
 import { listenToAgentReviews } from './from-agent.js';
 import { askClaude } from './jobs.js';
@@ -43,7 +44,13 @@ async function ask(doc) {
   const size = sizeOf(doc);
   setSpot(doc, { who: 'Claude', does: 'reviews this', area });
   const body = await pngBlob(partOf(doc.pixels, area));
-  const found = await askClaude('review', { query: { what: recordOf(doc).what || doc.name }, body });
+  const onPart = ({ title }) => {
+    if (title) {
+      setRecord(doc, { title });
+      changed();
+    }
+  };
+  const found = await askClaude('review', { query: { what: recordOf(doc).what || doc.name }, body, onPart });
   if (sizeOf(doc) !== size) {
     throw new Error('The picture changed its size while Claude looked at it. Review it again.');
   }
@@ -59,7 +66,7 @@ async function review() {
     return;
   }
 
-  setRecord(doc, { isBusy: true, since: Date.now(), fixed: null, error: '' });
+  setRecord(doc, { isBusy: true, title: '', since: Date.now(), fixed: null, error: '' });
   try {
     await ask(doc);
   } catch (error) {
@@ -112,10 +119,11 @@ function render() {
 }
 
 export function startReviews() {
-  document.head.append(...['review', 'progress'].map((name) => el('link', { rel: 'stylesheet', href: `/reviewer/${name}.css` })));
+  document.head.append(...['review', 'progress', 'ask'].map((name) => el('link', { rel: 'stylesheet', href: `/reviewer/${name}.css` })));
   button.innerHTML = ICON;
   byId('tiles').after(button);
   buildPanel(review);
+  startAsking();
   overlays.add(drawPlaces);
   startClocks();
   startSceneReviews(ICON);

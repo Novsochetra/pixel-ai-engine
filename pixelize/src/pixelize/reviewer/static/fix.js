@@ -6,13 +6,13 @@ import { endSpot, setSpot } from '/js/work/spot.js';
 import { eachAtOnce, groupsOf } from './groups.js';
 import { fixGroup } from './hand.js';
 import { movedPlaces } from './marks.js';
-import { centsOf, handsAtWork, nextStep, outcomesOf, startHand, startProgress, workText } from './progress.js';
+import { centsOf, handsAtWork, nextPart, nextStep, outcomesOf, startHand, startProgress, workText } from './progress.js';
 import { recordOf, setRecord } from './records.js';
 
 // More at once costs the credit faster than a person can follow; the server also holds all pictures
 // together to its own limit.
 export const MOST_AT_ONCE = 4;
-const STOPPED = 'You stopped it. What was drawn so far stays.';
+const STOPPED = 'You stopped it. Each drawing that was whole stays. The step it was in can cost a few cents more.';
 const stops = new WeakMap();
 
 // With a place chosen, only that one is fixed.
@@ -20,6 +20,14 @@ export function placesToFix({ found, chosen }) {
   const local = movedPlaces(found.places, { x: -found.area.x, y: -found.area.y });
 
   return local.map((place, index) => ({ ...place, number: index + 1 })).filter(({ number }) => chosen === null || number === chosen + 1);
+}
+
+// One Claude alone says over the picture what it does, as a phone hides the panel; several would talk
+// through each other.
+function saidOver(fixing) {
+  const [hand, ...others] = handsAtWork(fixing);
+
+  return hand?.say && !others.length ? { who: 'Claude', does: `says: ${hand.say}` } : { who: 'Claude', does: workText(fixing) };
 }
 
 // Each Claude has its own mark on the canvas, at the place it works on.
@@ -33,7 +41,7 @@ function showHand(doc, id, hand) {
   }
 
   const marks = handsAtWork(next).map(({ place, does }) => ({ area: rectOf(found.places[place - 1].area), text: `Claude ${does}` }));
-  setSpot(doc, { who: 'Claude', does: workText(next), area: marks[0]?.area ?? found.area, marks });
+  setSpot(doc, { ...saidOver(next), area: marks[0]?.area ?? found.area, marks });
 }
 
 function endHand(doc, id, { said, cents, outcomes }) {
@@ -55,7 +63,10 @@ async function work(run, group) {
   showHand(doc, id, startHand(group, Date.now()));
   const handOf = () => recordOf(doc).fixing.hands[id];
   try {
-    const { fixed, said, cents } = await fixGroup(run, group, (turn) => showHand(doc, id, nextStep(handOf(), turn, Date.now())));
+    const { fixed, said, cents } = await fixGroup(run, group, {
+      onPart: (part) => showHand(doc, id, nextPart(handOf(), part, Date.now())),
+      onTurn: (turn) => showHand(doc, id, nextStep(handOf(), turn, Date.now())),
+    });
     endHand(doc, id, { said, cents, outcomes: outcomesOf(handOf(), fixed) });
   } catch (error) {
     const outcomes = Object.fromEntries(group.map(({ number }) => [number, 'failed']));

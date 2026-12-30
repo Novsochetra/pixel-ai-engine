@@ -5,8 +5,8 @@ from pixelize.mcp.letters import palette_text
 from pixelize.mcp.preview import close_up, whole_box, zoom_for
 from pixelize.reviewer.prompt import image_block, liked_art, png_of, text_block
 
-SYSTEM = """You mend pixel art for a 2D action game. A reviewer marked places in one picture, and its maker asks you to
-mend the places in the list, and nothing else.
+SYSTEM = """You mend pixel art for a 2D action game. A reviewer or the maker marked places in one picture, and
+the maker asks you to mend the places in the list, and nothing else.
 
 Work on one place at a time, the easy ones first. Look at it close up, with letters when single pixels matter. Draw it
 as soon as you know how, one place in each draw: the maker watches, and a preview shows you more than a long plan does.
@@ -17,6 +17,9 @@ Study that preview, and mend the place until it reads well at its true size in t
 - Leave every other part of the picture as it is, and keep what the reviewer calls good.
 - Use colours that are in the picture already, unless the fix names another.
 - Keep the figure's size, pose and outline, unless the fix is about them.
+- The maker is right that something is off in a place of their own. When they do not say what, look for what does not
+  fit the art around it, and mend that. Only the pixels inside its area can change there: what you draw past it is
+  dropped.
 - The reviewer can be wrong. When a place is right already, or you cannot make it better, leave it and say so.
 - When a drawing of yours makes a place worse, put it back as it was.
 - With each look and draw, give the place you work on, and say what you do there in a few small, plain words: the maker
@@ -49,10 +52,17 @@ DRAW = {"name": "draw",
         "input_schema": {"type": "object", "properties": {"place": PLACE, "say": SAY, "steps": {
                              "type": "array", "items": STEP, "minItems": 1}},
                          "required": ["place", "say", "steps"], "additionalProperties": False}}
-TOOLS = [LOOK, DRAW]
+# Without it, a drawing comes only once all of it is written.
+TOOLS = [{**tool, "eager_input_streaming": True} for tool in (LOOK, DRAW)]
+WITHOUT_WORDS = "The maker marked this place: something looks off here."
 
 
 def place_line(number: int, place: dict) -> str:
+    if place["asked"]:
+        said = f"The maker marked this place and says: {place['wrong']}" if place["wrong"] else WITHOUT_WORDS
+
+        return f"{number}. {place['area']} {said}"
+
     return f"{number}. {place['area']} {place['wrong']} Fix: {place['fix']}"
 
 
@@ -61,7 +71,7 @@ def first_message(art: Image.Image, given: dict) -> dict:
     name = f"Its maker calls it: {given['what']}. " if given["what"] else ""
     lines = [f"This last picture is the one to mend. {name}It is {art.width}x{art.height}. {palette_text(art)}",
              "The places to mend:", *(place_line(place["number"], place) for place in given["places"]),
-             f"Good already: {given['keep']}"]
+             f"Good already: {given['keep'] or 'all that is not marked.'}"]
     shown = image_block(png_of(close_up(art, whole, zoom_for(whole))))
 
     return {"role": "user", "content": [*liked_art(), shown, text_block("\n".join(lines))]}

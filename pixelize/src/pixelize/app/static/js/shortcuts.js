@@ -69,7 +69,7 @@ function frameKey(event, actions) {
 }
 
 // An open menu has its own keys: Esc closes it, and the art under it must not move.
-const isMenuOpen = () => Boolean(document.querySelector('.menu:popover-open'));
+const isMenuOpen = () => Boolean(document.querySelector('.menu:popover-open, dialog[open]'));
 
 function plain(event, actions) {
   if (isMenuOpen()) {

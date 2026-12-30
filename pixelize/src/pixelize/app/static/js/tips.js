@@ -12,7 +12,12 @@ let shownFor = null;
 export function tip(button, { name, key = '', words = '' }) {
   button.setAttribute('aria-label', name);
   button.setAttribute('aria-description', words);
-  button.dataset.tip = JSON.stringify({ name, key, words });
+  const next = JSON.stringify({ name, key, words });
+  if (button === shownFor && button.dataset.tip !== next) {
+    hide();
+  }
+
+  button.dataset.tip = next;
 }
 
 function place(button) {

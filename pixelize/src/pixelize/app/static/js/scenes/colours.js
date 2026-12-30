@@ -3,7 +3,7 @@ import { byId, el } from '../dom.js';
 import { state } from '../store.js';
 import { showToast } from '../toast.js';
 import { chosenLayers, isLocked } from './facts.js';
-import { choice, field, openForm } from './dialog.js';
+import { choice, field, openForm } from '../dialog.js';
 import { model } from './model.js';
 import { edit } from './requests.js';
 
@@ -21,7 +21,7 @@ const swatches = ({ colours }) => el('span', { class: 'colour-set__row' }, ...co
 
 async function remove(name) {
   if (window.confirm(`Remove the colour set ${name}? Art made with it stays as it is.`)) {
-    byId('scenes-dialog').close();
+    byId('form-dialog').close();
     await askSets('remove', { name }).catch(tellRefusal);
   }
 }

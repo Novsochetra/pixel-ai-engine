@@ -5,7 +5,7 @@ import { state, update } from './store.js';
 const SCALES = [1, 2, 3, 4, 6, 8, 12, 16];
 
 export function listenToButtons(actions) {
-  const clicks = { 'open-big': actions.open, grid: actions.toggleGrid, tiles: actions.toggleTiles, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, 'colour-swap': actions.swapColours, export: actions.export, undo: actions.undo, redo: actions.redo };
+  const clicks = { 'open-big': actions.open, 'new-big': actions.newPicture, grid: actions.toggleGrid, tiles: actions.toggleTiles, 'zoom-in': actions.zoomIn, 'zoom-out': actions.zoomOut, 'zoom-fit': actions.fit, 'colour-swap': actions.swapColours, export: actions.export, undo: actions.undo, redo: actions.redo };
   for (const [id, action] of Object.entries(clicks)) {
     byId(id).addEventListener('click', action);
   }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { remember, touched, undo } from '../../src/pixelize/app/static/js/changes.js';
+import { drawSteps } from '../../src/pixelize/app/static/js/claude/steps.js';
 import { partOf } from '../../src/pixelize/app/static/js/select/part.js';
 import { docOf, drawn, rowsOf } from './art.js';
 import { reviewerModule } from './reviewer-page.js';
@@ -10,6 +11,14 @@ const fix = await reviewerModule('fix');
 const hand = await reviewerModule('hand');
 const panel = await reviewerModule('fix-panel');
 const dot = (x, y) => ({ do: 'pixels', colour: '#1ec81e', points: [[x, y]] });
+
+function drawFix(run, own, steps) {
+  const after = drawSteps(own, steps);
+  hand.putIn(run, own, after);
+
+  return after;
+}
+
 const place = (...area) => ({ area, wrong: 'w', fix: 'f' });
 
 describe('what a fix draws', { skip: !hand }, () => {
@@ -19,7 +28,7 @@ describe('what a fix draws', { skip: !hand }, () => {
 
   it('lands in the reviewed part, and never beside it', () => {
     const doc = open(docOf(['rrrrrr']));
-    hand.drawFix(runOf(doc), copyOf(doc), [dot(0, 0), dot(2, 0), dot(-1, 0)]);
+    drawFix(runOf(doc), copyOf(doc), [dot(0, 0), dot(2, 0), dot(-1, 0)]);
 
     assert.deepEqual(rowsOf(doc.pixels), ['rrgrrr']);
   });
@@ -27,8 +36,8 @@ describe('what a fix draws', { skip: !hand }, () => {
   it('is one undo step, however many draw at the same time', () => {
     const doc = open(docOf(['rrrrrr']));
     const [run, one, other] = [runOf(doc), copyOf(doc), copyOf(doc)];
-    hand.drawFix(run, one, [dot(0, 0)]);
-    hand.drawFix(run, other, [dot(1, 0)]);
+    drawFix(run, one, [dot(0, 0)]);
+    drawFix(run, other, [dot(1, 0)]);
     assert.deepEqual(rowsOf(doc.pixels), ['rrggrr']);
 
     undo();
@@ -38,19 +47,19 @@ describe('what a fix draws', { skip: !hand }, () => {
   it('shows each Claude only its own changes', () => {
     const doc = open(docOf(['rrrrrr']));
     const [run, one, other] = [runOf(doc), copyOf(doc), copyOf(doc)];
-    hand.drawFix(run, one, [dot(0, 0)]);
+    drawFix(run, one, [dot(0, 0)]);
 
-    assert.deepEqual(rowsOf(hand.drawFix(run, other, [dot(1, 0)])), ['rg']);
+    assert.deepEqual(rowsOf(drawFix(run, other, [dot(1, 0)])), ['rg']);
   });
 
   it('keeps what the person draws in between, as a step of its own', () => {
     const doc = open(docOf(['rrrrrr']));
     const run = runOf(doc);
-    const own = hand.drawFix(run, copyOf(doc), [dot(0, 0)]);
+    const own = drawFix(run, copyOf(doc), [dot(0, 0)]);
     remember(doc);
     doc.pixels = drawn(['brgrrr']);
     touched(doc);
-    hand.drawFix(run, own, [dot(1, 0)]);
+    drawFix(run, own, [dot(1, 0)]);
     assert.deepEqual(rowsOf(doc.pixels), ['brggrr']);
 
     undo();
@@ -59,8 +68,8 @@ describe('what a fix draws', { skip: !hand }, () => {
 
   it('is nothing when a step is wrong, or draws what was there', () => {
     const doc = open(docOf(['rrrrrr']));
-    assert.throws(() => hand.drawFix(runOf(doc), copyOf(doc), [dot(0, 0), { do: 'smudge' }]), /Step 2/);
-    hand.drawFix(runOf(doc), copyOf(doc), [{ ...dot(0, 0), colour: '#c81e1e' }]);
+    assert.throws(() => drawFix(runOf(doc), copyOf(doc), [dot(0, 0), { do: 'smudge' }]), /Step 2/);
+    drawFix(runOf(doc), copyOf(doc), [{ ...dot(0, 0), colour: '#c81e1e' }]);
 
     assert.deepEqual(rowsOf(doc.pixels), ['rrrrrr']);
     assert.equal(doc.history.canUndo(), false);

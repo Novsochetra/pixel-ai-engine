@@ -135,6 +135,8 @@ as before.
 Finished art keeps its size when Pixelize sees it is finished. To be sure, use File > Open as it is,
 or Width > As it is: then no pixel and no colour changes.
 
+File > New picture makes an empty one of up to 1024 pixels a side, to draw on from the first pixel.
+
 ### What is kept
 
 All of it stays on this computer, saved by itself (only a picture you have reviewed goes out, see
@@ -160,6 +162,7 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | Tool | What it does |
 |---|---|
 | `list_pictures`, `open_picture` | the open pictures; open one more, pixelized, or as it is (`as_it_is`) |
+| `new_picture` | an empty picture that Claude draws itself, from the first pixel |
 | `frames` | one row of a sheet, its frames side by side on one ground line, with where each is drawn |
 | `look` | a picture or a part of it, enlarged, with rulers and its colours; `letters` reads each pixel, `tiled` repeats it 3 by 3 |
 | `draw` | pixels, lines, rectangles, fills, colour changes, stamps, moves, copies and flips, as one undo step |
@@ -192,10 +195,11 @@ password (`PIXELIZE_PASSWORD`, so Railway too) has these tools switched off.
 
 ## Before and after an agent's work
 
-When an agent draws on a picture, a mark with its name shows where it looks and what it drew last. A
-bar over the canvas counts the pixels that changed and has Before, Both and After (C changes between
-the two). Both has a line you can drag. Press the words in the bar to go to the place. Before is the
-picture as it was when the agent began, or when it was last reviewed. It is not kept through a reload.
+When an agent draws on a picture, each step is drawn in over a second or two, so you can follow it.
+A mark with its name shows where it looks and what it drew last. A bar over the canvas counts the
+pixels that changed and has Before, Both and After (C changes between the two). Both has a line you
+can drag. Press the words in the bar to go to the place. Before is the picture as it was when the
+agent began, or when it was last reviewed. It is not kept through a reload.
 
 ## The reviewer
 
@@ -217,11 +221,14 @@ uv run --extra reviewer pixelize-app --reviewer
   selected part, or else the frame or picture that shows. Press a place in the panel to go to its
   mark. The marks stay while you mend the art, until you press Clear marks, review again or reload.
 - **Fix it** is above the places in the panel. Claude mends the place you chose, or all of them, and
-  you see each change as it draws. It gets only the part that was reviewed, so the other frames stay as
-  they are. Stop ends it; Undo takes the whole fix back in one step. It never starts by itself, and
+  you see each stroke while Claude writes it. It gets only the part that was reviewed, so the other frames stay as
+  they are. Stop ends it, and a drawing that was only half done goes back; Undo takes the whole fix back in one step. It never starts by itself, and
   stops at about 100 cents. One small place costs about 5 cents, a long list 50 or more.
+- **A part you mark yourself:** choose the Select tool, drag a box round what looks off, and press Fix with
+  Claude. Say what is wrong, or leave it empty. No review is needed first. Claude sees the art around the
+  part, and only the part can change.
 - **While Claude fixes**, a mark on the canvas shows the place it works on, and the view goes there. The
-  panel says what it does, in its own words, with a clock, and gives each place its state. A place that
+  panel says what it thinks about and does, in its own words, with a clock, and gives each place its state. A place that
   changed shows small before and after pictures.
 - **Many at once:** up to 4 places of one picture are fixed at the same time, each by a Claude of its own;
   places that touch go to the same one, so no two draw on the same pixels. Each picture has its own fix,

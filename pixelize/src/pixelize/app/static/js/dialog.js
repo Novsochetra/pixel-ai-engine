@@ -1,4 +1,4 @@
-import { byId, el } from '../dom.js';
+import { byId, el } from './dom.js';
 
 // One small form over the page, for a name, a size or a choice.
 
@@ -12,7 +12,7 @@ export const pair = (...fields) => el('div', { class: 'scene-pair' }, ...fields)
 const button = (kind, title, props) => el('button', { class: `${kind}-button`, ...props }, title);
 
 export function openForm({ title, words = '', fields, go, onGo, remove = null }) {
-  const dialog = byId('scenes-dialog');
+  const dialog = byId('form-dialog');
   const close = () => dialog.close();
   const onSubmit = (event) => {
     event.preventDefault();

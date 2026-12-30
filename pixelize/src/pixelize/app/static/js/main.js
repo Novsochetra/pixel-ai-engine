@@ -2,6 +2,7 @@ import { listenToAgents, switchAgents } from './agents/page.js';
 import { listenToArts, renderArts } from './agents/strip.js';
 import { goArt } from './agents/switch.js';
 import { loadOptions } from './api.js';
+import { askForBlank } from './blank.js';
 import { listenToButtons } from './buttons.js';
 import { CLEAR } from './colour.js';
 import { listenToClaude } from './claude/link.js';
@@ -49,6 +50,7 @@ function zoomBy(direction) {
 
 const actions = {
   ...partActions,
+  newPicture: () => askForBlank(failed),
   open: () => chooseFiles(false),
   openAsItIs: () => chooseFiles(true),
   pixelize: () => activeDoc() && !activeDoc().ofSet && !state.busy && pixelizeDoc(activeDoc()).catch((error) => failed(error.message)),

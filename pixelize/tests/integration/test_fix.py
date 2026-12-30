@@ -19,12 +19,19 @@ def picture(colour: str = "red", side: int = 16) -> str:
     return png_url(Image.new("RGBA", (side, side), colour))
 
 
-def post(editor, **given) -> tuple[int, dict]:
+def news_of(editor, **given) -> tuple[list[dict], dict]:
     address = f"{editor.address}/api/reviewer"
     status, _ = fetch(f"{address}/start?do=fix&page=test&job=1", json.dumps(given).encode())
     assert status == 200
-    _, body = fetch(f"{address}/jobs?page=test", b"{}")
-    [ended] = json.loads(body)["done"]
+    news = []
+    while not news or "part" in news[-1]:
+        news += json.loads(fetch(f"{address}/jobs?page=test", b"{}")[1])["done"]
+
+    return [one["part"] for one in news[:-1]], news[-1]
+
+
+def post(editor, **given) -> tuple[int, dict]:
+    _, ended = news_of(editor, **given)
 
     return (400, {"detail": ended["error"]}) if "error" in ended else (200, ended["answer"])
 
@@ -57,6 +64,42 @@ def test_the_page_hears_which_place_claude_works_on(claude, editor):
     claude.reply = tool_call("look")
     _, turn = post(editor, number=turn["number"], png=picture("blue"), error="")
     assert turn["place"] is None and turn["say"] == ""
+
+
+def test_the_page_hears_each_stroke_while_claude_writes(claude, editor):
+    points = [[x, 1] for x in range(12)]
+    steps = [{"do": "pixels", "colour": "#101010", "points": points},
+             {"do": "line", "colour": "#202020", "from": [1, 1], "to": [3, 1]},
+             {"do": "fill", "colour": "#303030", "at": [5, 5]}]
+    claude.reply = tool_call("draw", place=2, say="I make the edge dark", steps=steps)
+    claude.reply["content"][0]["thinking"] = "Looking at the edge\nPicking a colour\n"
+    parts, ended = news_of(editor, png=picture(), places=PLACES, keep="", what="hero")
+    strokes = [step for part in parts for step in part.get("steps", [])]
+
+    assert [part["title"] for part in parts if "title" in part] == ["Looking at the edge", "Picking a colour"]
+    assert parts[2] == {"place": 2, "say": "I make the edge dark", "draws": True}
+    assert len([step for step in strokes if step["do"] == "pixels"]) > 3
+    assert [point for step in strokes if step["do"] == "pixels" for point in step["points"]] == points
+    assert strokes[-1] == steps[1] and ended["answer"]["steps"] == steps
+
+
+def test_a_call_that_is_not_whole_draws_nothing_and_is_asked_for_again(claude, editor):
+    claude.reply = tool_call("draw", steps=STEPS)
+    claude.reply["content"][1]["written"] = '{"place": 2, "say": "dark", "steps": [{"do": "pixels"'
+    _, turn = start(editor)
+    assert turn["steps"] == []
+
+    post(editor, number=turn["number"], png=picture(), error="")
+    assert last_result(claude)["is_error"] and "not whole JSON" in last_result(claude)["content"][0]["text"]
+
+
+@pytest.mark.parametrize(("wrong", "told"), [("a broken hand", "says: a broken hand"), ("", "looks off")])
+def test_claude_hears_what_the_user_says_about_a_place(claude, editor, wrong, told):
+    post(editor, png=picture(), places=[{**PLACES[0], "wrong": wrong, "fix": "", "asked": True}], keep="", what="")
+    text = claude.asked[0][1]["messages"][0]["content"][-1]["text"]
+
+    assert "2. [1, 1, 3, 3] The maker marked this place" in text and told in text
+    assert "all that is not marked" in text
 
 
 @pytest.mark.parametrize("path", ["start?do=dance&page=1&job=1", "start?do=fix&page=1", "jobs", "fix"])
