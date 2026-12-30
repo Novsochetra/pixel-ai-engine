@@ -75,6 +75,12 @@
   cursor: zoom-in;
 }
 
+.agent-thumb--more {
+  color: var(--text);
+  background: var(--chrome-high);
+  cursor: pointer;
+}
+
 @media (hover: hover) {
   .agent-card__art:hover:not(:disabled),
   .agent-thumb:hover {

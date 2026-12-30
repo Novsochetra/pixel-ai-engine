@@ -1,6 +1,6 @@
 import { byId, el } from '../dom.js';
 import { openPage, switchPage, turnOffPage } from '../pages.js';
-import { onChange, state } from '../store.js';
+import { onChange, state, update } from '../store.js';
 import { showToast } from '../toast.js';
 import { makeCard } from './card.js';
 import { currentArt, groupAgents, workingCount } from './facts.js';
@@ -10,10 +10,9 @@ import { followLive, watchArt } from './live.js';
 const TICK = 1000;
 
 const cards = new Map();
-let agents = [];
 
 function watch(agentId, artId) {
-  const agent = agents.find(({ id }) => id === agentId);
+  const agent = state.agents.find(({ id }) => id === agentId);
   const art = agent.arts.find(({ id }) => id === artId) ?? currentArt(agent);
   openPage('editor');
   watchArt(agent, art, Boolean(artId)).catch((error) => showToast(error.message, 'error'));
@@ -49,7 +48,7 @@ function placeCards(groups) {
 }
 
 function renderCount(now) {
-  const working = workingCount(agents, now);
+  const working = workingCount(state.agents, now);
   byId('agents-count').textContent = working ? String(working) : '';
   byId('agents-toggle').setAttribute('aria-label', working ? `Agents, ${working} working` : 'Agents');
 }
@@ -61,16 +60,16 @@ function render() {
     return;
   }
 
-  byId('agents-empty').hidden = agents.length > 0;
-  placeCards(groupAgents(agents, now));
-  agents.forEach((agent) => cardOf(agent).show(agent, now));
+  byId('agents-empty').hidden = state.agents.length > 0;
+  placeCards(groupAgents(state.agents, now));
+  state.agents.forEach((agent) => cardOf(agent).show(agent, now));
 }
 
 function take(next) {
-  agents = next;
-  const ids = new Set(agents.map(({ id }) => id));
+  update({ agents: next });
+  const ids = new Set(next.map(({ id }) => id));
   [...cards.keys()].filter((id) => !ids.has(id)).forEach((id) => cards.delete(id));
-  followLive(agents);
+  followLive();
   render();
 }
 
@@ -95,7 +94,7 @@ export function listenToAgents() {
     isLive: () => state.page !== 'tiles',
   });
   setInterval(() => {
-    followLive(agents);
+    followLive();
     render();
   }, TICK);
 }

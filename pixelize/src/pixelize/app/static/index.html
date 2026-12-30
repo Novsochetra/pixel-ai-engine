@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="css/timeline.css" />
     <link rel="stylesheet" href="css/agents.css" />
     <link rel="stylesheet" href="css/agent-card.css" />
+    <link rel="stylesheet" href="css/agent-arts.css" />
     <link rel="stylesheet" href="css/agent-state.css" />
     <link rel="stylesheet" href="css/tiles.css" />
     <link rel="stylesheet" href="css/tiles-stage.css" />
@@ -156,6 +157,13 @@
 
     <nav class="tabs" id="tabs" aria-label="Open pictures"></nav>
 
+    <section class="agent-arts" id="agent-arts" aria-labelledby="agent-arts-name" hidden>
+      <p class="agent-arts__facts"><span class="agent-arts__name" id="agent-arts-name"></span><output id="agent-arts-number"></output></p>
+      <button class="icon-button" id="art-previous" type="button" aria-label="Previous picture" title="Previous picture of this agent ([)"><svg class="icon"><use href="#i-previous" /></svg></button>
+      <div class="agent-arts__list" id="agent-arts-list" role="group" aria-label="Choose a picture"></div>
+      <button class="icon-button" id="art-next" type="button" aria-label="Next picture" title="Next picture of this agent (])"><svg class="icon"><use href="#i-next" /></svg></button>
+    </section>
+
     <main class="workspace">
       <aside class="toolbar" aria-label="Tools">
         <button class="tool" type="button" data-tool="pencil" aria-label="Pencil" title="Pencil (B)"><svg class="icon"><use href="#i-pencil" /></svg></button>
@@ -245,7 +253,7 @@
         <p class="welcome__title">No agents yet</p>
         <p class="welcome__text">Ask Claude to make or clean art with Pixelize. Each agent then shows here, with its art, as it works.</p>
       </div>
-      <p class="agents__hint">Press an art to watch it live in the editor.</p>
+      <p class="agents__hint">Press an art to watch it live in the editor. The agent's other pictures show there in a row.</p>
       <div id="agents-list"></div>
     </section>
 

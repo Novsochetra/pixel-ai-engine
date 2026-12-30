@@ -16,6 +16,7 @@ export function recordOf(doc) {
 }
 
 export function setRecord(doc, patch) {
+  doc.isUsed = true;
   records.set(doc, { ...recordOf(doc), ...patch });
 }
 

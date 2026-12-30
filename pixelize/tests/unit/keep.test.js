@@ -41,6 +41,13 @@ describe('a kept picture', () => {
     assert.equal(docOf(recordOf('window', drawn), null).live, null);
   });
 
+  it('still knows whose pictures to show beside it, once it is the user\'s own', () => {
+    const drawn = picture({ version: 8, from: 'Raiders' });
+
+    assert.equal(docOf(structuredClone(recordOf('window', drawn)), null).from, 'Raiders');
+    assert.equal(docOf({ ...recordOf('window', drawn), from: undefined }, null).from, null);
+  });
+
   it('still knows which agent opened it, and whether its last change is saved', () => {
     const openedAfter = (opened) => docOf(structuredClone(recordOf('window', picture({ opened }))), null).opened;
 

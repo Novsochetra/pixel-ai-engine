@@ -5,7 +5,7 @@ import { state, update } from './store.js';
 // own, so Back leaves it and it can be opened straight away.
 const SECTIONS = { agents: 'agents', tiles: 'tiles-page', scenes: 'scenes-page' };
 const PAGES = Object.keys(SECTIONS);
-const COVERED = ['.optionsbar', '.tabs', '.workspace', '.statusbar'];
+const COVERED = ['.optionsbar', '.tabs', '.agent-arts', '.workspace', '.statusbar'];
 
 export function pageAt(hash) {
   const [name, part = ''] = hash.replace(/^#/, '').split('/');

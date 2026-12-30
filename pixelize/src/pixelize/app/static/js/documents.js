@@ -31,6 +31,10 @@ async function makeDoc(file) {
     tiled: false,
     // Whose art it shows as it is drawn, for a tab opened from the Agents page.
     live: null,
+    // That agent's name, which stays when the tab no longer follows it.
+    from: null,
+    // Something was done with it, such as a review, so another picture never takes its tab.
+    isUsed: false,
     // The agent that opened it, with the version it last saved.
     opened: null,
     // Where an agent works in it now, and how it was before that work.

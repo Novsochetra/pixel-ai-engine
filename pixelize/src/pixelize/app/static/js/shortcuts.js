@@ -95,7 +95,7 @@ function plain(event, actions) {
     return () => actions.mode(MODES[key]);
   }
 
-  return { '+': actions.zoomIn, '=': actions.zoomIn, '-': actions.zoomOut, 0: actions.fit, c: actions.toggleBefore, x: actions.swapColours, d: actions.resetColours, f: actions.toggleFrames, t: actions.toggleTiles }[key];
+  return { '+': actions.zoomIn, '=': actions.zoomIn, '-': actions.zoomOut, 0: actions.fit, c: actions.toggleBefore, x: actions.swapColours, d: actions.resetColours, f: actions.toggleFrames, t: actions.toggleTiles, '[': actions.previousArt, ']': actions.nextArt }[key];
 }
 
 // Single letters choose tools as in other pixel editors; ⌘ or Ctrl with a letter runs a command.

@@ -3,6 +3,7 @@ import { ageText, currentArt, shownState, STATE_NAMES } from './facts.js';
 import { showArt } from './picture.js';
 
 const THUMB = { width: 32, height: 32 };
+const MOST_THUMBS = 7;
 
 function thumb(art, onOpen) {
   const image = el('img', { fetchpriority: 'high', alt: '' });
@@ -11,13 +12,18 @@ function thumb(art, onOpen) {
   return el('button', { class: 'agent-thumb', type: 'button', title: art.name, 'aria-label': `Watch ${art.name} in the editor`, onClick: () => onOpen(art.id) }, image);
 }
 
+const moreButton = (others, onOpen) =>
+  el('button', { class: 'agent-thumb agent-thumb--more', type: 'button', title: 'See all its pictures in the editor', 'aria-label': `See ${others} more pictures in the editor`, onClick: () => onOpen() }, `+${others}`);
+
 function fillEarlier(row, agent, onOpen) {
   const earlier = agent.arts.slice(0, -1).filter((art) => art.width).reverse();
-  const signature = earlier.map((art) => `${art.id}:${art.drawn}`).join();
+  const shown = earlier.slice(0, MOST_THUMBS);
+  const others = earlier.length - shown.length;
+  const signature = [...shown.map((art) => `${art.id}:${art.drawn}`), others].join();
   row.hidden = earlier.length === 0;
   if (row.dataset.shown !== signature) {
     row.dataset.shown = signature;
-    row.replaceChildren(...earlier.map((art) => thumb(art, onOpen)));
+    row.replaceChildren(...shown.map((art) => thumb(art, onOpen)), ...(others ? [moreButton(others, onOpen)] : []));
   }
 }
 

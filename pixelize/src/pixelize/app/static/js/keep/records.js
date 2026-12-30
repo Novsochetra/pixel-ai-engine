@@ -19,17 +19,17 @@ const ofSceneOf = ({ ofScene }) => (ofScene ? { scene: ofScene.scene, picture: o
 const cutOf = ({ sheet }) => (sheet ? { grid: sheet.grid, row: sheet.row } : null);
 
 // What a kept picture depends on. The frame that shows is left out: it changes as the frames play.
-export const signatureOf = (doc) => JSON.stringify([doc.version, doc.name, cutOf(doc), liveOf(doc), Boolean(doc.tiled), openedOf(doc), ofSetOf(doc), ofSceneOf(doc)]);
+export const signatureOf = (doc) => JSON.stringify([doc.version, doc.name, cutOf(doc), liveOf(doc), Boolean(doc.tiled), openedOf(doc), ofSetOf(doc), ofSceneOf(doc), doc.from ?? null]);
 
 // The pixels stay raw, as a canvas makes a PNG with slightly other colours where they are half clear.
 export function recordOf(windowId, doc) {
-  const { id, name, file, pixels, info, tiled } = doc;
+  const { id, name, file, pixels, info, tiled, from = null } = doc;
 
-  return { key: keyOf(windowId, doc), window: windowId, id, name, file, pixels, info, tiled, cut: cutOf(doc), live: liveOf(doc), opened: openedOf(doc), ofSet: ofSetOf(doc), ofScene: ofSceneOf(doc) };
+  return { key: keyOf(windowId, doc), window: windowId, id, name, file, pixels, info, tiled, cut: cutOf(doc), live: liveOf(doc), from, opened: openedOf(doc), ofSet: ofSetOf(doc), ofScene: ofSceneOf(doc) };
 }
 
 // Undo steps are not kept: they can be 300 MB a picture.
-export function docOf({ id, name, file, pixels, info, tiled = false, cut, live, opened = null, ofSet = null, ofScene = null }, original) {
+export function docOf({ id, name, file, pixels, info, tiled = false, cut, live, from = null, opened = null, ofSet = null, ofScene = null }, original) {
   return {
     id,
     name,
@@ -43,6 +43,8 @@ export function docOf({ id, name, file, pixels, info, tiled = false, cut, live, 
     tiled,
     sheet: cut && { ...cut, index: 0, strips: null, version: null },
     live: live && { ...live, version: 0, state: 'quiet', isLoading: false },
+    from,
+    isUsed: false,
     opened: opened && { by: opened.by, saved: opened.isSaved ? 0 : null },
     spot: null,
     before: null,

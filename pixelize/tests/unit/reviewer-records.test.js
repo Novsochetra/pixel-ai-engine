@@ -18,6 +18,13 @@ describe('the review of a picture', { skip: !records }, () => {
     assert.equal(records.recordOf(null).isBusy, false);
   });
 
+  it('keeps the tab of its picture, so going to another one never throws the review away', () => {
+    const doc = docOf(['rrrr']);
+    records.setRecord(doc, { found });
+
+    assert.equal(doc.isUsed, true);
+  });
+
   it('is gone when the picture gets another size, and back when that is undone', () => {
     const doc = docOf(['rrrr']);
     records.setRecord(doc, { found, chosen: 0 });

@@ -251,7 +251,11 @@ Press Agents in the menu bar, or open http://127.0.0.1:8791/#agents, to watch ev
 card for each, with its art as it is now, its state (working, quiet, waiting, done, stuck) and its
 earlier art. A card changes the moment its agent does. Press the art to
 watch it live in the editor, with the zoom, the frames and every tool. The tab has a mark while it is
-live, and goes with the agent from one art to the next; an earlier art stays that one. Your own
+live, and goes with the agent from one art to the next; an earlier art stays that one.
+
+In the editor, a row under the tabs holds all the pictures of that agent. Press one to see it, or go
+to the one before or after with `[` and `]`. It shows in the same tab, so tabs do not pile up; a
+picture you drew on, or had reviewed, keeps its tab, and the next one gets its own. Your own
 first change makes the picture yours: it then no longer follows the agent, and the agent's own file
 stays as it is until you export.
 
@@ -280,7 +284,7 @@ from pixelize import show
 show(image, "Boss Singha, walk")  # only when an agent runs it
 ```
 
-The page keeps each agent's last 8 pictures for 7 days, through a restart too (see "What is kept").
+The page keeps each agent's last 40 pictures for 7 days, through a restart too (see "What is kept").
 Art is never held up: with Pixelize closed, it waits on disk and shows at the next start. An app on another port needs
 `PIXELIZE_PORT`. A server with a password has no Agents page.
 

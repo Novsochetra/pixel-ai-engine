@@ -1,4 +1,6 @@
 import { listenToAgents, switchAgents } from './agents/page.js';
+import { listenToArts, renderArts } from './agents/strip.js';
+import { goArt } from './agents/switch.js';
 import { loadOptions } from './api.js';
 import { listenToButtons } from './buttons.js';
 import { CLEAR } from './colour.js';
@@ -35,6 +37,7 @@ import { showToast } from './toast.js';
 import { toggleTiles } from './toggle-tiles.js';
 import { startWorkBar } from './work/bar.js';
 import { showOriginal, toggleBefore } from './work/compare.js';
+import { renderWhenChanged } from './when-changed.js';
 import { moveView, stepZoom, zoomAt } from './zoom-motion.js';
 
 const failed = (message) => showToast(message, 'error');
@@ -73,22 +76,14 @@ const actions = {
   sharePalette,
   switchTheme,
   switchAgents,
+  previousArt: () => goArt(-1),
+  nextArt: () => goArt(1),
   switchTilesPage: () => switchPage('tiles'),
   switchScenesPage: () => switchPage('scenes'),
   zoomIn: () => zoomBy('in'),
   zoomOut: () => zoomBy('out'),
   fit: () => activeDoc()?.view && moveView(activeDoc(), fittedView(activeDoc())),
 };
-
-// The panels are built again only when what they show changes, so a menu keeps its focus while the
-// pointer moves over the canvas.
-const shown = new Map();
-function renderWhenChanged(name, signature, render) {
-  if (shown.get(name) !== signature) {
-    shown.set(name, signature);
-    render();
-  }
-}
 
 const paint = oncePerFrame((now) => {
   stepZoom(now);
@@ -98,8 +93,9 @@ const paint = oncePerFrame((now) => {
 
 function render() {
   const doc = activeDoc();
-  // The tabs and the player take room from the canvas, so they show before a picture is fitted to it.
+  // The tabs, the agent's pictures and the player take room from the canvas, so they show before a picture is fitted to it.
   renderTabs();
+  renderArts();
   renderTimeline();
   if (doc?.pixels && !doc.view) {
     fitView(doc);
@@ -112,6 +108,8 @@ function render() {
   const docKey = `${state.activeId}:${doc?.version}:${state.docs.length}:${state.busy}`;
   renderBars();
   renderStatus();
+  // The panels are built again only when what they show changes, so a menu keeps its focus while the
+  // pointer moves over the canvas.
   renderWhenChanged('pixelize', `${docKey}:${JSON.stringify([state.settings, state.options?.palettes])}`, () => renderPixelizePanel(actions));
   renderWhenChanged('palette', `${docKey}:${state.colour}`, renderPalettePanel);
   paint();
@@ -128,6 +126,7 @@ listenToTheme();
 listenToButtons(actions);
 startWorkBar();
 listenToSelectBar();
+listenToArts();
 listenToTimeline(actions);
 listenToOpening(failed);
 listenToPointer();

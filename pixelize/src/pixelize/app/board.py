@@ -5,7 +5,7 @@ from itertools import count
 from threading import Condition
 
 PAGE_WAIT = 25.0
-KEPT_ARTS = 8
+KEPT_ARTS = 40
 KEPT_AGENTS = 60
 FORGET_AFTER = 7 * 24 * 60 * 60
 

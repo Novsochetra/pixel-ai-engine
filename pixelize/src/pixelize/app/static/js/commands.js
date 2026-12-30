@@ -1,3 +1,4 @@
+import { hasArtBeside } from './agents/switch.js';
 import { command, shift } from './key-names.js';
 import { canPaste } from './select/actions.js';
 import { shownSelection } from './select/selection.js';
@@ -56,6 +57,10 @@ export function menuGroups(actions) {
       ['Frames', 'F', actions.toggleFrames, hasPicture],
       ['Repeat as a tile', 'T', actions.toggleTiles, hasPicture],
       ['Light or dark theme', '', actions.switchTheme],
+      null,
+      ['Previous picture of the agent', '[', actions.previousArt, () => hasArtBeside(-1)],
+      ['Next picture of the agent', ']', actions.nextArt, () => hasArtBeside(1)],
+      null,
       ['Agents', '', actions.switchAgents],
       ['Tiles', '', actions.switchTilesPage],
       ['Scenes', '', actions.switchScenesPage],

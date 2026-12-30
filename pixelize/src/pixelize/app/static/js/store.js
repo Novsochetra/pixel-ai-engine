@@ -7,6 +7,8 @@ export const state = {
   page: 'editor',
   options: null,
   docs: [],
+  // What the server lists for the Agents page.
+  agents: [],
   activeId: null,
   tool: 'pencil',
   colour: [0, 0, 0, 255],

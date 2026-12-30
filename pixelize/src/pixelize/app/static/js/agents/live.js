@@ -10,8 +10,6 @@ import { addressOf } from './picture.js';
 // A tab can show an agent's art live. It stops at the user's first own change, so the agent's next
 // picture never takes that away.
 
-let latest = [];
-
 async function fileOf(art) {
   const reply = await fetch(addressOf(art));
   if (!reply.ok) {
@@ -26,11 +24,12 @@ function isSamePicture(one, other) {
 }
 
 // What an agent draws with Claude's tools can be open in this very window, and is live already.
-async function openCopy(art) {
+async function openCopy(agent, art) {
   const file = await fileOf(art);
   const pixels = await pixelsOf(file);
   const known = state.docs.find((doc) => doc.name === art.name && isSamePicture(doc.pixels, pixels));
   if (known) {
+    known.from ??= agent.name;
     update({ activeId: known.id });
 
     return null;
@@ -50,9 +49,12 @@ export async function watchArt(agent, art, only) {
     return;
   }
 
-  const doc = await openCopy(art);
+  const doc = await openCopy(agent, art);
   if (doc) {
+    doc.from = agent.name;
     doc.live = { ...watch, id: art.id, drawn: art.drawn, version: doc.version, state: shownState(art, Date.now()), isLoading: false };
+    // The row of its other pictures shows from now on and takes room, so the picture is fitted again.
+    doc.view = null;
     changed();
   }
 }
@@ -91,7 +93,7 @@ async function follow(doc, art) {
   try {
     await showNext(doc, art);
     live.isLoading = false;
-    followLive(latest);
+    followLive();
   } catch {
     live.isLoading = false;
   }
@@ -103,10 +105,9 @@ function letGo(doc) {
   changed();
 }
 
-export function followLive(agents) {
-  latest = agents;
+export function followLive() {
   for (const doc of state.docs.filter(({ live }) => live)) {
-    const art = watchedArt(doc.live, agents);
+    const art = watchedArt(doc.live, state.agents);
     if (!isLive(doc)) {
       letGo(doc);
     } else if (art) {
