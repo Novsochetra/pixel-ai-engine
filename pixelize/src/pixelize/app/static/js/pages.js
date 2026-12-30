@@ -3,7 +3,7 @@ import { state, update } from './store.js';
 
 // The Agents, the Tiles and the Scenes page lie over the editor, which goes on under them. Each has an address of its
 // own, so Back leaves it and it can be opened straight away.
-const SECTIONS = { agents: 'agents', tiles: 'tiles-page', scenes: 'scenes-page' };
+const SECTIONS = { agents: 'agents', tiles: 'tiles-page', scenes: 'scenes-page', vfx: 'vfx-page', characters: 'characters-page' };
 const PAGES = Object.keys(SECTIONS);
 const COVERED = ['.optionsbar', '.tabs', '.agent-arts', '.workspace', '.statusbar'];
 

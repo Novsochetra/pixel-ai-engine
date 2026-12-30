@@ -1,8 +1,9 @@
 import { layerOf } from '../decode.js';
 import { byId, el, icon } from '../dom.js';
-import { activeDoc, changed, state, update } from '../store.js';
+import { activeDoc, changed, state } from '../store.js';
 import { drawnPart, inkOf } from './grid.js';
-import { frameIndex, framesOf, chooseRow, foundGrid, openSheet, showFrame, stripsIn } from './sheet.js';
+import { frameIndex, framesOf, chooseRow, foundGrid, openSheet, shownRect, showFrame, stripsIn } from './sheet.js';
+import { locationOf, setDuration, setSpeed, shownDuration } from './timing.js';
 import { pause } from './playback.js';
 
 const SPEEDS = [4, 6, 8, 10, 12, 15, 20, 24, 30];
@@ -89,12 +90,17 @@ export function renderTimeline() {
     return;
   }
 
+  byId('frame-speed').value = String(doc.sheet.grid.fps ?? state.fps);
   const index = frameIndex(doc);
   renderFrames(doc);
   markCurrent(index);
   renderPlay();
   byId('frame-number').textContent = `${index + 1} / ${framesOf(doc).length}`;
   byId('frame-onion').setAttribute('aria-pressed', String(state.onion));
+  const duration = byId('frame-duration');
+  if (document.activeElement !== duration) {
+    duration.value = shownDuration(doc, shownRect(doc)) ?? '';
+  }
 }
 
 function readGrid() {
@@ -117,10 +123,20 @@ export function listenToTimeline(actions) {
     byId(id).addEventListener('click', action);
   }
 
+  byId('frame-duration').addEventListener('change', ({ target }) => {
+    const doc = activeDoc();
+    if (!doc?.sheet || !target.validity.valid) {
+      return;
+    }
+
+    pause();
+    setDuration(doc, locationOf(doc, shownRect(doc)), target.value ? Number(target.value) : null);
+    target.blur();
+  });
+
   const speed = byId('frame-speed');
   speed.append(...SPEEDS.map((fps) => new Option(`${fps} fps`, String(fps))));
-  speed.value = String(state.fps);
-  speed.addEventListener('change', () => update({ fps: Number(speed.value) }));
+  speed.addEventListener('change', () => setSpeed(Number(speed.value)));
   byId('frame-row').addEventListener('change', (event) => {
     chooseRow(activeDoc(), event.target.value === 'all' ? 'all' : Number(event.target.value));
     changed();

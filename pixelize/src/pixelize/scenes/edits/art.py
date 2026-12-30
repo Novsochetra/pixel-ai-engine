@@ -31,7 +31,10 @@ def picture_for(work: Work, given: dict) -> int:
     known = next((number for number, row in work.tables[PICTURES].items() if row["look"] == drawn.look), None)
     source = words(given.get("source"), LONGEST_NOTE)
 
-    return known or work.add(PICTURES, {"name": name_in(given, "Picture"), "source": source, **drawn.row()})
+    if known and not given.get("unique"):
+        return known
+
+    return work.add(PICTURES, {"name": name_in(given, "Picture"), "source": source, **drawn.row()})
 
 
 def places_in(given: dict) -> list[tuple[int, int]]:

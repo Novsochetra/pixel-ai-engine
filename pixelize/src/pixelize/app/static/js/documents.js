@@ -76,6 +76,10 @@ async function pixelsFor(file, settings) {
 }
 
 export async function pixelizeDoc(doc, settings = state.settings) {
+  if (doc.character) throw new Error('Character layers use their original grid.');
+  if (doc.rounds || doc.locks?.length) {
+    throw new Error('Finish the review and clear pixel locks before pixelizing again.');
+  }
   if (doc.ofSet) {
     throw new Error(`${doc.name} is made by its tile set. Change the set on the Tiles page.`);
   }

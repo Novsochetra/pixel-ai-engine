@@ -78,6 +78,10 @@
   appearance: textfield;
 }
 
+.frame-duration {
+  inline-size: 64px;
+}
+
 .number-field::-webkit-inner-spin-button {
   display: none;
 }

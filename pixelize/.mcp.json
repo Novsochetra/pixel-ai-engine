@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pixelize": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PROJECT_DIR}", "pixelize-mcp", "--agent", "Claude"]
+    }
+  }
+}

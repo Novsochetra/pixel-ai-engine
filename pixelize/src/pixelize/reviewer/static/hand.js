@@ -1,3 +1,5 @@
+import { checkPixels } from '/js/studio/guard.js';
+import { track } from '/js/studio/rounds.js';
 import { remember, touched } from '/js/changes.js';
 import { pngUrl } from '/js/decode.js';
 import { copyBuffer } from '/js/pixels.js';
@@ -23,12 +25,14 @@ export function putIn(run, before, after) {
     return;
   }
 
+  const pixels = copyBuffer(doc.pixels);
+  patch(pixels, { before, after, at: area });
+  checkPixels(doc, pixels);
+  track(doc, pixels, 'Claude reviewer');
   if (doc.version !== run.version) {
     remember(doc);
   }
 
-  const pixels = copyBuffer(doc.pixels);
-  patch(pixels, { before, after, at: area });
   doc.pixels = pixels;
   touched(doc);
   run.version = doc.version;

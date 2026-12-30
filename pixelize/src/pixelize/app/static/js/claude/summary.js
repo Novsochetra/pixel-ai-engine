@@ -1,9 +1,11 @@
+import { instructions } from '../studio/context.js';
 import { pngUrl } from '../decode.js';
 import { state } from '../store.js';
 
 // What an agent hears about an open picture.
 
 export const summary = (doc) => ({
+  studio: instructions(doc),
   picture: doc.id,
   name: doc.name,
   width: doc.pixels.width,

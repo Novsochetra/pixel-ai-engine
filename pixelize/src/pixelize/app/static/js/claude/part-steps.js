@@ -2,7 +2,7 @@ import { makeBuffer, moveArea } from '../pixels.js';
 import { flipped, overlapOf, partOf, putPart, wholeOf } from '../select/part.js';
 import { oneOf, whole } from './checks.js';
 
-// The steps that take a part of the picture as it is: Claude's Select tool.
+// The steps that take a part of the picture as it is: the agent's Select tool.
 
 const DIRECTIONS = ['horizontal', 'vertical'];
 

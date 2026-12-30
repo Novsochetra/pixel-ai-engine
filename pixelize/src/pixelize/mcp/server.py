@@ -86,9 +86,11 @@ def reply_to(editor: Editor, line: str) -> dict | None:
 # The MCP protocol over standard input and output is one JSON message a line, small enough to speak
 # here, so the MCP needs no package of its own.
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="pixelize-mcp", description="Let Claude draw in the open Pixelize editor.")
+    parser = argparse.ArgumentParser(prog="pixelize-mcp", description="Draw in the open Pixelize editor.")
     parser.add_argument("--port", type=int, default=PORT, help="the port pixelize-app runs on")
-    editor = Editor(f"http://127.0.0.1:{parser.parse_args().port}", agent_name())
+    parser.add_argument("--agent", default=agent_name(), help="name shown in the editor")
+    args = parser.parse_args()
+    editor = Editor(f"http://127.0.0.1:{args.port}", args.agent)
 
     for line in sys.stdin:
         reply = reply_to(editor, line) if line.strip() else None

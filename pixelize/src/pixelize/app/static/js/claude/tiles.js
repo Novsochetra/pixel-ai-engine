@@ -1,4 +1,5 @@
-import { picturesToPolish } from '../tiles/linked.js';
+import { state } from '../store.js';
+import { isShownBy, picturesToPolish } from '../tiles/linked.js';
 import { model } from '../tiles/model.js';
 import { openTile } from '../tiles/polish.js';
 import { openedBy } from './closing.js';
@@ -16,8 +17,11 @@ async function openTiles({ set: number, tile: picture, agent }) {
     throw new Error(`Set ${number} has these pictures to change: ${picturesToPolish(set).join(', ')}.`);
   }
 
+  const alreadyOpen = state.docs.some((doc) => isShownBy(doc, set, picture));
   const doc = await openTile(set, picture, true);
-  doc.opened ??= openedBy(doc, agent);
+  if (!alreadyOpen) {
+    doc.opened = openedBy(doc, agent);
+  }
 
   return withPixels(doc);
 }

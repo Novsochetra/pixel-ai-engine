@@ -6,7 +6,8 @@ from urllib.parse import urlsplit
 
 from pixelize.app.access import is_own_page, let_in
 from pixelize.app.agents import agents_answer, take_report
-from pixelize.app.api import SIZE_LIMIT, Refused, options, pixelize_request
+from pixelize.app.animation import animation
+from pixelize.app.api import SIZE_LIMIT, Refused, options, pixelize_request, read_object
 from pixelize.app.board import Board
 from pixelize.app.claude import ANSWER_LIMIT, claude_request
 from pixelize.app.files import page_file
@@ -104,7 +105,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == f"{AGENTS}/report":
             return self.board is not None
 
-        return path == "/api/pixelize" or any(path.startswith(start) and part is not None for start, part in parts)
+        if path in ("/api/pixelize", "/api/animation"):
+            return True
+
+        return any(path.startswith(start) and part is not None for start, part in parts)
 
     def answer_for(self, path: str, query: str, body: bytes) -> dict:
         if path.startswith(CLAUDE):
@@ -139,6 +143,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply_json(413, {"detail": f"Too big: open at most {limit // 1_000_000} MB."})
 
         try:
+            if address.path == "/api/animation":
+                return self.reply(200, *animation(read_object(self.rfile.read(length))))
+
             self.reply_json(200, self.answer_for(address.path, address.query, self.rfile.read(length)))
         except Refused as error:
             self.reply_json(400, {"detail": str(error)})

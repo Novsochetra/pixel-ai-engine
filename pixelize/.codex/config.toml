@@ -1,0 +1,5 @@
+[mcp_servers.pixelize]
+command = "uv"
+args = ["run", "pixelize-mcp", "--agent", "Codex"]
+cwd = "."
+startup_timeout_sec = 30

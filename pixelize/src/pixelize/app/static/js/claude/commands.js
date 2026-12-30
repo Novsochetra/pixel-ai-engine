@@ -1,36 +1,41 @@
+import { checkStructure } from '../studio/guard.js';
 import { pngUrl } from '../decode.js';
-import { remember, stepDoc, touched } from '../changes.js';
+import { stepDoc } from '../changes.js';
 import { closeDoc, openPicture } from '../documents.js';
+import { pause } from '../player/playback.js';
 import { chooseRow, openSheet, stripsIn } from '../player/sheet.js';
 import { rectOf } from '../select/part.js';
-import { changed, state } from '../store.js';
+import { changed, state, update } from '../store.js';
 import { showToast } from '../toast.js';
-import { reveal } from '../work/reveal.js';
 import { endSpot, nameOf, noteDraw, showSpot } from '../work/spot.js';
 import { checkCanClose, openedBy } from './closing.js';
+import { checkVersion, docOf } from './document.js';
+import { draw, undoAgent } from './drawing.js';
+import { duplicateFrame, editFrame, frameDuration } from './frame-commands.js';
 import { sendLinked } from './send-linked.js';
-import { drawSteps } from './steps.js';
 import { summary, withPixels } from './summary.js';
 
-export function docOf({ picture }) {
-  const doc = state.docs.find(({ id, pixels }) => id === picture && pixels);
-  if (!doc) {
-    throw new Error(`No open picture has the number ${picture}. List the pictures to see their numbers.`);
-  }
-
-  return doc;
-}
+// The optional reviewer imports the lookup alongside COMMANDS.
+export { docOf };
 
 async function open({ name, url, settings, agent }) {
   const blob = await (await fetch(url)).blob();
   const doc = await openPicture(new File([blob], name, { type: blob.type }), { ...state.settings, ...settings });
   doc.opened = openedBy(doc, agent);
-  showToast(`Claude opened ${doc.name}`);
+  showToast(`${nameOf(agent)} opened ${doc.name}`);
 
   return withPixels(doc);
 }
 
 // An older MCP says neither who looks nor where.
+function focus(command) {
+  const doc = docOf(command);
+  pause();
+  update({ activeId: doc.id });
+
+  return withPixels(doc);
+}
+
 function read(command) {
   const doc = docOf(command);
   if (command.does) {
@@ -40,26 +45,12 @@ function read(command) {
   return withPixels(doc);
 }
 
-async function draw(command) {
-  const doc = docOf(command);
-  const before = doc.pixels;
-  const drawn = drawSteps(before, command.steps);
-  if (drawn.data.some((value, i) => value !== before.data[i])) {
-    remember(doc);
-    doc.pixels = drawn;
-    touched(doc);
-    noteDraw(doc, before, command.agent);
-    reveal(doc, before);
-    await sendLinked(doc, command.agent);
-    showToast(`${nameOf(command.agent)} changed ${doc.name}`);
-  }
-
-  return { ...withPixels(doc), before: pngUrl(before) };
-}
-
 const step = (move) => async (command) => {
   const doc = docOf(command);
   const before = doc.pixels;
+  checkVersion(doc, command);
+  if (doc.character?.locked || doc.character?.silhouette) throw new Error('Character layer locked by the artist.');
+  checkStructure(doc);
   if (!stepDoc(doc, move)) {
     throw new Error(`There is nothing to ${move}.`);
   }
@@ -71,10 +62,13 @@ const step = (move) => async (command) => {
   return { ...withPixels(doc), before: pngUrl(before) };
 };
 
-// The window shows the same frames, so the user can play what Claude looks at.
+// The window shows the same frames, so the user can play what the agent looks at.
 function frames(command) {
   const doc = docOf(command);
   const { columns, rows, row } = command;
+  if (doc.character && columns && (rows !== 1 || columns !== doc.frameTiming.columns)) {
+    throw new Error('Use the character animation grid.');
+  }
   if (columns && rows) {
     openSheet(doc, { columns, rows });
   } else if (!doc.sheet) {
@@ -103,7 +97,7 @@ function saved(command) {
     doc.before.isOver = true;
   }
 
-  endSpot(doc);
+  endSpot(doc, nameOf(command.agent));
   changed();
 
   return { picture: doc.id, name: doc.name };
@@ -111,9 +105,13 @@ function saved(command) {
 
 function close(command) {
   const doc = docOf(command);
+  if (doc.rounds) {
+    throw new Error('The artist has a review open.');
+  }
+
   checkCanClose(doc, command.agent);
   closeDoc(doc.id);
-  showToast(`Claude closed ${doc.name}`);
+  showToast(`${nameOf(command.agent)} closed ${doc.name}`);
 
   return { picture: doc.id, name: doc.name };
 }
@@ -122,11 +120,16 @@ function close(command) {
 export const COMMANDS = {
   list: () => ({ pictures: state.docs.filter((doc) => doc.pixels).map(summary) }),
   open,
+  focus,
   read,
   draw,
+  editFrame,
+  duplicateFrame,
+  frameDuration,
   frames,
   undo: step('undo'),
   redo: step('redo'),
+  undoAgent,
   saved,
   close,
 };

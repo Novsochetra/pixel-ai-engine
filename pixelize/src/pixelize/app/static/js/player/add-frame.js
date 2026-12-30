@@ -2,6 +2,7 @@ import { remember, touched } from '../changes.js';
 import { makeBuffer } from '../pixels.js';
 import { cellAt, inkOf, isSameSpot, startOf, stripsOf } from './grid.js';
 import { frameIndex, keepView, shownRect, stripsIn } from './sheet.js';
+import { duplicateTiming } from './timing.js';
 
 // No browser draws a wider canvas.
 const WIDEST = 16384;
@@ -64,6 +65,7 @@ export function addFrame(doc) {
   }
 
   remember(doc);
+  duplicateTiming(doc, doc.sheet.grid, grid, place.column, place.row);
   const index = frameIndex(doc) + 1;
   const copy = cellAt(pixels, grid, place.column + 1, place.row);
   keepView(doc, () => {

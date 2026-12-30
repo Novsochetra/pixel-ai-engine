@@ -18,6 +18,7 @@ class Window:
         self.commands = []
         self.unknown = set()
         relay.claim("window")
+        relay.see("window", {"protocol": 2})
         threading.Thread(target=self.listen, daemon=True).start()
 
     def listen(self) -> None:

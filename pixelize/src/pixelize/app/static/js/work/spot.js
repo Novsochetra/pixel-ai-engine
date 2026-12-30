@@ -12,22 +12,27 @@ export function setSpot(doc, spot) {
   changed();
 }
 
-export function endSpot(doc) {
-  if (doc.spot) {
-    setSpot(doc, null);
+export function endSpot(doc, who = doc.spot?.who) {
+  doc.cursors?.delete(who);
+  if (doc.spot?.who === who) {
+    doc.spot = [...(doc.cursors?.values() ?? [])].at(-1) ?? null;
   }
+  changed();
 }
 
 export function showSpot(doc, spot) {
+  doc.cursors ??= new Map();
+  doc.cursors.delete(spot.who);
+  doc.cursors.set(spot.who, spot);
   setSpot(doc, spot);
   setTimeout(() => {
-    if (doc.spot === spot && state.docs.includes(doc)) {
-      endSpot(doc);
+    if (doc.cursors.get(spot.who) === spot && state.docs.includes(doc)) {
+      endSpot(doc, spot.who);
     }
   }, FORGET_AFTER);
 }
 
-export const nameOf = (agent) => agent || 'Claude';
+export const nameOf = (agent) => agent || 'Agent';
 
 // Called once the new pixels are in the picture.
 export function noteDraw(doc, before, agent) {

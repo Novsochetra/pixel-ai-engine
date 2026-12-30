@@ -152,12 +152,37 @@ All of it stays on this computer, saved by itself (only a picture you have revie
 A reload brings a window's pictures back. So does a new window after the old one was closed. Undo
 steps are not kept. A picture here is not a file: Export makes one.
 
-## Claude in the editor
+## Codex and Claude in the editor
 
-`pixelize-mcp` gives Claude the editor's tools, so you can ask "make the plume fuller" and watch it
-draw in your open window. The project's `.mcp.json` starts it with Claude Code. Start the editor
-first and keep its window open: the pictures and their undo steps live there. When Pixelize is
-started again, Claude waits for it up to 15 seconds and goes on.
+`pixelize-mcp` gives Codex, Claude and other MCP clients the same live editor tools. Start
+`uv run pixelize-app` and keep the browser window open. Use the local `pixelize` MCP server for this editor. Project configuration is included in
+`.codex/config.toml` and `.mcp.json`. Codex loads the project configuration for trusted projects.
+Claude Code also has a configuration at the monorepo root. Restart the MCP session after changing its
+configuration. For another client, launch `uv run pixelize-mcp --agent "Agent name"` from this
+directory. Use distinct, consistent agent names so their work and undo history stay separate.
+
+Each MCP session pins the first window it uses. Use `list_windows` and `select_window` to choose
+another window. Use `focus_picture` to show a picture while working. A reload creates a new window ID, so select it again after reloading. Set
+`PIXELIZE_WINDOW` to start pinned to a particular ID. The browser reports its pictures on its next
+connection to the server. Reload an older editor tab after saving any work you need to keep.
+
+`look` and `list_pictures` report the picture version. Drawing, undo and frame tools reject
+stale versions. Read the picture again after a conflict. `undo_agent` undoes the agent's most recent
+drawing pass where the pixels still match that pass. Conflicting pixels stay as they are. This history
+is kept in the open window and is discarded on reload. The ordinary `undo` tool can undo anyone's
+last edit.
+
+For animation, `edit_frame` accepts coordinates relative to a selected cell of an evenly divided
+sheet. `duplicate_frame` adds a column and duplicates the selected cell in its row.
+`set_frame_duration` sets a duration in milliseconds, or null to use the player speed.
+The timeline supports scrubbing, playback and onion skinning. PNG exports contain pixels only.
+Frame durations are retained in browser storage, so keep a separate record when exporting a game
+animation.
+
+For layered sprites, use `new_sprite` and `add_sprite_layer`. Sprites use the Scenes workspace for
+layer composition. Open each layer with `open_scene_picture` and draw on its linked picture.
+Use `change_scene` to reorder, hide or lock layers, and `look_at_scene` with `frame: false` to
+preview the composite. Each new sprite layer has its own editable picture.
 
 | Tool | What it does |
 |---|---|
@@ -184,7 +209,7 @@ started again, Claude waits for it up to 15 seconds and goes on.
 | `list_colour_sets`, `make_colour_set` | the colour sets; makes one from pictures, a scene or a tile set (see "Colour sets") |
 | `review_scene` | the reviewer looks at a part of a scene and leaves notes; it works once the reviewer is on |
 
-After each `draw`, `undo` and `redo` Claude gets the changed part before and after, and the whole
+After each `draw`, `undo` and `redo` the agent gets the changed part before and after, and the whole
 picture, so it can judge its work and fix it. With several windows open, it draws in the one used
 last. An editor on another port needs `--port` in `.mcp.json`.
 
@@ -192,6 +217,90 @@ The MCP program talks to the editor's server, which passes each command to the w
 answer back. All but the pictures sent to the reviewer stays on this computer, and other websites are
 refused. A server with a
 password (`PIXELIZE_PASSWORD`, so Railway too) has these tools switched off.
+
+## Character Studio
+
+Open [Characters](http://127.0.0.1:8791/#characters) in the top bar. Try **Scout → Walk → Play**
+in an empty library, or use **New character** to start an empty Idle animation.
+
+![Scout walk with a fireball attached on frame two](examples/scout-walk.gif)
+
+1. Choose a square frame size (8–128 pixels), one to 32 frames and one, four or eight
+   directions. **＋ Animation** adds a named state. Templates suggest frame counts and
+   looping. The poses start blank. Each direction has its own layer stack.
+2. **Import PNG into layer** accepts a matching single frame or a full horizontal strip.
+   **Edit pixels** opens the selected layer in the editor. Return to Characters for the
+   composite. Changes, including decisions in AI review, update the linked layer.
+3. Choose a frame to set duration, event and optional hitbox or hurtbox. The blue line
+   marks ground and the red cross marks the pivot. Both use top-left coordinates.
+   Set a reference frame or use the editor reference panel. **Check consistency** gives
+   visual hints based on pixel bounds, ground alignment and upper silhouette width.
+4. Under **AI protection**, lock a layer, preserve alpha with **Lock silhouette**, or
+   protect a rectangle on every frame of the selected layer. The palette lock takes
+   the current layer colours. Use the editor's review controls for multiple passes.
+5. Open **VFX attachment**, search My VFX or the installed effect packs, choose a
+   starting frame and select **Start on current frame**. Set X/Y offsets in pixels.
+   Each direction has one attachment. The preview fits it to the frame, samples
+   it at the character's frame times and clips at frame boundaries. Reattach to
+   pick up later changes to the source effect.
+6. **Character ZIP** exports all directions as composited PNG strips, individual
+   frames, animation JSON, Aseprite-style JSON, Godot SpriteFrames resources and
+   Unity sprite metadata JSON. Keep each strip alongside its metadata. Unity needs
+   an importer. PNG, GIF and WebP in the menu export just the current direction.
+
+The editable library lives in IndexedDB in this browser on this origin. ZIP files
+contain game assets and metadata. Keep the editable browser data to retain layers.
+Use the same window for concurrent agents. Separate windows can have stale copies.
+
+Both agents can use `list_characters`, `new_character`, `open_character` and
+`look_at_character`. Open the target layer first, then use `edit_frame` with a single
+row and one-based column. Use `find_character_vfx` and `attach_character_vfx` to
+place an effect. Existing attachments require explicit replacement.
+
+## VFX, references and review passes
+
+![Fire, sparks, smoke and lightning generated by VFX studio](examples/vfx.gif)
+
+Open [VFX Studio](http://127.0.0.1:8791/#vfx) next to Scenes in the top bar.
+
+- **Blank animation** opens a transparent sheet with every frame available, including
+  empty ones. Choose a frame size, 4–16 frames, playback mode and FPS, then **Open in editor**.
+- **Particle designer** previews changes to motion, shape, colour, trails and glow.
+  Try the eight presets or shuffle the particles. Select any preview frame to pause.
+  Open in editor to paint the result. P toggles playback and F toggles the sheet.
+- **Save to My VFX** stores the adjustable design in this browser on this origin.
+  Select it again to change it, or use **Duplicate** to save a separate copy.
+  **Save current editor sheet** stores painted pixels and frame timings for one
+  row of 4–16 square cells at 16, 32, 48 or 64 pixels. Export a copy for backup.
+- Both agents can use `save_vfx` to register a named design or an edited picture,
+  `list_vfx` to discover designs, and `create_vfx` with effect `saved` and a name
+  to open a copy. Use distinct agent names and the same editor window.
+
+- **Reference image** attaches a local picture to the current tab. The editor keeps
+  a preview up to 1024 pixels per side. Both agents can request it with `inspect_studio`.
+- **AI locks & review** protects a marquee selection (M) from editor agent strokes.
+  Lock palette limits agent colours to the visible RGB colours at that moment.
+  Erasing remains available outside protected rectangles. You can still paint by hand.
+- Click **Start reviewing AI edits** before asking for a change. Edits appear live.
+  Compare one pass or all passes. Enter a note and click **Start next pass**, then
+  ask Codex or Claude to inspect the picture again. The note does not start an agent.
+  Reject the latest pass to keep earlier work, reject all, or accept all. Rejection
+  preserves pixels whose values differ from the last AI edit. Each pass covers
+  all agents on this picture, up to 500,000 distinct pixels. Review covers pixel
+  edits in the editor, not files, external scene updates or frame timing.
+- **Checks & animation export** flags isolated pixels, partial alpha, palette
+  violations and changes in baseline, centre or height across the playback loop.
+  Click an example to inspect it. Deliberate motion and particles can trigger warnings.
+  With Frames open, export the selected sequence as GIF, lossless animated WebP,
+  or a ZIP containing the full PNG sheet and a JSON list of frame bounds and
+  durations in milliseconds. GIF has binary transparency and 10 ms timing precision.
+  Exports support up to 512 frames and 4096 pixels per sheet side.
+
+Codex and Claude share `create_vfx`, `inspect_studio`, `show_cursor` and
+`export_animation`. Give each agent a distinct name. Looking at an area or
+drawing marks its location. A cursor expires after four minutes of inactivity.
+Use `show_cursor` without an area to clear your own mark. Animation export takes
+a new absolute file path ending in `.gif`, `.webp` or `.zip`.
 
 ## Before and after an agent's work
 

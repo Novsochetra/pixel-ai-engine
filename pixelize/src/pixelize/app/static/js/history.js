@@ -19,7 +19,7 @@ const lightOf = (selection) => (partBytes(selection) > MOST_PART ? { frame: sele
 const tooMuch = (steps) => steps.length > LIMIT || steps.reduce((sum, step) => sum + sizeOf(step), 0) > MOST_BYTES;
 
 // A step is the pixels, with the selection made on them and the place in their frames.
-const stepOf = (pixels, { selection = null, place = null } = {}) => ({ ...copyBuffer(pixels), selection: lightOf(selection), place });
+const stepOf = (pixels, { selection = null, place = null, timing = null } = {}) => ({ ...copyBuffer(pixels), selection: lightOf(selection), place, timing });
 
 export function createHistory() {
   const past = [];

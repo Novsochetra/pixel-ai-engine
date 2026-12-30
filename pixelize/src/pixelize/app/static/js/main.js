@@ -1,3 +1,5 @@
+import { startCharacters } from './characters/page.js';
+import { startStudio } from './studio/panel.js';
 import { listenToAgents, switchAgents } from './agents/page.js';
 import { listenToArts, renderArts } from './agents/strip.js';
 import { goArt } from './agents/switch.js';
@@ -126,6 +128,8 @@ onChange(render);
 buildMenus(actions);
 listenToTheme();
 listenToButtons(actions);
+startStudio();
+startCharacters();
 startWorkBar();
 listenToSelectBar();
 listenToArts();

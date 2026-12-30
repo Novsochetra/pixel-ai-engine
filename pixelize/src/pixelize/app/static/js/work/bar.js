@@ -28,6 +28,7 @@ function goToWork() {
 function close() {
   dropBefore(activeDoc());
   activeDoc().spot = null;
+  activeDoc().cursors?.clear();
   changed();
 }
 

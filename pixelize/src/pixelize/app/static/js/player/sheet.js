@@ -12,6 +12,10 @@ function lastGrid({ closed, pixels }) {
 }
 
 export function openSheet(doc, grid = lastGrid(doc) ?? foundGrid(doc)) {
+  const previous = doc.sheet?.grid;
+  if (previous?.keepEmpty && previous.columns === grid.columns && previous.rows === grid.rows) {
+    grid = { ...previous, ...grid };
+  }
   doc.sheet = { grid, row: 'all', index: 0, strips: null, version: null };
   const [first] = stripsIn(doc);
   doc.sheet.row = first.row;

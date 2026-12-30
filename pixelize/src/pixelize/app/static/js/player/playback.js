@@ -3,7 +3,8 @@ import { moveArea } from '../pixels.js';
 import { activeDoc, changed, state, update } from '../store.js';
 import { showToast } from '../toast.js';
 import { addFrame } from './add-frame.js';
-import { closeSheet, openSheet, shownRect, stepFrame } from './sheet.js';
+import { closeSheet, frameIndex, framesOf, openSheet, showFrame, shownRect, stepFrame } from './sheet.js';
+import { shownDuration } from './timing.js';
 
 let timer = 0;
 
@@ -28,16 +29,23 @@ function playOn() {
       return;
     }
 
-    playOn();
+    if (atEnd(doc)) {
+      pause();
+      return;
+    }
     stepFrame(doc, 1);
     changed();
-  }, 1000 / state.fps);
+    playOn();
+  }, shownDuration(activeDoc(), shownRect(activeDoc())) ?? 1000 / (activeDoc().sheet.grid.fps ?? state.fps));
 }
+
+const atEnd = (doc) => doc.sheet.grid.once && frameIndex(doc) === framesOf(doc).length - 1;
 
 export function togglePlay() {
   if (state.playing) {
     pause();
   } else if (activeDoc()?.sheet) {
+    if (atEnd(activeDoc())) showFrame(activeDoc(), 0);
     playOn();
     update({ playing: true });
   }
@@ -75,6 +83,11 @@ export function addFrameAfter() {
   }
 
   pause();
+  if (doc.character) return showToast('Character layers share a fixed frame count.', 'error');
+  if (doc.rounds || doc.locks?.length) {
+    showToast('Finish the review and clear pixel locks before inserting frames.', 'error');
+    return;
+  }
   if (!addFrame(doc)) {
     showToast('The sheet is as wide as it can be', 'error');
   }

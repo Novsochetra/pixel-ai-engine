@@ -3,7 +3,7 @@ import { colourAt, copyBuffer, floodFill, inside, line, paint } from '../pixels.
 import { whole } from './checks.js';
 import { copy, flip, move } from './part-steps.js';
 
-// The drawing steps Claude sends. They come from outside the editor, so each is checked, and a wrong
+// The drawing steps an agent sends. They come from outside the editor, so each is checked, and a wrong
 // one says what to send instead.
 
 function colourOf(text) {

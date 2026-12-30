@@ -13,7 +13,6 @@ from pixelize.mcp.preview import changed_pixels, close_up, previews, whole_box, 
 from pixelize.report import STATES, Kept, Reporter
 
 LARGEST_SCALE = 16
-# What the window calls a picture opened with no pixel changed.
 AS_IT_IS = "same"
 
 
@@ -82,22 +81,25 @@ def changed(answer: dict) -> Shown:
 
 
 def draw(editor: Editor, given: dict) -> Shown:
-    command = {"do": "draw", "picture": given["picture"], "steps": given["steps"], "agent": editor.agent}
+    command = {"do": "draw", "picture": given["picture"], "steps": given["steps"], "agent": editor.agent,
+               "expectedVersion": editor.version(given["picture"], given.get("expected_version"))}
 
     return changed(editor.ask(command))
 
 
 def undo(editor: Editor, given: dict) -> Shown:
-    return changed(editor.ask({"do": "undo", "picture": given["picture"], "agent": editor.agent}))
+    return changed(editor.ask({"do": "undo", "picture": given["picture"], "agent": editor.agent,
+                               "expectedVersion": editor.version(given["picture"], given.get("expected_version"))}))
 
 
 def redo(editor: Editor, given: dict) -> Shown:
-    return changed(editor.ask({"do": "redo", "picture": given["picture"], "agent": editor.agent}))
+    return changed(editor.ask({"do": "redo", "picture": given["picture"], "agent": editor.agent,
+                               "expectedVersion": editor.version(given["picture"], given.get("expected_version"))}))
 
 
 # The file is written by then, so the save worked even when the window does not know the command.
 def tell_saved(editor: Editor, answer: dict) -> None:
-    editor.tell({"do": "saved", "picture": answer["picture"], "version": answer.get("version")})
+    editor.tell({"do": "saved", "agent": editor.agent, "picture": answer["picture"], "version": answer.get("version")})
 
 
 def close_picture(editor: Editor, given: dict) -> Shown:

@@ -1,10 +1,11 @@
 import base64
 import io
 import json
+import os
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from PIL import Image
 
@@ -23,11 +24,19 @@ class Problem(RuntimeError):
     pass
 
 
+@dataclass
+class Target:
+    page: str = field(default_factory=lambda: os.environ.get("PIXELIZE_WINDOW", ""))
+    versions: dict[int, int] = field(default_factory=dict)
+    verified: bool = False
+
+
 @dataclass(frozen=True)
 class Editor:
     address: str
     agent: str = ""
     restart_wait: float = RESTART_WAIT
+    target: Target = field(default_factory=Target, compare=False)
 
     def report(self, art: str, state: str, image: Image.Image | None = None, note: str = "") -> None:
         if self.agent:
@@ -44,10 +53,41 @@ class Editor:
             raise Problem(f"Pixelize is not running at {self.address}. Start it with `uv run pixelize-app` in "
                           "pixelize/, and keep its browser window open.") from None
 
+    def windows(self) -> list[dict]:
+        try:
+            return json.loads(self.fetch("/api/claude/windows", {}))["windows"]
+        except Problem as error:
+            if "Unknown request" in str(error) or "older one" in str(error):
+                raise Problem("Restart Pixelize to enable shared editing, then reload its browser tab.") from error
+
+            raise
+
+    def window(self) -> str:
+        if self.target.verified:
+            return self.target.page
+
+        windows = self.windows()
+        current = next((window for window in windows if
+                        window["window"] == self.target.page or (not self.target.page and window["current"])), None)
+        if not current:
+            raise Problem("No Pixelize window is open or selected. Use list_windows and select_window.")
+
+        if current.get("protocol", 0) < 2:
+            raise Problem("Reload the Pixelize browser window to enable shared editing.")
+
+        self.target.page = current["window"]
+        self.target.verified = True
+
+        return self.target.page
+
     def ask(self, command: dict) -> dict:
-        answer = json.loads(self.fetch("/api/claude/command", command))
+        answer = json.loads(self.fetch("/api/claude/command", {**command, "_page": self.window()}))
         if "error" in answer:
             raise Problem(answer["error"])
+
+        for picture in [answer, *answer.get("pictures", [])]:
+            if "picture" in picture and "version" in picture:
+                self.target.versions[picture["picture"]] = picture["version"]
 
         if "png" in answer:
             self.report(answer["name"], "working", image_of(answer["png"]))
@@ -55,6 +95,18 @@ class Editor:
         return answer
 
     # Only shows the user something, so a window older than this program can do without it.
+    def version(self, picture: int, requested: int | None = None) -> int:
+        if requested is not None:
+            return requested
+
+        if picture not in self.target.versions:
+            self.ask({"do": "read", "picture": picture})
+
+        if picture not in self.target.versions:
+            raise Problem("This editor does not report picture versions. Reload Pixelize.")
+
+        return self.target.versions[picture]
+
     def tell(self, command: dict) -> None:
         try:
             self.ask(command)
@@ -92,4 +144,7 @@ def image_of(url: str) -> Image.Image:
 
 
 def title(answer: dict) -> str:
-    return f"Picture {answer['picture']}, {answer['name']}, {answer['width']}x{answer['height']}."
+    version = f" Version {answer['version']}." if "version" in answer else ""
+    studio = answer.get("studio", {})
+    details = f" Studio {json.dumps(studio)}" if any(studio.values()) else ""
+    return f"Picture {answer['picture']}, {answer['name']}, {answer['width']}x{answer['height']}.{version}{details}"

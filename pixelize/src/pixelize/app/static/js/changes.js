@@ -5,7 +5,7 @@ import { activeDoc, changed } from './store.js';
 // Every change to a picture's pixels: one step of undo before it, and what is drawn from them after.
 
 // Undo brings back the selection with the pixels, so a part moved by mistake can be moved again.
-const shownIn = (doc) => ({ selection: selectionOf(doc), place: placeOf(doc) });
+const shownIn = (doc) => ({ selection: selectionOf(doc), place: placeOf(doc), timing: doc.frameTiming ?? null });
 
 export const remember = (doc) => doc.history.record(doc.pixels, shownIn(doc));
 
@@ -23,7 +23,8 @@ export function settle(doc, selection) {
   touched(doc);
 }
 
-function restore(doc, { selection, place, ...pixels }) {
+function restore(doc, { selection, place, timing, ...pixels }) {
+  doc.frameTiming = timing ?? null;
   const resized = pixels.width !== doc.pixels.width || pixels.height !== doc.pixels.height;
   if (resized) {
     keepView(doc, () => {

@@ -1,12 +1,13 @@
 import { isFront, page, takeFront } from '../front.js';
 import { listenToBlanks } from './blank.js';
 import { runCommand } from './commands.js';
+import { windowInfo } from './window-info.js';
 
 const RETRY_AFTER = 2000;
 const address = (action) => `/api/claude/${action}?page=${page}`;
 
 async function post(action, body = {}) {
-  const reply = await fetch(address(action), { method: 'POST', body: JSON.stringify(body) });
+  const reply = await fetch(address(action), { method: 'POST', body: JSON.stringify(['claim', 'next'].includes(action) ? { info: windowInfo() } : body) });
   // A server with a password has no tools for Claude, so there is nothing to wait for.
   if (reply.status === 404) {
     return { off: true };
@@ -26,7 +27,7 @@ async function carryOut(command) {
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, RETRY_AFTER));
 
-// The server holds each request until Claude sends a command, so the page answers at once and asks
+// The server holds each request until an agent sends a command, so the page answers at once and asks
 // again only every 25 seconds. A stopped server is asked again until it is back.
 async function waitForCommands() {
   let wasStopped = false;

@@ -1,0 +1,29 @@
+.studio, #review-body, #check-results {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.studio input, #ref-preview {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+#ref-preview {
+  max-height: 300px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: var(--app);
+}
+#review-body:not([hidden]), #check-results:not(:empty) {
+  display: grid;
+  gap: 6px;
+}
+#check-results {
+  max-height: 180px;
+  overflow: auto;
+}
+.studio .actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio button {
+  padding-inline: 3px;
+}

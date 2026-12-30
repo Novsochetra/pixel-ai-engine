@@ -14,6 +14,7 @@ EDIT = {
         "do": {"enum": FOR_AGENTS},
         "layers": {"type": "array", "items": WHOLE, "description": "Numbers of layers. A group's number stands for all "
                    "of the group"},
+        "unique": {"type": "boolean", "description": "Add a separate picture even if identical art already exists."},
         "path": {"type": "string", "description": "add, swap, paint: the whole path of a picture file"},
         "cut": {**AREA, "description": "add, swap, paint: only this part of the file, such as one piece of a sheet: "
                 "[left, top, right, bottom], both ends included"},

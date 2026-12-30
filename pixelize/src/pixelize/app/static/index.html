@@ -40,6 +40,9 @@
     <link rel="stylesheet" href="css/layers.css" />
     <link rel="stylesheet" href="css/touch.css" />
     <link rel="stylesheet" href="css/narrow.css" />
+    <link rel="stylesheet" href="css/studio.css" />
+    <link rel="stylesheet" href="css/vfx.css" />
+    <link rel="stylesheet" href="css/characters.css" />
   </head>
   <body>
     <svg class="icons" aria-hidden="true">
@@ -108,6 +111,12 @@
         </button>
         <button class="menu-button agents-toggle" id="scenes-toggle" type="button" aria-pressed="false" aria-label="Scenes" title="Design a zone or a whole mission from your art">
           <svg class="icon"><use href="#i-layers" /></svg><span class="agents-toggle__name">Scenes</span>
+        </button>
+        <button class="menu-button agents-toggle" id="characters-toggle" type="button" aria-pressed="false" aria-label="Characters" title="Create characters and animations">
+          <svg class="icon" viewBox="0 0 16 16"><path d="M5 2h6v5H5zM3 13V9h10v4M6 10v5M10 10v5"/></svg><span class="agents-toggle__name">Characters</span>
+        </button>
+        <button class="menu-button agents-toggle" id="vfx-toggle" type="button" aria-pressed="false" aria-label="VFX Studio" title="Create and preview pixel effects">
+          <svg class="icon" viewBox="0 0 16 16"><path d="M6 3 7.6 8 12 9.5 7.6 11 6 15 4.5 11 1 9.5 4.5 8Z M12 1v5M9.5 3.5h5"/></svg><span class="agents-toggle__name">VFX Studio</span>
         </button>
         <button class="menu-button sheet-toggle" id="sheet-toggle" type="button" aria-controls="dock" aria-expanded="false">Panels</button>
         <button class="icon-button menubar__theme" id="theme" type="button" title="Light or dark theme"></button>
@@ -212,6 +221,7 @@
           <button class="icon-button" id="frame-add" type="button" aria-label="Add a frame" title="Add a frame: a copy of this one, right after it (N)"><svg class="icon"><use href="#i-add-frame" /></svg></button>
           <select id="frame-row" aria-label="Row" title="The row to play"></select>
           <select id="frame-speed" aria-label="Speed" title="Frames a second"></select>
+          <input class="number-field frame-duration" id="frame-duration" type="number" min="10" max="10000" step="1" placeholder="Auto" aria-label="Frame duration in milliseconds" title="Selected frame duration in milliseconds; blank uses speed" />
           <span class="optionsbar__spacer"></span>
           <span class="timeline__grid" role="group" aria-label="Frames in the sheet">
             <input class="number-field" id="frame-columns" type="number" min="1" inputmode="numeric" aria-label="Columns" title="Columns" />
@@ -234,6 +244,52 @@
           <summary>Navigator</summary>
           <div class="navigator"><canvas id="navigator"></canvas></div>
         </details>
+        <details class="dock-panel">
+          <summary>Reference image</summary>
+          <div class="dock-panel__body studio">
+            <p class="note">Attach a reference for this picture. Agents can see it with Inspect Studio.</p>
+            <input type="file" id="ref-file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Choose reference">
+            <img id="ref-preview" hidden alt="Reference">
+            <button class="secondary-button" id="ref-remove">Remove reference</button>
+          </div>
+        </details>
+        <details class="dock-panel">
+          <summary>AI locks &amp; review <span class="dock-panel__count" id="round-count"></span></summary>
+          <div class="dock-panel__body studio">
+            <p class="note">Select pixels with the marquee to protect them from agents. You can still paint.</p>
+            <div class="actions">
+              <button class="secondary-button" id="lock-area">Lock selection</button>
+              <button class="secondary-button" id="unlock-areas">Clear locks</button>
+            </div>
+            <button class="secondary-button" id="lock-colours">Lock palette</button>
+            <button class="primary-button" id="review-start">Start reviewing AI edits</button>
+            <div id="review-body" hidden>
+              <p class="note" id="review-status"></p>
+              <div class="actions">
+                <button class="secondary-button" id="compare-round">Compare pass</button>
+                <button class="secondary-button" id="compare-all">Compare all</button>
+              </div>
+              <input type="text" id="review-note" maxlength="500" placeholder="Feedback for next pass" aria-label="Feedback for next pass">
+              <button class="secondary-button" id="review-next">Start next pass</button>
+              <p class="note">Ask the agent to inspect this picture again to read your feedback.</p>
+              <button class="secondary-button" id="review-last">Reject latest pass</button>
+              <div class="actions">
+                <button class="secondary-button" id="review-reject">Reject all</button>
+                <button class="primary-button" id="review-accept">Accept all</button>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="dock-panel">
+          <summary>Checks &amp; animation export</summary>
+          <div class="dock-panel__body studio">
+            <button class="secondary-button" id="run-checks">Check pixels &amp; frames</button>
+            <div id="check-results" aria-live="polite"></div>
+            <p class="note">Open Frames to export the current sequence at its playback speed.</p>
+            <select id="loop-format" aria-label="Animation format"><option value="gif">Animated GIF</option><option value="webp">Lossless WebP</option><option value="zip">Sheet PNG + JSON (ZIP)</option></select>
+            <button class="primary-button" id="loop-export">Export animation</button>
+          </div>
+        </details>
         <details class="dock-panel" open>
           <summary>Pixelize</summary>
           <div class="dock-panel__body" id="pixelize-panel"></div>
@@ -252,7 +308,7 @@
       </header>
       <div class="agents__empty" id="agents-empty">
         <p class="welcome__title">No agents yet</p>
-        <p class="welcome__text">Ask Claude to make or clean art with Pixelize. Each agent then shows here, with its art, as it works.</p>
+        <p class="welcome__text">Ask Codex, Claude or another agent to make or clean art with Pixelize. Each agent then shows here, with its art, as it works.</p>
       </div>
       <p class="agents__hint">Press an art to watch it live in the editor. The agent's other pictures show there in a row.</p>
       <div id="agents-list"></div>
@@ -261,7 +317,7 @@
     <section class="tiles" id="tiles-page" aria-label="Tiles" hidden>
       <div class="welcome" id="tiles-empty">
         <p class="welcome__title">No tile sets yet</p>
-        <p class="welcome__text">Give one painting of a whole block. Out comes a full tile set in a test room. Or ask Claude to make one, and watch.</p>
+        <p class="welcome__text">Give one painting of a whole block. Out comes a full tile set in a test room. Or ask an agent to make one, and watch.</p>
         <button class="primary-button" id="tiles-new" type="button">New tile set</button>
         <button class="text-button" id="tiles-close" type="button">Back to the editor</button>
       </div>
@@ -294,10 +350,141 @@
       <dialog class="tiles__dialog" id="tiles-new-dialog" aria-label="New tile set"></dialog>
     </section>
 
+    <section class="fx ch" id="characters-page" aria-label="Characters" hidden>
+      <header class="fx-head">
+        <button class="secondary-button" id="characters-close">‹ Editor</button>
+        <strong>Character Studio</strong>
+        <span role="status" id="ch-status"></span>
+        <button class="secondary-button" id="ch-create">＋ New character</button>
+        <select id="ch-format" aria-label="Character export format"><option value="bundle">Character ZIP</option><option value="png">Current strip PNG</option><option value="gif">GIF</option><option value="webp">WebP</option></select>
+        <button class="primary-button" id="ch-export">Export</button>
+      </header>
+      <aside class="ch-left">
+        <h2>Library</h2>
+        <select id="ch-actor" aria-label="Character"></select>
+        <h2>Animation states</h2>
+        <div id="ch-states"></div>
+        <button class="secondary-button" id="ch-add">＋ Animation</button>
+        <h2>Direction</h2>
+        <div id="ch-ways"></div>
+        <h2>Layers</h2>
+        <div id="ch-layers"></div>
+        <button class="secondary-button" id="ch-layer">＋ Layer</button>
+        <button class="secondary-button" id="ch-import">Import PNG into layer</button>
+        <input id="ch-file" type="file" accept="image/png" hidden>
+        <p class="note" id="ch-help"></p>
+      </aside>
+      <div class="fx-work">
+        <div class="fx-bar"><strong id="ch-title"></strong><button class="primary-button" id="ch-edit">Edit pixels ↗</button></div>
+        <div id="ch-stage"><div id="ch-art"><canvas id="ch-image" aria-label="Character preview"></canvas><canvas id="ch-guides"></canvas></div></div>
+        <div class="fx-bar">
+          <button class="secondary-button" id="ch-play">Play</button><span id="ch-number"></span>
+          <label><input type="checkbox" id="ch-loop">Loop</label>
+          <label><input type="checkbox" id="ch-onion">Onion skin</label>
+          <label><input type="checkbox" id="ch-guide" checked>Guides</label>
+          <label><input type="checkbox" id="ch-ref">Reference</label>
+        </div>
+        <div id="ch-strip" aria-label="Character timeline"></div>
+      </div>
+      <aside class="ch-right">
+        <h2>Current frame</h2>
+        <label>Duration (ms)<input type="number" id="ch-ms" min="10" max="10000"></label>
+        <label>Event<input type="text" id="ch-event" maxlength="64" placeholder="Footstep"></label>
+        <button class="secondary-button" id="ch-copy">Copy layer to next frame</button>
+        <h2>Alignment</h2>
+        <label>Pivot X<input id="ch-pivotX" type="number" min="0"></label>
+        <label>Pivot Y<input id="ch-pivotY" type="number" min="0"></label>
+        <label>Ground Y<input id="ch-ground" type="number" min="0"></label>
+        <button class="secondary-button" id="ch-pin">Set frame as reference</button>
+        <button class="secondary-button" id="ch-check">Check consistency</button>
+        <div id="ch-warnings"></div>
+        <details open><summary>AI protection</summary>
+          <label>Lock layer<input type="checkbox" id="ch-lock"></label>
+          <label>Lock silhouette<input type="checkbox" id="ch-silhouette"></label>
+          <label>Lock palette<input type="checkbox" id="ch-palette"></label>
+          <button class="secondary-button" id="ch-protect">Protect body region</button>
+          <button class="secondary-button" id="ch-unlock">Clear regions</button>
+          <p class="note">Use Edit pixels for multi-pass review and reference uploads.</p>
+        </details>
+        <details><summary>Hitboxes &amp; hurtboxes</summary>
+          <button class="secondary-button" id="ch-hit">Draw hitbox</button>
+          <button class="secondary-button" id="ch-hurt">Draw hurtbox</button>
+          <button class="secondary-button" id="ch-clear">Clear frame boxes</button>
+        </details>
+        <details><summary>VFX attachment</summary>
+          <input id="ch-search" type="text" placeholder="Search effects or categories" aria-label="Search effects">
+          <select id="ch-fx" aria-label="Character effect"></select>
+          <p class="note" id="ch-attached"></p>
+          <button class="secondary-button" id="ch-attach">Start on current frame</button>
+          <label>Offset X<input type="number" id="ch-x" min="-128" max="128"></label>
+          <label>Offset Y<input type="number" id="ch-y" min="-128" max="128"></label>
+          <button class="secondary-button" id="ch-detach">Detach effect</button>
+        </details>
+      </aside>
+      <dialog id="ch-dialog">
+        <form id="ch-form">
+          <h2 id="ch-heading">New character</h2>
+          <label>Name<input id="ch-name" required maxlength="48" type="text"></label>
+          <label>Frame size (px)<input id="ch-size" type="number" min="8" max="128" value="32" required></label>
+          <label>Template<select id="ch-template"></select></label>
+          <label>Directions<select id="ch-directions"><option>1</option><option>4</option><option>8</option></select></label>
+          <label>Frames<input id="ch-count" type="number" value="4" min="1" max="32" required></label>
+          <p class="note" id="ch-tip"></p>
+          <div class="actions"><button type="button" id="ch-cancel" class="secondary-button">Cancel</button><button class="primary-button">Create</button></div>
+        </form>
+      </dialog>
+    </section>
+    <section id="vfx-page" class="fx" aria-label="VFX Studio" hidden>
+      <header class="fx-head">
+        <button class="secondary-button" id="vfx-close">‹ Editor</button>
+        <strong>VFX Studio</strong>
+        <span id="fx-message" role="status"></span>
+        <button class="primary-button" id="fx-open">Open in editor ↗</button>
+      </header>
+      <aside class="fx-bank">
+        <h2>New VFX</h2>
+        <button id="fx-new" class="secondary-button">＋ Particle designer</button>
+        <button id="fx-blank" class="secondary-button">＋ Blank animation</button>
+        <h2>Presets</h2>
+        <div id="fx-presets"></div>
+        <h2>FX packs</h2>
+        <select id="fx-pack" aria-label="Effect pack"></select>
+        <select id="fx-pack-category" aria-label="Effect category"></select>
+        <div id="fx-pack-presets"></div>
+        <h2>My VFX</h2>
+        <button class="secondary-button" id="fx-capture">Save current editor sheet</button>
+        <div id="fx-library"></div>
+      </aside>
+      <div class="fx-work">
+        <div class="fx-bar">
+          <strong id="fx-title"></strong>
+          <select id="fx-bg" aria-label="Preview background"><option value="dark">Dark</option><option value="clear">Checkerboard</option><option value="light">Light</option></select>
+        </div>
+        <div id="fx-stage" data-bg="dark">
+          <canvas id="fx-preview" aria-label="Effect preview"></canvas>
+          <span id="fx-hint" hidden>Open in editor to draw on the empty frames</span>
+        </div>
+        <div class="fx-bar">
+          <button class="secondary-button" id="fx-play">Pause</button>
+          <span id="fx-position"></span>
+          <span id="fx-info"></span>
+        </div>
+        <div id="fx-strip" aria-label="Preview frames"></div>
+      </div>
+      <aside class="fx-settings">
+        <h2>Design</h2>
+        <input id="fx-name" type="text" placeholder="Effect name" maxlength="60" aria-label="Effect name">
+        <div class="actions">
+          <button id="fx-save" class="primary-button">Save to My VFX</button>
+          <button id="fx-copy" class="secondary-button">Duplicate</button>
+        </div>
+        <div id="fx-controls"></div>
+      </aside>
+    </section>
     <section class="scenes" id="scenes-page" aria-label="Scenes" hidden>
       <div class="welcome" id="scenes-empty" hidden>
         <p class="welcome__title">No scenes yet</p>
-        <p class="welcome__text">Lay your finished art on a canvas and see a zone, or a whole mission, before it goes into the game. You and Claude work on it together.</p>
+        <p class="welcome__text">Lay your finished art on a canvas and see a zone, or a whole mission, before it goes into the game. You and your agents work on it together.</p>
         <button class="primary-button" id="scenes-new" type="button">New scene</button>
         <button class="text-button" id="scenes-close" type="button">Back to the editor</button>
       </div>

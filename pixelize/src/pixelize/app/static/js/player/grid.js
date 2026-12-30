@@ -118,7 +118,7 @@ export function stripsOf(map, grid, held = null) {
   const strips = [];
   for (let row = 0; row < grid.rows; row += 1) {
     const cells = Array.from({ length: grid.columns }, (_, column) => cellAt(map, grid, column, row));
-    const last = cells.findLastIndex(isKept);
+    const last = grid.keepEmpty ? cells.length - 1 : cells.findLastIndex(isKept);
     if (last >= 0) {
       strips.push({ row, frames: cells.slice(0, last + 1) });
     }

@@ -20,6 +20,9 @@ def answer_command(relay: Relay, body: bytes) -> dict:
 # The page calls claim, next, answer and leave; the MCP program calls command.
 def claude_request(relay: Relay, action: str, query: str, body: bytes) -> dict:
     page = parse_qs(query).get("page", [""])[-1]
+    if action == "windows":
+        return {"windows": relay.open_windows()}
+
     if action == "command":
         return relay.send(read_object(body))
 
@@ -28,6 +31,9 @@ def claude_request(relay: Relay, action: str, query: str, body: bytes) -> dict:
 
     if not page or action not in ("claim", "leave", "next"):
         raise Refused("Unknown request.")
+
+    if action in ("claim", "next") and body:
+        relay.see(page, read_object(body).get("info"))
 
     if action == "next":
         return {"command": relay.take(page)}

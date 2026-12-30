@@ -51,8 +51,11 @@ export async function openPicked(layer) {
 
 // For an agent. It opens behind what the user looks at.
 async function openForAgent({ scene: number, part, agent }) {
+  const alreadyOpen = state.docs.some((doc) => showsPart(doc, number, part));
   const doc = await openPart(await fetch(`/api/scenes/one?scene=${number}`).then(answer), part, true);
-  doc.opened ??= openedBy(doc, agent);
+  if (!alreadyOpen) {
+    doc.opened = openedBy(doc, agent);
+  }
 
   return withPixels(doc);
 }
